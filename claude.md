@@ -872,3 +872,13 @@ En este entorno, `TEX_UI_TESTS=required npm test` ejecutó 382 pruebas:
 ejecutable de Chromium en las 75 pruebas de interfaz y pdfTeX no encontró
 `pdflatex.fmt` en las seis de compilación. La verificación completa queda
 pendiente en un entorno con ambas herramientas. Los guardianes siguen activos.
+
+### Verificación de la PR #19 en GitHub Actions
+
+Las ejecuciones de la rama (46205556241) y de la PR (46205586792) ejecutaron
+382 pruebas con `TEX_UI_TESTS=required`: 381 pasaron, una falló y ninguna
+se omitió. En ambas, `tests/interfaz-medicion-movil.test.js:20` detectó que a
+320 px y tamaño de texto normal no todos los botones de navegación caben.
+La ejecución 46155916438 de `main` ya registraba ese mismo fallo antes de
+estos cambios. Las pruebas de almacenamiento, de sesión y de PDF pasaron.
+Se detuvo la integración y se dejó intacta la comprobación móvil.
