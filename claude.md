@@ -860,3 +860,15 @@ línea 20. La [suite del commit base](https://github.com/LuisMAC2022/tex/actions
 ya fallaba en la misma línea, al mismo ancho (361 de 362). Se detiene P0-1 aquí:
 corregir la navegación móvil requiere revisar su comportamiento fuera del
 alcance de esta refactorización.
+
+## P0.2 — Verificación local de las pruebas de almacenamiento
+
+Las 17 pruebas de `tests/version-storage.test.js` y `tests/versions.test.js`
+pasan, incluida la conservación del respaldo anterior tras dos guardados.
+El inventario se regeneró y la comprobación estructural del sitio pasó.
+
+En este entorno, `TEX_UI_TESTS=required npm test` ejecutó 382 pruebas:
+301 pasaron, 81 fallaron y ninguna se omitió. Playwright no encontró el
+ejecutable de Chromium en las 75 pruebas de interfaz y pdfTeX no encontró
+`pdflatex.fmt` en las seis de compilación. La verificación completa queda
+pendiente en un entorno con ambas herramientas. Los guardianes siguen activos.

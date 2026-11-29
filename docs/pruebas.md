@@ -534,7 +534,18 @@
 - la lista abierta tiene prioridad sobre el alcance y el cursor
 - el arrastre cuenta pasos completos con signo cada 28 píxeles
 
-## `tests/versions.test.js` — 7 pruebas
+## `tests/version-storage.test.js` — 8 pruebas
+
+- al recuperar en IndexedDB se unen los identificadores y prevalece la versión que ya estaba allí
+- la recuperación en IndexedDB conserva las 30 automáticas más recientes por documento y las manuales
+- sin IndexedDB se guardan en localStorage las 8 automáticas más recientes y las manuales
+- la cuota llena rechaza la actualización de localStorage y deja legible la versión anterior
+- si localStorage lanza al acceder, la alternativa rechaza tanto la lectura como la actualización
+- si la copia alternativa es ilegible, IndexedDB sigue disponible y conserva la copia con un aviso
+- si falla la apertura de IndexedDB, la alternativa puede releer las versiones guardadas
+- recuperar mantiene la copia local si otra escritura la cambia durante la fusión
+
+## `tests/versions.test.js` — 9 pruebas
 
 - el historial limita cien pasos, restaura en ambas direcciones y descarta la rama rehecha
 - las diferencias por id abarcan posición, padre, opciones, lista, macros y líneas
@@ -543,6 +554,8 @@
 - el proyecto valida, informa qué versiones omite y combina por id sin sobrescribir
 - el autoguardado distingue cambios pendientes, guardado correcto y error sin perder la copia previa
 - las opciones de numeración se conservan en versiones, historial y proyectos
+- leer una sesión antigua normaliza el borrador y conserva el editor y la fecha
+- leer una sesión ausente, ilegible o bloqueada devuelve null sin restaurar el respaldo previo
 
 ## `tests/check-site.mjs` — comprobación estructural
 
@@ -550,4 +563,4 @@ No usa `node:test`: es un script con 52 aserciones sobre `index.html` (doctype, 
 
 ---
 
-La suite usa `node:test` e incluye una comprobación estructural.
+382 pruebas con `node:test` más la comprobación estructural.

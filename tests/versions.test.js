@@ -99,7 +99,14 @@ test("el autoguardado distingue cambios pendientes, guardado correcto y error si
   pending();
   assert.equal(status.textContent, "Sesión guardada en este navegador");
   assert.equal(T.session.read(document.defaultView).editor.content, "Ahora");
-  assert.equal(JSON.parse(items.get("tex-notes:autosave:previous")).editor.content, "Antes");
+  const backup = items.get("tex-notes:autosave:previous");
+  assert.deepEqual(JSON.parse(backup), previous);
+  previous.editor.content = "Otro borrador previo";
+  current.editor.content = "Segunda escritura";
+  schedule();
+  pending();
+  assert.equal(JSON.parse(items.get("tex-notes:autosave:v1")).editor.content, "Segunda escritura");
+  assert.equal(items.get("tex-notes:autosave:previous"), backup);
 });
 
 test("las opciones de numeración se conservan en versiones, historial y proyectos", () => {
@@ -119,4 +126,23 @@ test("las opciones de numeración se conservan en versiones, historial y proyect
   assert.equal(checked.error, null);
   assert.deepEqual(plain(checked.project.current.numbering), numbering);
   assert.deepEqual(plain(checked.project.versions[0].state.numbering), numbering);
+});
+
+test("leer una sesión antigua normaliza el borrador y conserva el editor y la fecha", () => {
+  const raw = { ...state(), version: 2, editor: { content: "Pendiente" }, savedAt: when };
+  const win = { localStorage: { getItem: key => key === "tex-notes:autosave:v1" ? JSON.stringify(raw) : null } };
+  const session = T.session.read(win);
+  assert.equal(session.version, T.DRAFT_VERSION);
+  assert.equal(session.migratedFrom, 2);
+  assert.equal(session.metadata.title, "Uno");
+  assert.deepEqual(plain(session.editor), raw.editor);
+  assert.equal(session.savedAt, when);
+});
+
+test("leer una sesión ausente, ilegible o bloqueada devuelve null sin restaurar el respaldo previo", () => {
+  for (const actual of [null, "{", JSON.stringify({ version: 999 })]) {
+    const win = { localStorage: { getItem: key => key === "tex-notes:autosave:previous" ? JSON.stringify(state()) : actual } };
+    assert.equal(T.session.read(win), null);
+  }
+  assert.equal(T.session.read({ get localStorage() { throw Error("Bloqueado"); } }), null);
 });
