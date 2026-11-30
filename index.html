@@ -265,6 +265,20 @@
             </p>
             <label class="check-field"><input type="checkbox" id="theorems-by-section"> Reiniciar definiciones y teoremas en cada sección</label>
           </div>
+          <details id="document-packages">
+            <summary>Packages</summary>
+            <ul id="package-list"></ul>
+            <p id="package-warnings" role="status"></p>
+            <fieldset id="package-fields">
+              <legend>Añadir paquete CTAN</legend>
+              <p class="field"><label for="package-name">Nombre del paquete</label>
+                <input id="package-name" type="text" spellcheck="false" autocomplete="off" aria-describedby="package-error"></p>
+              <p class="field"><label for="package-options">Opciones (una por línea)</label>
+                <textarea id="package-options" rows="2" spellcheck="false" aria-describedby="package-error"></textarea></p>
+              <p id="package-error" class="error" role="status"></p>
+              <button type="button" id="add-package">Añadir paquete</button>
+            </fieldset>
+          </details>
           <details id="document-macros">
             <summary>Macros del documento</summary>
             <p>Las macros viajan con el proyecto y se definen en el preámbulo del documento.</p>
@@ -451,6 +465,7 @@
     <script src="assets/js/block-types.js"></script>
     <script src="assets/js/packages/validate.js"></script>
     <script src="assets/js/packages/registry.js"></script>
+    <script src="assets/js/packages/panel.js"></script>
     <script src="assets/js/block-tree.js"></script>
     <script src="assets/js/outline.js"></script>
     <script src="assets/js/build-document.js"></script>

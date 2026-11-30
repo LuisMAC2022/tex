@@ -348,11 +348,12 @@
 
 - el centro de Añadir medido mientras se escribe conserva el destino tras perder el foco
 
-## `tests/interfaz-versiones.test.js` — 3 pruebas
+## `tests/interfaz-versiones.test.js` — 4 pruebas
 
 - guardar, comparar y restaurar una versión conserva el respaldo
 - un proyecto exportado se importa en un navegador con almacenamiento vacío
 - recuperar tras recargar devuelve los bloques y el texto a medio escribir
+- el panel de paquetes valida, exporta y recupera las declaraciones
 
 ## `tests/interfaz.test.js` — 7 pruebas
 
@@ -437,12 +438,13 @@
 - el resumen detecta cambios de nivel entre dos encabezados sin número y usa la clave si no hay id
 - el resumen informa cuando un movimiento no cambia la numeración
 
-## `tests/packages.test.js` — 4 pruebas
+## `tests/packages.test.js` — 5 pruebas
 
 - valida nombres, recorta opciones y conserva solo la primera declaración
 - un paquete expreso prevalece y los adaptadores ordenan solo las dependencias presentes
 - los ciclos conservan el orden declarado y avisan en la exportación
 - los paquetes viajan en la sesión, la versión y el proyecto, y son opcionales en borradores anteriores
+- el catálogo de doble clic contiene los mismos nombres que el catálogo de Pages
 
 ## `tests/pdflatex.test.js` — 6 pruebas
 
@@ -558,4 +560,4 @@ No usa `node:test`: es un script con 52 aserciones sobre `index.html` (doctype, 
 
 ---
 
-377 pruebas con `node:test` más la comprobación estructural.
+379 pruebas con `node:test` más la comprobación estructural.

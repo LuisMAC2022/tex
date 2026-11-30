@@ -155,6 +155,14 @@
 
   /* --- Lista anidada --- */
 
+  const packagePanel = T.bindPackagePanel(document, () => packages, next => {
+    rememberChange();
+    packages = next;
+    saveSession();
+    if (!T.sessionHasContent({ ...state(), editor: blockDraft() })) {
+      try { T.session.discard(localStorage); } catch { /* sesión en memoria */ }
+    }
+  });
   const numberingControls = T.bindNumberingControls(document, rememberChange, () => {
     renderBlocks(); setEditorTarget(editorTarget());
   });
@@ -1418,6 +1426,7 @@
   }
   function loadReferences(data) {
     packages = T.validatePackages(data.packages).valid;
+    packagePanel.reset();
     references = T.normalizeReferences(data.references);
     bibliography = T.normalizeBibliography(data.bibliography);
     fillReferenceForm(); renderReferences();

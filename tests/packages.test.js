@@ -39,3 +39,14 @@ test("los paquetes viajan en la sesión, la versión y el proyecto, y son opcion
     current:snapshot,versions:[],exportedAt:"2026-11-30T00:00:00Z"});
   assert.equal(project.project.current.packages[0].name,"fontspec");
 });
+
+test("el catálogo de doble clic contiene los mismos nombres que el catálogo de Pages", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { runInNewContext } = await import("node:vm");
+  const read = name => readFile(new URL("../data/" + name, import.meta.url), "utf8");
+  const names = JSON.parse(await read("ctan-packages.json"));
+  const context = { TexNotes: {} };
+  runInNewContext(await read("ctan-packages.file.js"), context);
+  assert.deepEqual(Array.from(context.TexNotes.ctanPackageNames), names);
+  assert.ok(names.includes("hyperref"));
+});

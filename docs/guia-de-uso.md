@@ -665,3 +665,11 @@ En el teléfono, la pestaña Estructura muestra el número total de bloques. Al 
 Al abrir la página aparece **Cargando editor…**. Cuando aparece **Editor listo.**, puedes usar la barra del pulgar y «Añadir bloque».
 
 En el teléfono, ★ muestra la acción o el anillo asignado, inicialmente **Deshacer**. Al editar una tarjeta, el foco llega al contenido o al archivo de imagen. La barra ofrece **Guardar**. Después, usa «Volver a la estructura» para reencontrar la tarjeta. En una estructura vacía, «Escribir» abre el editor. Al abrir un menú radial, el foco entra en el primer sector y Escape lo devuelve al origen.
+
+
+### Paquetes CTAN
+
+En «Packages», escribe el nombre del paquete y, si las necesitas, una opción por línea.
+«Añadir paquete» lo guarda en el documento. Una declaración explícita sustituye las opciones
+automáticas del mismo paquete. Los paquetes marcados como **export only** se incluyen en el
+archivo LaTeX. El aviso de nombre desconocido es orientativo y depende del catálogo local.

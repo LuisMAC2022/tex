@@ -111,7 +111,7 @@ Bajo las hipótesis del curso, ... se cumple $\iint_A f = \int \! \int f \, dx \
 ```
 
 - Los saltos CRLF y CR se normalizan a LF. Las líneas vacías de un bloque textual conservan los párrafos. Un bloque sin contenido no se emite, salvo que tenga hijos: entonces se emiten ellos.
-- La plantilla `article` carga `fontenc`, `inputenc`, `babel` en español, `amsmath`, `amssymb`, `amsthm` y `graphicx`. Tras `graphicx` se añade `natbib` cuando hay referencias o comandos propios del paquete. `\cite` por sí solo pertenece al núcleo. Si el contenido usa `\href` o `\url`, `hyperref` es el último paquete. El archivo usa los paquetes estándar de Overleaf y las imágenes indicadas en los bloques.
+- La plantilla `article` carga `fontenc`, `inputenc`, `babel` en español, `amsmath`, `amssymb`, `amsthm` y `graphicx`. Tras `graphicx` se añade `natbib` cuando hay referencias o comandos propios del paquete. `\cite` por sí solo pertenece al núcleo. Si el contenido usa `\href` o `\url`, se añade `hyperref` con la opción `hidelinks`. En **Packages** se pueden declarar paquetes CTAN y sus opciones. Una declaración explícita sustituye la automática del mismo nombre. Se conserva el orden declarado salvo las dependencias de los adaptadores, como `hyperref` antes de `cleveref`.
 - El resultado termina siempre con un salto de línea y es determinista: el mismo estado produce exactamente la misma cadena.
 - El nombre sugerido se deriva del título: minúsculas, sin diacríticos, grupos no alfanuméricos convertidos en guiones y extensión `.tex`. Si queda vacío, se usa **`notas-calculo-3.tex`**.
 
