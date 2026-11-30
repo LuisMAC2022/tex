@@ -2,10 +2,14 @@
 (function (T) {
   "use strict";
 
-  function documentPreamble({ documentClass = "article", classOptions = ["11pt"], packages = [], declarations = "" }) {
+  const { planPackages, defaultConstraints } = T.packageRegistry;
+
+  function documentPreamble({ documentClass = "article", classOptions = ["11pt"], packages = [], after = defaultConstraints, declarations = "" }) {
     const options = classOptions.length ? `[${classOptions.join(",")}]` : "";
     const lines = [`\\documentclass${options}{${documentClass}}`];
-    for (const { name, options = [], comment } of packages) {
+    const plan = planPackages(packages, after);
+    for (const warning of plan.warnings) lines.push("% " + warning);
+    for (const { name, options = [], comment } of plan.packages) {
       if (comment) lines.push(comment);
       const packageOptions = options.length ? `[${options.join(",")}]` : "";
       lines.push(`\\usepackage${packageOptions}{${name}}`);

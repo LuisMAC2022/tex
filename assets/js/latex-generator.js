@@ -219,8 +219,12 @@
 
   function generateLatex(state = {}) {
     const info = TexNotes.citationInfo(state);
+    const parts = preambleParts(state.macros, state.blocks, state.references, state.bibliography, info, state.numbering);
+    const declared = TexNotes.validatePackages(state.packages).valid;
+    const explicit = new Set(declared.map(pkg => pkg.name));
+    const packages = parts.packages.filter(pkg => !explicit.has(pkg.name)).concat(declared);
     return TexNotes.buildDocument({
-      ...preambleParts(state.macros, state.blocks, state.references, state.bibliography, info, state.numbering),
+      ...parts, packages, after: TexNotes.packageRegistry.constraints(packages),
       metadata: buildMetadata(state.metadata),
       body: documentContent(state, info),
     });

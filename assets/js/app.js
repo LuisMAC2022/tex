@@ -25,6 +25,7 @@
   let blocks = [];
   let blockTargets = new Map();
   let macros = [];
+  let packages = [];
   let references = [], bibliography = T.normalizeBibliography();
   let previewVersion = 0;
   const structurePreviewCache = new Map();
@@ -118,7 +119,7 @@
     return Object.fromEntries(T.METADATA_KEYS.map((name) => [name, form.elements[name].value]));
   }
   function state() {
-    return { documentId, metadata: metadata(), blocks: T.cloneBlocks(blocks), macros: macros.map(m => ({ ...m })),
+    return { documentId, packages: T.validatePackages(packages).valid, metadata: metadata(), blocks: T.cloneBlocks(blocks), macros: macros.map(m => ({ ...m })),
       references: T.normalizeReferences(references), bibliography: { ...bibliography }, numbering: numberingControls.get() };
   }
   function announce(message) { status.textContent = message; }
@@ -1416,6 +1417,7 @@
     closeAssistMenu(); renderReferences(); renderBlocks();
   }
   function loadReferences(data) {
+    packages = T.validatePackages(data.packages).valid;
     references = T.normalizeReferences(data.references);
     bibliography = T.normalizeBibliography(data.bibliography);
     fillReferenceForm(); renderReferences();

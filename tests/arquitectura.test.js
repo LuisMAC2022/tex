@@ -25,11 +25,11 @@ test("app.js no supera su presupuesto de bytes", () => {
 });
 
 test("cada script propio se carga en index.html y lo revisa check:js", () => {
-  const propios = readdirSync(join(RAIZ, "assets/js")).filter((nombre) => nombre.endsWith(".js")).sort();
+  const propios = readdirSync(join(RAIZ, "assets/js"), { recursive: true }).filter((nombre) => nombre.endsWith(".js")).sort();
   const html = readFileSync(join(RAIZ, "index.html"), "utf8");
   const cargados = [...html.matchAll(/<script src="assets\/js\/([^"]+)"><\/script>/g)].map((m) => m[1]).sort();
   assert.deepEqual(cargados, propios, "assets/js e index.html deben listar los mismos scripts");
   const revision = JSON.parse(readFileSync(join(RAIZ, "package.json"), "utf8")).scripts["check:js"];
-  const revisados = [...revision.matchAll(/assets\/js\/([\w-]+\.js)/g)].map((m) => m[1]).sort();
+  const revisados = [...revision.matchAll(/assets\/js\/([\w/-]+\.js)/g)].map((m) => m[1]).sort();
   assert.deepEqual(revisados, propios, "check:js de package.json debe revisar cada script de assets/js");
 });

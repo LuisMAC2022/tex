@@ -8,7 +8,9 @@ import vm from "node:vm";
  */
 export async function loadTexNotes(files = ["block-types.js", "block-tree.js", "outline.js", "build-document.js", "latex-generator.js", "file-download.js", "image-options.js", "list-outline.js", "cross-references.js", "references.js"]) {
   const context = vm.createContext({});
-  for (const file of files) {
+  const scripts = files.flatMap(file => file === "block-tree.js"
+    ? ["packages/validate.js", "packages/registry.js", file] : [file]);
+  for (const file of scripts) {
     const url = new URL(`../assets/js/${file}`, import.meta.url);
     vm.runInContext(await readFile(url, "utf8"), context, { filename: file });
   }

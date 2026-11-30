@@ -174,7 +174,7 @@
 - un tipo desconocido no rompe la generación y cae en texto
 - el bloque nota usa su propio entorno
 - el preámbulo deriva un \newtheorem por cada tipo declarado
-- el preámbulo solo carga paquetes de la lista blanca
+- el preámbulo conserva los paquetes predeterminados
 - no repite \theoremstyle al agrupar entornos del mismo estilo
 - el documento es autocontenido y no lleva sobre de reimportación
 - las opciones de index.html coinciden con la tabla de tipos
@@ -437,6 +437,13 @@
 - el resumen detecta cambios de nivel entre dos encabezados sin número y usa la clave si no hay id
 - el resumen informa cuando un movimiento no cambia la numeración
 
+## `tests/packages.test.js` — 4 pruebas
+
+- valida nombres, recorta opciones y conserva solo la primera declaración
+- un paquete expreso prevalece y los adaptadores ordenan solo las dependencias presentes
+- los ciclos conservan el orden declarado y avisan en la exportación
+- los paquetes viajan en la sesión, la versión y el proyecto, y son opcionales en borradores anteriores
+
 ## `tests/pdflatex.test.js` — 6 pruebas
 
 - pdflatex compila los fragmentos radiales y el enlace en un documento
@@ -551,4 +558,4 @@ No usa `node:test`: es un script con 52 aserciones sobre `index.html` (doctype, 
 
 ---
 
-373 pruebas con `node:test` más la comprobación estructural.
+377 pruebas con `node:test` más la comprobación estructural.

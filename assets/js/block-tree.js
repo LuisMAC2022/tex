@@ -364,7 +364,7 @@
         blocks: normalizeBlocks(raw.blocks, "flat", generate), macros: source >= 3 ? normalizeMacros(raw.macros) : [],
         references: TexNotes.normalizeReferences(source >= 6 ? raw.references : []),
         bibliography: TexNotes.normalizeBibliography(source >= 6 ? raw.bibliography : null),
-        numbering: normalizeNumbering(raw.numbering) };
+        packages: TexNotes.validatePackages(raw.packages).valid, numbering: normalizeNumbering(raw.numbering) };
     } catch { return null; }
   }
 
@@ -392,7 +392,7 @@
   function sessionHasContent(session) {
     const nonempty = (value) => typeof value === "string" && Boolean(value.trim());
     return Boolean(session && ((Array.isArray(session.blocks) && session.blocks.some((block) => block && typeof block === "object"))
-      || session.references?.length || session.bibliography?.style === "apa" || session.bibliography?.includeUncited
+      || session.packages?.length || session.references?.length || session.bibliography?.style === "apa" || session.bibliography?.includeUncited
       || (session.numbering && (session.numbering.levels !== DEFAULT_NUMBERED_LEVELS || session.numbering.theoremsBySection))
       || nonempty(session.metadata?.title) || nonempty(session.editor?.content) || nonempty(session.editor?.title) || nonempty(session.editor?.image?.content)));
   }

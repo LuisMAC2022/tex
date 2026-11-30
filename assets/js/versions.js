@@ -4,9 +4,9 @@
   const origins = ["manual", "exportación", "respaldo"];
   const isoDate = s => typeof s === "string" && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(s) && Number.isFinite(Date.parse(s));
   const validDocumentId = id => typeof id === "string" && /^d[a-z0-9]{8}$/.test(id);
-  function documentSnapshot({ metadata, blocks, macros, references, bibliography, numbering }) {
+  function documentSnapshot({ metadata, blocks, macros, references, bibliography, numbering, packages }) {
     return { version: T.DRAFT_VERSION, metadata: { ...metadata }, blocks: T.cloneBlocks(blocks), macros: T.normalizeMacros(macros),
-      references: T.normalizeReferences(references), bibliography: T.normalizeBibliography(bibliography), numbering: T.normalizeNumbering(numbering) };
+      packages: T.validatePackages(packages).valid, references: T.normalizeReferences(references), bibliography: T.normalizeBibliography(bibliography), numbering: T.normalizeNumbering(numbering) };
   }
   function canonical(value) {
     if (Array.isArray(value)) return value.map(canonical);
@@ -55,6 +55,7 @@
     result.references = changedKeys(refs(a), refs(b)).map(change => ({ ...change,
       kind: change.before === undefined ? "added" : change.after === undefined ? "removed" : "modified" }));
     result.bibliography = changedKeys(T.normalizeBibliography(a.bibliography), T.normalizeBibliography(b.bibliography));
+    result.packages = changedKeys({ lista: a.packages || [] }, { lista: b.packages || [] });
     result.numbering = changedKeys(T.normalizeNumbering(a.numbering), T.normalizeNumbering(b.numbering));
     const names = list => (list||[]).map(m=>m.name);
     if (!equal(names(a.macros),names(b.macros)) && equal([...names(a.macros)].sort(),[...names(b.macros)].sort())) {
@@ -89,7 +90,7 @@
       lines.push("Referencia " + action + " · " + change.key);
       if (change.kind === "modified") lines.push("  " + JSON.stringify(change.before) + " → " + JSON.stringify(change.after));
     }
-    for (const [key,label] of [["metadata","Metadato"],["macros","Macro"],["bibliography","Bibliografía"],["numbering","Numeración"]]) for (const change of diff[key]) {
+    for (const [key,label] of [["metadata","Metadato"],["macros","Macro"],["bibliography","Bibliografía"],["numbering","Numeración"],["packages","Paquetes"]]) for (const change of diff[key]) {
       lines.push(label+" "+change.key+": "+JSON.stringify(change.before??null)+" → "+JSON.stringify(change.after??null));
     }
     return lines.join("\n") || "Sin cambios respecto a esta versión.";
