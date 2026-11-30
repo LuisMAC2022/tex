@@ -57,6 +57,20 @@
       const tail = /^[a-z0-9-]*/i.exec(state.value.slice(state.selectionStart))[0];
       return {kind:"citation", query, start:state.selectionStart - query.length, end:state.selectionStart + tail.length};
     }
+    if (citation && T.packageForCommand?.(citation[1]) === "cleveref" && !T.isEscaped(before, citation.index)) {
+      const query = citation[2].split(",").at(-1).trimStart();
+      const tail = /^[a-z0-9:-]*/i.exec(state.value.slice(state.selectionStart))[0];
+      const close = state.value[state.selectionStart + tail.length] === "}";
+      return { kind: "reference", command: citation[1], multi: true, query, close,
+        start: state.selectionStart - query.length, end: state.selectionStart + tail.length };
+    }
+    const range = /\\([cC]ref|[cC]pageref)range\{[^{}]*\}\{([^{}\s]*)$/.exec(before);
+    if (range && !T.isEscaped(before, range.index)) {
+      const tail = /^[a-z0-9:-]*/i.exec(state.value.slice(state.selectionStart))[0];
+      return { kind: "reference", command: range[1] + "range", query: range[2],
+        close: state.value[state.selectionStart + tail.length] === "}",
+        start: state.selectionStart - range[2].length, end: state.selectionStart + tail.length };
+    }
     const reference = /\\(?:eqref|ref)\{([^{}\s,]*)$/.exec(before);
     if (reference && !T.isEscaped(before, reference.index)) {
       const tail = /^[a-z0-9:-]*\}?/i.exec(state.value.slice(state.selectionStart))[0];
@@ -83,8 +97,14 @@
       const command = typeId === "equation" ? "\\eqref" : "\\ref";
       const prefix = mode === "text" && typeId !== "equation" && !alreadyNamed ? word + "~" : "";
       return { key: "ref:" + label, kind: "reference", trigger: label, label: heading + " · " + (title || label),
-        detail: label, insert: prefix + command + "{" + label + "}", mode: "any" };
+        detail: label, insert: token.command ? label + (token.close || value[token.end] === "," ? "" : "}") : prefix + command + "{" + label + "}", mode: "any" };
     });
+  }
+  function crefCommandFor(before, mode = "text") {
+    if (mode !== "text") return "cref";
+    if (T.BLOCK_TYPES.some(type => type.heading && new RegExp("\\b" + type.heading + "[\\s~]+$", "iu").test(before)))
+      return "labelcref";
+    return !before.trim() || /[.!?]\s*$/.test(before) ? "Cref" : "cref";
   }
   function citationOptions(references) {
     return references.map(entry => {
@@ -128,5 +148,5 @@
     const h = Math.min(height, Math.max(min, area.bottom - area.top));
     return { top: Math.max(area.top, area.bottom - h), maxHeight: h };
   }
-  Object.assign(T,{SHORT_WORDS,placeSuggestions,TEXT_COMMANDS,DEFAULT_ALIASES,normalizeSearch,completionEntries,referenceOptions,citationOptions,usageScore,rankCompletions,recordUsage,completionToken,validSnippetMarkers,validateAlias,aliasAt});
+  Object.assign(T,{SHORT_WORDS,placeSuggestions,TEXT_COMMANDS,DEFAULT_ALIASES,normalizeSearch,completionEntries,crefCommandFor,referenceOptions,citationOptions,usageScore,rankCompletions,recordUsage,completionToken,validSnippetMarkers,validateAlias,aliasAt});
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -1,0 +1,38 @@
+/** Orden canónico de carga y representación del preámbulo. */
+(function (T) {
+  "use strict";
+  function planPackages(state = {}, info = T.citationInfo(state), { safe = false, hasLinks = false } = {}) {
+    const settings = T.normalizePackages(state.packages);
+    const active = safe ? [] : settings.declared.filter(entry => entry.enabled);
+    const plan = [];
+    for (const pkg of T.NATIVE_PACKAGES) {
+      if (pkg.id === "natbib" && !info.natbib || pkg.id === "hyperref" && !hasLinks) continue;
+      const declaration = active.find(entry => entry.id === pkg.id);
+      if (pkg.tier === "optional" && !declaration) continue;
+      const options = (pkg.id === "natbib" && state.bibliography?.style === "apa" ? pkg.apaOptions :
+        (!safe && settings.native[pkg.id]?.replace) || pkg.defaultOptions).concat(declaration?.options || []);
+      plan.push({ id: pkg.id, options, slot: pkg.slot, comment: pkg.comment,
+        reason: declaration ? "declarado" : pkg.tier === "core" ? "núcleo" : "contenido" });
+    }
+    const custom = active.filter(entry => entry.source !== "native").map(entry => ({ ...entry, reason: "declarado" }));
+    return {
+      packages: [
+        ...plan.filter(pkg => ["core", "bibliography"].includes(pkg.slot)),
+        ...custom.filter(pkg => pkg.slot === "beforeLinks"),
+        ...plan.filter(pkg => pkg.slot === "links"),
+        ...custom.filter(pkg => pkg.slot === "afterLinks"),
+        ...plan.filter(pkg => pkg.slot === "afterLinks"),
+      ],
+      files: settings.files.filter(file => custom.some(pkg => pkg.file === file.id)),
+    };
+  }
+  function packageLine({ id, options }) {
+    return `\\usepackage${options.length ? "[" + options.join(",") + "]" : ""}{${id}}`;
+  }
+  function packagePreambleLines(plan) {
+    return [...T.embeddedFileLines(plan.files), ...plan.packages.flatMap(pkg => [
+      ...(pkg.comment ? [pkg.comment] : []), packageLine(pkg),
+    ])];
+  }
+  Object.assign(T, { planPackages, packageLine, packagePreambleLines });
+})(globalThis.TexNotes);

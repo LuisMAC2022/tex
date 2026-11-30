@@ -30,7 +30,8 @@ jobs:
       - name: Instalar las herramientas de comprobación del PDF
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends texlive-latex-recommended texlive-lang-spanish cm-super poppler-utils
+          sudo apt-get install -y --no-install-recommends texlive-latex-recommended texlive-latex-extra texlive-lang-spanish cm-super poppler-utils
+          kpsewhich cleveref.sty
       - name: npm test con las pruebas de interfaz obligatorias
         run: npm test
         env:

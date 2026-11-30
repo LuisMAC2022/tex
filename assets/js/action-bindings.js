@@ -44,6 +44,7 @@
       "block.type": ({ value }, origin) => { if (!value) return d.blockForm.pickType(); if (origin.source === "global") d.resetBlockEditor(); d.selectBlockType(value); d.focusBlockContent(); d.announce("Tipo: " + T.blockLabel(value)); },
       "block.typePicker": d.blockForm.pickType,
       "navigation.go": ({ value = "content" }) => d.goTo(value),
+      "packages.open": args => d.openPackages(args.button),
       "navigation.preferences": () => d.goTo("preferences"),
       "list.indent": () => d.shiftListSelection(1),
       "list.outdent": () => d.shiftListSelection(-1),

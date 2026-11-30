@@ -397,7 +397,7 @@ Overleaf no conoce ese comando. Dos motivos:
 - **Necesita un paquete que el documento no trae.** El documento incluye lo habitual
   de un curso de matemáticas —`amsmath`, `amssymb`, `amsthm`, español— y nada más. Si
   copiaste de un apunte que usaba `\mathscr`, TikZ o una macro propia de su autor,
-  aquí no existe. Añade el paquete a mano en Overleaf, arriba del todo, o usa otro
+  aquí no existe. Abre el gestor de paquetes antes de volver a exportar, o usa otro
   comando.
 
 ### Entornos desparejados
@@ -667,15 +667,20 @@ Al abrir la página aparece **Cargando editor…**. Cuando aparece **Editor list
 En el teléfono, ★ muestra la acción o el anillo asignado, inicialmente **Deshacer**. Al editar una tarjeta, el foco llega al contenido o al archivo de imagen. La barra ofrece **Guardar**. Después, usa «Volver a la estructura» para reencontrar la tarjeta. En una estructura vacía, «Escribir» abre el editor. Al abrir un menú radial, el foco entra en el primer sector y Escape lo devuelve al origen.
 
 
-### Paquetes CTAN
+### Gestor de paquetes
 
-Desde Exportar, «Gestionar paquetes» abre el menú «Packages». Usa Editar para cambiar el nombre o las opciones en su posición actual, o Quitar para eliminar un paquete. Para añadir uno, escribe el nombre del paquete y, si las necesitas, una opción por línea.
-«Añadir paquete» lo guarda en el documento. Una declaración explícita sustituye las opciones
-automáticas del mismo paquete. Los paquetes marcados como **export only** se incluyen en el
-archivo LaTeX. El aviso de nombre desconocido es orientativo y depende del catálogo local.
+En Exportar, abre **Gestionar paquetes**. Busca `cleveref`, activa su interruptor
+y marca las opciones que quieras. Puedes escribir `\cref{teo:uno,teo:dos}`
+para agrupar destinos o `\crefrange{teo:uno}{teo:tres}` para indicar un rango.
+La sugerencia indica cuándo activará el paquete al aceptarla. La revisión del
+bloque ofrece el mismo acceso si escribes un comando que requiere un paquete.
 
-### Abrir el documento en Overleaf
+En **Añadir paquete propio**, indica el nombre del estilo sin extensión y pon
+cada opción en una línea. Los .sty importados se incrustan en el .tex. Guárdalos
+como predeterminados para copiarlos a los documentos nuevos y reutilizarlos en
+la biblioteca de la configuración portátil.
 
-«Open in Overleaf» genera el archivo actual y lo envía a Overleaf en una pestaña nueva.
-La descarga local sigue disponible sin conexión. El envío incluye el código LaTeX y las
-rutas de imagen. Sube las imágenes por separado al proyecto de Overleaf usando esas rutas.
+En **Problemas de compilación**, pega el registro desde Overleaf. Los diagnósticos
+reconocidos ofrecen acceso al paquete y, cuando la línea coincide con el código
+generado, al bloque. **Descargar .tex en modo seguro** conserva los paquetes
+básicos y los condicionales.

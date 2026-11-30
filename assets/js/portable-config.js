@@ -21,9 +21,9 @@
     $("#import-config").addEventListener("change", async (event) => {
       const file = event.target.files[0]; if (!file) return;
       try {
-        const data = JSON.parse(await file.text()), { errors, warnings } = T.validateConfig(data);
+        const data = JSON.parse(await file.text()), { errors, warnings, values } = T.validateConfig(data);
         if (errors.length) { announce(errors.join(" ")); return; }
-        if (!win.confirm(["¿Reemplazar con este archivo las partes incluidas en la configuración?", ...warnings].join(" "))) return;
+        if (!win.confirm(["¿Reemplazar con este archivo las partes incluidas en la configuración?", ...warnings, ...(T.describeStyles?.(values.packages?.library || []) || [])].join(" "))) return;
         applyPortableConfig(data);
         announce(["Configuración importada.", ...warnings].join(" "));
       } catch { announce("No se pudo leer la configuración. Comprueba que sea un archivo JSON válido."); }

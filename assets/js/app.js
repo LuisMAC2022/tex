@@ -25,7 +25,7 @@
   let blocks = [];
   let blockTargets = new Map();
   let macros = [];
-  let packages = [];
+  let packages;
   let references = [], bibliography = T.normalizeBibliography();
   let previewVersion = 0;
   const structurePreviewCache = new Map();
@@ -119,7 +119,7 @@
     return Object.fromEntries(T.METADATA_KEYS.map((name) => [name, form.elements[name].value]));
   }
   function state() {
-    return { documentId, packages: T.validatePackages(packages).valid, metadata: metadata(), blocks: T.cloneBlocks(blocks), macros: macros.map(m => ({ ...m })),
+    return { documentId, packages, metadata: metadata(), blocks: T.cloneBlocks(blocks), macros: macros.map(m => ({ ...m })),
       references: T.normalizeReferences(references), bibliography: { ...bibliography }, numbering: numberingControls.get() };
   }
   function announce(message) { status.textContent = message; }
@@ -155,14 +155,6 @@
 
   /* --- Lista anidada --- */
 
-  const packagePanel = T.bindPackagePanel(document, () => packages, next => {
-    rememberChange();
-    packages = next;
-    saveSession();
-    if (!T.sessionHasContent({ ...state(), editor: blockDraft() })) {
-      try { T.session.discard(localStorage); } catch { /* sesión en memoria */ }
-    }
-  });
   const numberingControls = T.bindNumberingControls(document, rememberChange, () => {
     renderBlocks(); setEditorTarget(editorTarget());
   });
@@ -294,11 +286,10 @@
     event.preventDefault();
     if (generateOutput()) { announce("Documento generado."); saveExportVersion(generatedSnapshot); }
   });
-  T.bindOverleaf($("#open-overleaf"), () => {
+  $("#download-safe").addEventListener("click", () => {
     const snapshot = exportSnapshot();
-    if (!snapshot) { panels.reveal($("#note-title")); $("#note-title").focus(); return null; }
-    return { source: output.value, packages: snapshot.packages };
-  }, announce);
+    if (snapshot) T.downloadTex(T.generateLatex(snapshot, { safe: true }), snapshot.metadata.title + " - modo seguro");
+  });
   $("#download-tex").addEventListener("click", () => {
     const snapshot = exportSnapshot(); if (!snapshot) return;
     T.downloadTex(output.value, snapshot.metadata.title); saveExportVersion(snapshot); announce("Descarga del archivo .tex iniciada.");
@@ -945,93 +936,13 @@
   /* --- fin [C] --- */
 
   /* --- [D] Comprobación --- */
-  const editorContentCheck = $("#editor-content-check");
-  const resultContentCheck = $("#result-content-check");
-  const contentCheckSummary = $("#content-check-summary");
-  const contentCheckBlocks = $("#content-check-blocks");
-  let badgedBlocks = null;
-  let issuesByPath;
-  let generatedBlocks = null;
-
-  function issueCount(count) { return `${count} ${T.plural(count, "aviso", "avisos")}`; }
-  function issueText({ severity, line, column, message }) {
-    return `${severity === "error" ? "Error" : "Aviso"} en línea ${line}, columna ${column}. ${message}`;
-  }
-  function editButtonId(path) { return `content-check-edit-${T.pathToKey(path)}`; }
-
-  editorPreviewHooks.push((block, { parentPath }) => {
-    const savedBlock = T.blockAtPath(blocks, editorTarget().editing);
-    const issues = T.checkBlock({ ...block, children: savedBlock?.children }, blocks, parentPath, { macros });
-    editorContentCheck.textContent = issues.map(issueText).join("\n");
-    editorContentCheck.hidden = !issues.length;
+  const resetContentCheck = T.bindContentCheck(document, {
+    editorPreviewHooks, blockItemExtensions, beforeGenerateHooks, blockList, editorTarget,
+    getState: () => ({ blocks, macros, references, bibliography, packages }),
+    showIssues: (...args) => packageManager.showEditorIssues(...args),
+    showReferencePanel: () => showReferencePanel(), editReference: key => editReference(key),
+    describeBlock, focusAction, actionButton, convertLegacyBlock: path => convertLegacyBlock(path), announce,
   });
-
-  blockItemExtensions.push((block, path, { article, actions }) => {
-    const editButton = actions.querySelector('[data-action="edit"]');
-    editButton.id = editButtonId(path);
-    if (badgedBlocks !== blocks) {
-      issuesByPath = new Map(T.checkDocument({ blocks, macros, references, bibliography }).map(({ path: issuePath, issues }) => [T.pathToKey(issuePath), issues.length]));
-      badgedBlocks = blocks;
-    }
-    const count = issuesByPath.get(T.pathToKey(path));
-    if (!count) return;
-    const badge = document.createElement("p");
-    badge.className = "block-warning-count";
-    badge.textContent = issueCount(count);
-    article.insertBefore(badge, actions);
-  });
-
-  beforeGenerateHooks.push((documentState) => {
-    const checked = T.checkDocument(documentState);
-    const total = checked.reduce((count, { issues }) => count + issues.length, 0);
-    const found = `Se ${T.plural(total, "encontró", "encontraron")} ${issueCount(total)}`;
-    generatedBlocks = blocks;
-    contentCheckSummary.textContent = total ? found + "." : "No se encontraron avisos.";
-    contentCheckBlocks.replaceChildren();
-    contentCheckBlocks.hidden = !total;
-    for (const { path, issues } of checked) {
-      const item = document.createElement("li");
-      const link = document.createElement("a");
-      link.className = "content-check-link";
-      link.href = path.length ? `#${editButtonId(path)}` : "#document-references";
-      link.textContent = path.length ? `Ir al bloque ${describeBlock(null, path)}` : "Ir a referencias del documento";
-      link.addEventListener("click", (event) => {
-        event.preventDefault();
-        if (generatedBlocks !== blocks) return;
-        if (path.length) focusAction("edit", path);
-        else showReferencePanel();
-      });
-      const details = document.createElement("ul");
-      for (const issue of issues) {
-        const detail = document.createElement("li");
-        detail.textContent = issueText(issue);
-        if (issue.referenceKey) {
-          const edit = document.createElement("button");
-          edit.type = "button"; edit.textContent = "Editar referencia";
-          edit.addEventListener("click", () => editReference(issue.referenceKey));
-          detail.append(" ", edit);
-        }
-        details.append(detail);
-      }
-      item.append(link, details);
-      if (issues.some(issue => issue.canConvert)) {
-        const convert = actionButton("Convertir en referencias del documento", "convert-bibliography", path, "Convertir la bibliografía del bloque " + describeBlock(null, path));
-        convert.addEventListener("click", () => { if (generatedBlocks === blocks) convertLegacyBlock(path); });
-        item.append(convert);
-      }
-      contentCheckBlocks.append(item);
-    }
-    resultContentCheck.hidden = false;
-    if (total) global.queueMicrotask(() => announce(`Documento generado. ${found}.`));
-  });
-
-  // Las rutas del resumen solo identifican el árbol con el que se generó.
-  new global.MutationObserver(() => {
-    if (generatedBlocks && generatedBlocks !== blocks) {
-      resultContentCheck.hidden = true;
-      generatedBlocks = null;
-    }
-  }).observe(blockList, { childList: true });
   /* --- fin [D] --- */
 
   /* --- [E] Mover --- */
@@ -1102,7 +1013,7 @@
   const {open: openAssistMenu, select: selectAssist, close: closeAssistMenu} = suggestions;
   const sources = T.createWritingSources({
     slashActive: () => slashSession, templates: () => [...T.BUILTIN_TEMPLATES, ...ownTemplates],
-    references: () => references, targets: () => [...blockTargets.values()], macros: () => macros, usage: () => usage, now: Date.now,
+    references: () => references, targets: () => [...blockTargets.values()], macros: () => macros, packages: () => packages, usage: () => usage, now: Date.now,
   });
   function writingMode() { return T.mathContextAt(blockContent.value, blockContent.selectionStart, $("#block-type").value); }
   function updateAssistMenu(event) {
@@ -1131,6 +1042,7 @@
     if (!edit) return;
     noteUsage(entry.key);
     if (edit.kind !== "snippet") { applySlashChoice(edit); return; }
+    if (edit.activate && !packageManager.toggle(edit.activate, true)) return;
     insertWritingSnippet(edit.source, edit.start, edit.end, edit.wrapMath);
     if (edit.openDocument) openDocumentSuggestions();
   }
@@ -1176,9 +1088,20 @@
   blockContent.addEventListener("blur", closeAssistMenu);
   blockFieldHooks.push({ fill() { snippetSession = null; closeAssistMenu(); }, clear() { snippetSession = null; closeAssistMenu(); } });
 
+  const packageManager = T.createPackageManager(document, {
+    read: () => packages, document: state, readWritingStorage, writeWritingStorage, announce,
+    focusEditor: focusBlockContent, goToBlock: path => T.runAction("block.edit", { path }),
+    write(next) {
+      rememberChange(); packages = next; resetContentCheck(); saveSession(); renderBlocks(); renderEditorPreview();
+      if (!T.sessionHasContent({ ...state(), editor: blockDraft() })) {
+        try { T.session.discard(localStorage); } catch { /* sesión en memoria */ }
+      }
+    },
+  });
+  packages = packageManager.defaults();
   const menuEditor = T.createMenuEditor(document, { readWritingStorage, writeWritingStorage, announce });
   const { portableConfig, applyPortableConfig } = T.createPortableConfig(document, {
-    menus: menuEditor, aliases: aliasEditor,
+    menus: menuEditor, aliases: aliasEditor, packages: packageManager,
     templates: { read: () => ownTemplates, apply(value) {
       ownTemplates = value; writeWritingStorage("tex-notes:templates:v1", value); refreshTemplates();
     } },
@@ -1303,14 +1226,14 @@
   }
   function setDocumentMacros(next, draw = true) {
     if (draw) rememberChange();
-    macros = next.map(m => ({ ...m })); previewVersion++; badgedBlocks = null;
+    macros = next.map(m => ({ ...m })); previewVersion++; resetContentCheck();
     renderMacroList();
     if (draw) { closeAssistMenu(); renderBlocks(); renderEditorPreview(); saveSession(); }
   }
   function macroCandidate() { return { name: $("#macro-name").value.trim(), params: Number($("#macro-params").value), body: $("#macro-body").value }; }
   function updateMacroPreview() {
     const candidate = macroCandidate(), existing = macros.filter((m, i) => i !== editingMacro);
-    const errors = T.validateMacroFields(candidate, existing);
+    const errors = T.validateMacroFields(candidate, existing, packages);
     for (const field of ["name", "params", "body"]) {
       const shown = candidate.name || candidate.body ? errors[field].join(" ") : "";
       $("#macro-" + field + "-error").textContent = shown;
@@ -1339,7 +1262,7 @@
     }));
   }
   function saveMacro() {
-    const candidate = macroCandidate(), errors = T.validateMacro(candidate, macros.filter((m, i) => i !== editingMacro));
+    const candidate = macroCandidate(), errors = T.validateMacro(candidate, macros.filter((m, i) => i !== editingMacro), packages);
     updateMacroPreview();
     if (errors.length) { announce(errors[0]); return; }
     const next = macros.map(m => ({ ...m }));
@@ -1426,16 +1349,15 @@
     $("#include-uncited").checked = bibliography.includeUncited;
   }
   function refreshBibliography() {
-    badgedBlocks = null; generatedBlocks = null; resultContentCheck.hidden = true;
+    resetContentCheck();
     closeAssistMenu(); renderReferences(); renderBlocks();
   }
   function loadReferences(data) {
-    packages = T.validatePackages(data.packages).valid;
-    packagePanel.reset();
+    packages = data.packages;
     references = T.normalizeReferences(data.references);
     bibliography = T.normalizeBibliography(data.bibliography);
     fillReferenceForm(); renderReferences();
-    badgedBlocks = null; generatedBlocks = null; resultContentCheck.hidden = true;
+    resetContentCheck();
   }
   $("#ref-key").addEventListener("input", () => { manualReferenceKey = Boolean($("#ref-key").value); });
   for (const name of ["authors", "year"]) $("#ref-" + name).addEventListener("input", () => {
@@ -1512,7 +1434,7 @@
   });
 
   T.registerActionHandlers(T.createActionBindings(document, {
-    radial, openMove, saveBlockTemplate, pasteBlock, handleBlockAction, editorTarget, getBlock: path => T.blockAtPath(blocks, path), announce, describeBlock,
+    radial, openPackages: from => packageManager.open("", from), openMove, saveBlockTemplate, pasteBlock, handleBlockAction, editorTarget, getBlock: path => T.blockAtPath(blocks, path), announce, describeBlock,
     closeAssistMenu, closeSymbolSheet, commitBlock, thumbStep, toggleScope, toggleSymbols,
     shiftListSelection, putSnippet: putRadialSnippet, travelStructure, resetBlockEditor, selectBlockType,
     focusBlockContent, blockForm, goTo, openSymbolSearch, selectSymbolCategory,
@@ -1739,6 +1661,9 @@
     field.value="";
     if (checked.error) { versionStatus(checked.error); return; }
     const {project,skipped}=checked;
+    const styles = T.describeStyles([project.current, ...project.versions.map(row => row.state)]
+      .flatMap(snapshot => snapshot.packages.files).concat((project.config && T.validateConfig(project.config).values.packages?.library) || []));
+    if (styles.length && !global.confirm(["¿Importar este proyecto con archivos .sty?", ...styles].join("\n"))) return;
     withVersions(async store=>{
       const snapshot=state(), currentFocus=focusId();
       const rows=await store.update(all=>T.addVersion(T.mergeVersions(all,project.versions),snapshot,optionsFor("respaldo","Antes de importar"),store.limit));

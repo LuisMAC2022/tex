@@ -62,31 +62,3 @@ test("recuperar tras recargar devuelve los bloques y el texto a medio escribir",
   assert.equal(await p.inputValue("#block-content"), "Pendiente");
   assert.equal(await foco(p), "block-content");
 });
-
-test("el panel de paquetes valida, exporta y recupera las declaraciones", opciones, async t => {
-  const { pagina: p } = await sesionDePrueba(t);
-  await p.getByRole("tab", { name: "Documento", exact: true }).click();
-  await p.fill("#note-title", "Paquetes CTAN");
-  await p.getByRole("tab", { name: "Exportar", exact: true }).click();
-  await p.click("#manage-packages");
-  assert.equal(await foco(p), "package-name");
-  await p.fill("#package-name", "hyperref");
-  await p.fill("#package-options", " colorlinks \nlinkcolor={blue}");
-  await p.click("#add-package");
-  assert.match(await p.innerText("#package-list"), /hyperref.*export only/);
-  await p.fill("#package-name", "hyperref");
-  await p.click("#add-package");
-  assert.match(await p.innerText("#package-error"), /duplicado/);
-  await p.getByRole("button", {name:"Editar hyperref"}).click();
-  await p.fill("#package-options", "colorlinks\nlinkcolor={red}");
-  await p.click("#add-package");
-  assert.equal(await p.locator("#package-list li").count(), 1);
-  assert.match(await codigo(p), /\\usepackage\[colorlinks,linkcolor=\{red\}\]\{hyperref\}/);
-  await p.reload();
-  await p.click("#recover-session");
-  await p.getByRole("tab", { name: "Documento", exact: true }).click();
-  await p.click("#document-packages > summary");
-  await p.getByRole("button", { name: "Quitar hyperref" }).click();
-  assert.equal(await p.locator("#package-list li").count(), 0);
-  assert.doesNotMatch(await codigo(p), /\{hyperref\}/);
-});

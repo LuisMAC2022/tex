@@ -1,6 +1,7 @@
 ---
 type: decision
-status: accepted
+status: superseded
+superseded-by: DEC-036
 date: 2026-11-22
 project: tex
 tags: [latex, enlaces]

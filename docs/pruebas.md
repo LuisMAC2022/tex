@@ -174,7 +174,7 @@
 - un tipo desconocido no rompe la generación y cae en texto
 - el bloque nota usa su propio entorno
 - el preámbulo deriva un \newtheorem por cada tipo declarado
-- el preámbulo conserva los paquetes predeterminados
+- el preámbulo conserva el núcleo y solo añade paquetes autorizados
 - no repite \theoremstyle al agrupar entornos del mismo estilo
 - el documento es autocontenido y no lleva sobre de reimportación
 - las opciones de index.html coinciden con la tabla de tipos
@@ -317,6 +317,11 @@
 - Ir a, el editor de una tarjeta y los avisos revelan y enfocan su destino
 - los cuatro paneles caben en dos pantallas con cinco bloques de una línea
 
+## `tests/interfaz-paquetes.test.js` — 2 pruebas
+
+- el diálogo de paquetes conserva el foco y cabe en escritorio, tableta y teléfono
+- cleveref conserva las opciones en recarga, versiones y proyecto
+
 ## `tests/interfaz-portatil.test.js` — 8 pruebas
 
 - medidas de referencia del portátil con veinticinco párrafos
@@ -348,12 +353,11 @@
 
 - el centro de Añadir medido mientras se escribe conserva el destino tras perder el foco
 
-## `tests/interfaz-versiones.test.js` — 4 pruebas
+## `tests/interfaz-versiones.test.js` — 3 pruebas
 
 - guardar, comparar y restaurar una versión conserva el respaldo
 - un proyecto exportado se importa en un navegador con almacenamiento vacío
 - recuperar tras recargar devuelve los bloques y el texto a medio escribir
-- el panel de paquetes valida, exporta y recupera las declaraciones
 
 ## `tests/interfaz.test.js` — 7 pruebas
 
@@ -438,20 +442,17 @@
 - el resumen detecta cambios de nivel entre dos encabezados sin número y usa la clave si no hay id
 - el resumen informa cuando un movimiento no cambia la numeración
 
-## `tests/overleaf.test.js` — 2 pruebas
+## `tests/packages.test.js` — 7 pruebas
 
-- elige el motor de los paquetes y avisa si hay conflicto
-- solo un clic en línea envía el código generado y el formulario siempre se retira
+- el plan solo emite paquetes activos válidos y conserva el orden canónico
+- las opciones admiten claves y llaves equilibradas y rechazan caracteres de control
+- v8 conserva el estado y los v1 a v7 sin paquetes mantienen la misma salida
+- el catálogo reproducible indexa nombres de estilo y respeta el presupuesto
+- el archivo propio permanece al desactivar y el modo seguro lo excluye
+- los avisos respetan comentarios y detectan referencias múltiples y rangos
+- el registro local reconoce diagnósticos y el mapa conserva la salida original
 
-## `tests/packages.test.js` — 5 pruebas
-
-- valida nombres, recorta opciones y conserva solo la primera declaración
-- un paquete expreso prevalece y los adaptadores ordenan solo las dependencias presentes
-- los ciclos conservan el orden declarado y avisan en la exportación
-- los paquetes viajan en la sesión, la versión y el proyecto, y son opcionales en borradores anteriores
-- el catálogo de doble clic contiene los mismos nombres que el catálogo de Pages
-
-## `tests/pdflatex.test.js` — 6 pruebas
+## `tests/pdflatex.test.js` — 8 pruebas
 
 - pdflatex compila los fragmentos radiales y el enlace en un documento
 - pdflatex confirma los números de cada destino tras dos compilaciones
@@ -459,6 +460,8 @@
 - pdflatex confirma las ocho citas del curso y el orden de bibcite en APA
 - el PDF imprime los números de los encabezados en el orden del esquema
 - el PDF coincide con el esquema a cinco niveles y reinicia los teoremas por sección
+- pdflatex compila referencias múltiples y rangos en español con hyperref
+- pdflatex incluye un estilo incrustado y compila su comando
 
 ## `tests/radial.test.js` — 6 pruebas
 
@@ -549,7 +552,18 @@
 - la lista abierta tiene prioridad sobre el alcance y el cursor
 - el arrastre cuenta pasos completos con signo cada 28 píxeles
 
-## `tests/versions.test.js` — 7 pruebas
+## `tests/version-storage.test.js` — 8 pruebas
+
+- al recuperar en IndexedDB se unen los identificadores y prevalece la versión que ya estaba allí
+- la recuperación en IndexedDB conserva las 30 automáticas más recientes por documento y las manuales
+- sin IndexedDB se guardan en localStorage las 8 automáticas más recientes y las manuales
+- la cuota llena rechaza la actualización de localStorage y deja legible la versión anterior
+- si localStorage lanza al acceder, la alternativa rechaza tanto la lectura como la actualización
+- si la copia alternativa es ilegible, IndexedDB sigue disponible y conserva la copia con un aviso
+- si falla la apertura de IndexedDB, la alternativa puede releer las versiones guardadas
+- recuperar mantiene la copia local si otra escritura la cambia durante la fusión
+
+## `tests/versions.test.js` — 9 pruebas
 
 - el historial limita cien pasos, restaura en ambas direcciones y descarta la rama rehecha
 - las diferencias por id abarcan posición, padre, opciones, lista, macros y líneas
@@ -558,6 +572,8 @@
 - el proyecto valida, informa qué versiones omite y combina por id sin sobrescribir
 - el autoguardado distingue cambios pendientes, guardado correcto y error sin perder la copia previa
 - las opciones de numeración se conservan en versiones, historial y proyectos
+- leer una sesión antigua normaliza el borrador y conserva el editor y la fecha
+- leer una sesión ausente, ilegible o bloqueada devuelve null sin restaurar el respaldo previo
 
 ## `tests/check-site.mjs` — comprobación estructural
 
@@ -565,4 +581,4 @@ No usa `node:test`: es un script con 52 aserciones sobre `index.html` (doctype, 
 
 ---
 
-381 pruebas con `node:test` más la comprobación estructural.
+394 pruebas con `node:test` más la comprobación estructural.

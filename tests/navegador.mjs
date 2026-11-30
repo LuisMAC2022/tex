@@ -38,9 +38,9 @@ export async function cerrar() { await navegador?.close(); navegador = null; }
  * Devuelve la página y la lista de errores de la página, que cada prueba debe
  * comprobar vacía.
  */
-export async function abrir(dispositivo, preparar) {
+export async function abrir(dispositivo, preparar, ajustes = {}) {
   const opciones = dispositivo ? playwright.devices[dispositivo] : { viewport: { width: 1366, height: 768 } };
-  const contexto = await (await lanzar()).newContext(opciones);
+  const contexto = await (await lanzar()).newContext({ ...opciones, ...ajustes });
   const pagina = await contexto.newPage();
   const errores = [];
   pagina.on("pageerror", (error) => errores.push(error.message));

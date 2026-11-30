@@ -16,7 +16,7 @@
   const TexNotes = global.TexNotes || (global.TexNotes = {});
 
   /** Versión del borrador persistido. La 1 era una lista plana sin children. */
-  const DRAFT_VERSION = 7;
+  const DRAFT_VERSION = 8;
   const DEFAULT_NUMBERED_LEVELS = 3;
   const blockIdPattern = /^b[0-9a-z]{8}$/;
   function newId(prefix = "b") {
@@ -358,13 +358,14 @@
       const source = Number(raw.version);
       if (!Number.isInteger(source) || source < 1 || source > DRAFT_VERSION) return null;
       if (!raw.metadata || typeof raw.metadata !== "object" || Array.isArray(raw.metadata)) return null;
+      if (source === 8 && raw.packages !== undefined && TexNotes.readPackages(raw.packages).errors.length) return null;
       const metadata = Object.fromEntries(Object.entries(raw.metadata).filter(([, value]) => typeof value === "string"));
       const documentId = typeof raw.documentId === "string" && /^d[a-z0-9]{8}$/.test(raw.documentId) ? raw.documentId : generate("d");
       return { version: DRAFT_VERSION, ...(source < DRAFT_VERSION ? { migratedFrom: source } : {}), documentId, metadata,
         blocks: normalizeBlocks(raw.blocks, "flat", generate), macros: source >= 3 ? normalizeMacros(raw.macros) : [],
         references: TexNotes.normalizeReferences(source >= 6 ? raw.references : []),
         bibliography: TexNotes.normalizeBibliography(source >= 6 ? raw.bibliography : null),
-        packages: TexNotes.validatePackages(raw.packages).valid, numbering: normalizeNumbering(raw.numbering) };
+        packages: TexNotes.normalizePackages(source >= 8 || source === 7 && Array.isArray(raw.packages) ? raw.packages : undefined), numbering: normalizeNumbering(raw.numbering) };
     } catch { return null; }
   }
 
@@ -392,7 +393,7 @@
   function sessionHasContent(session) {
     const nonempty = (value) => typeof value === "string" && Boolean(value.trim());
     return Boolean(session && ((Array.isArray(session.blocks) && session.blocks.some((block) => block && typeof block === "object"))
-      || session.packages?.length || session.references?.length || session.bibliography?.style === "apa" || session.bibliography?.includeUncited
+      || (session.packages?.declared?.length || session.packages?.length) || Object.keys(session.packages?.native || {}).length || session.references?.length || session.bibliography?.style === "apa" || session.bibliography?.includeUncited
       || (session.numbering && (session.numbering.levels !== DEFAULT_NUMBERED_LEVELS || session.numbering.theoremsBySection))
       || nonempty(session.metadata?.title) || nonempty(session.editor?.content) || nonempty(session.editor?.title) || nonempty(session.editor?.image?.content)));
   }

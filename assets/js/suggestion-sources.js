@@ -31,7 +31,7 @@
     }
     function snippet(entry,token) {
       return {kind:"snippet",source:entry.insert,start:token.start,end:token.end,
-        wrapMath:token.mode==="text" && entry.mode==="math",openDocument:token.kind==="command"};
+        activate:entry.activate, wrapMath:token.mode==="text" && entry.mode==="math",openDocument:token.kind==="command"};
     }
     sources.register({
       id:"slash",
@@ -61,6 +61,15 @@
       match:(state,event,mode)=>tokenFor(state,mode,["command","environment"]),
       entries(token) {
         const entries=T.completionEntries(d.macros()).filter(e=>(e.kind==="environment")===(token.kind==="environment"));
+        if (token.kind === "command" && token.query.toLowerCase().startsWith("cr") &&
+            !d.macros().some(macro => macro.name === "cref")) {
+          const pkg = T.nativePackage("cleveref");
+          const active = d.packages?.()?.declared.some(entry => entry.id === pkg.id && entry.enabled);
+          const command = T.crefCommandFor(token.value.slice(0, token.start), token.mode);
+          entries.push({ key: "package:cleveref", kind: "text", trigger: "\\cref", mode: "any",
+            insert: "\\" + command + "{#1}#0", label: "\\" + command,
+            detail: active ? pkg.id : pkg.id + " · se activará", activate: active ? undefined : pkg.id });
+        }
         return rank(entries,token);
       },
       accept:snippet,

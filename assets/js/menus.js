@@ -64,6 +64,7 @@
         command("goto-result", "Resultado", "⇣", "navigation.go", "result"),
         command("goto-versions", "Versiones", "◷", "navigation.go", "versions"),
         command("goto-prefs", "Preferencias", "⚙", "navigation.go", "preferences"),
+        command("goto-packages", "Paquetes", "▤", "packages.open"),
       ]),
       command("prefs", "Ajustes", "⚙", "navigation.preferences"),
     ] },

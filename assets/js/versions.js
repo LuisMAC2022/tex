@@ -6,7 +6,7 @@
   const validDocumentId = id => typeof id === "string" && /^d[a-z0-9]{8}$/.test(id);
   function documentSnapshot({ metadata, blocks, macros, references, bibliography, numbering, packages }) {
     return { version: T.DRAFT_VERSION, metadata: { ...metadata }, blocks: T.cloneBlocks(blocks), macros: T.normalizeMacros(macros),
-      packages: T.validatePackages(packages).valid, references: T.normalizeReferences(references), bibliography: T.normalizeBibliography(bibliography), numbering: T.normalizeNumbering(numbering) };
+      packages: T.normalizePackages(packages), references: T.normalizeReferences(references), bibliography: T.normalizeBibliography(bibliography), numbering: T.normalizeNumbering(numbering) };
   }
   function canonical(value) {
     if (Array.isArray(value)) return value.map(canonical);
@@ -55,7 +55,7 @@
     result.references = changedKeys(refs(a), refs(b)).map(change => ({ ...change,
       kind: change.before === undefined ? "added" : change.after === undefined ? "removed" : "modified" }));
     result.bibliography = changedKeys(T.normalizeBibliography(a.bibliography), T.normalizeBibliography(b.bibliography));
-    result.packages = changedKeys({ lista: a.packages || [] }, { lista: b.packages || [] });
+    result.packages = changedKeys(T.packageSettingsByName(a.packages), T.packageSettingsByName(b.packages));
     result.numbering = changedKeys(T.normalizeNumbering(a.numbering), T.normalizeNumbering(b.numbering));
     const names = list => (list||[]).map(m=>m.name);
     if (!equal(names(a.macros),names(b.macros)) && equal([...names(a.macros)].sort(),[...names(b.macros)].sort())) {
@@ -151,6 +151,7 @@
         if (s.version >= 6 && (!Array.isArray(s.references) || !s.bibliography ||
             !["ieee","apa"].includes(s.bibliography.style) || typeof s.bibliography.includeUncited !== "boolean" ||
             T.normalizeReferences(s.references).length !== s.references.length)) return null;
+        if (s.version >= 8 && T.readPackages(s.packages).errors.length) return null;
         const draft=T.normalizeDraft({...s,documentId:raw.documentId});
         return draft && documentSnapshot(draft);
       };

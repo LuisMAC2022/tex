@@ -512,7 +512,7 @@ test("la fecha inicial es la local del día, con ceros, no la UTC", async () => 
 
 test("la migración del borrador completa las opciones de numeración", () => {
   const old = normalizeDraft({ version: 6, metadata: { title: "Notas" }, blocks: [] });
-  assert.equal(old.version, 7);
+  assert.equal(old.version, DRAFT_VERSION);
   assert.equal(old.migratedFrom, 6);
   assert.deepEqual(structuredClone(old.numbering), { levels: 3, theoremsBySection: false });
 

@@ -30,8 +30,9 @@
       if (!match[1]) continue;
       argument.lastIndex = match.index + match[0].length;
       const arg = argument.exec(visible);
-      commands.push({ name: match[1], index: match.index, arg: arg?.[1]?.trim(), rawArg: arg?.[1],
-        argStart: arg ? argument.lastIndex - arg[1].length - 1 : null });
+      const second = arg && /^(?:[cC]ref|[cC]pageref)range$/.test(match[1]) ? argument.exec(visible) : null;
+      commands.push({ ...(second ? { second: second[1].trim() } : {}), name: match[1], index: match.index, arg: arg?.[1]?.trim(), rawArg: arg?.[1],
+        argStart: arg ? arg.index + arg[0].length - arg[1].length - 1 : null });
     }
     return commands;
   }
@@ -79,27 +80,51 @@
       const label = T.labelOf(block);
       if (label && (type.kind === "theorem" || block.content?.trim())) define(label, type.id, block, path, 0);
       const environments = [];
-      for (const { name, arg, index } of documentCommands(block)) {
+      for (const { name, arg, second, index } of documentCommands(block)) {
         if (name === "begin" && arg) environments.push(arg);
         if (name === "end") environments.pop();
         if (arg === undefined) continue;
         if (name === "label") {
           const manualType = environments.map(counterForEnvironment).filter(Boolean).at(-1);
+          if (arg.includes(",")) add(block, path, index, "label-comma", "aviso", "Usa una etiqueta sin comas.");
           define(arg, manualType || type.id, block, path, index);
           if ((type.kind === "text" || type.kind === "list") && !manualType &&
               T.mathContextAt(block.content, index, type.id) === "text") {
             add(block, path, index, "section-label", "aviso", `La etiqueta ${arg} remitiría a la sección.`);
           }
-        } else if (name === "ref" || name === "eqref") uses.push({ name, arg, block, path, index });
+        } else if (name === "ref" || name === "eqref" || T.packageForCommand(name) === "cleveref") {
+          uses.push({ name, arg, second, block, path, index });
+        }
       }
     }
-    for (const { name, arg, block, path, index } of uses) {
-      if (!labels.has(arg)) add(block, path, index, "missing-label", "error", `La referencia ${arg} no tiene destino.`);
-      else if (name === "eqref" && labels.get(arg) !== "equation")
+    for (const { name, arg, second, block, path, index } of uses) {
+      const clever = T.packageForCommand(name) === "cleveref";
+      const args = clever ? arg.split(",").map(label => label.trim()) : [arg];
+      if (second !== undefined) args.push(second);
+      if (args.includes("")) add(block, path, index, "label-comma", "aviso", "Falta una etiqueta junto a la coma.");
+      for (const key of args.filter(Boolean)) if (!labels.has(key))
+        add(block, path, index, "missing-label", "error", `La referencia ${key} no tiene destino.`);
+      const types = new Set(args.filter(key => labels.has(key)).map(key => labels.get(key)));
+      if (second !== undefined && types.size > 1)
+        add(block, path, index, "crefrange-type", "aviso", "Los extremos del rango deben ser del mismo tipo.");
+      if (name === "labelcref" && types.size > 1)
+        add(block, path, index, "labelcref-mixed", "aviso", "Usa referencias separadas para los distintos tipos.");
+      if (name === "eqref" && labels.has(arg) && labels.get(arg) !== "equation")
         add(block, path, index, "eqref-type", "aviso", `La etiqueta ${arg} apunta a un bloque distinto de una ecuación.`);
     }
     return issues;
   }
 
-  Object.assign(T, { emittedBlocks, documentCommands, referenceTargets, crossReferenceIssues });
+  function crefFor(labels, targets = [], { capital = false, range = false } = {}) {
+    const keys = [...new Set(labels)].filter(label => T.normalizeLabel(label) === label && label);
+    if (!keys.length) return "";
+    const first = targets.find(target => target.label === keys[0]);
+    const last = targets.find(target => target.label === keys.at(-1));
+    const prefix = capital ? "Cref" : "cref";
+    if (range && keys.length >= 2 && first?.typeId === last?.typeId && first?.number != null && last?.number != null)
+      return "\\" + prefix + "range{" + keys[0] + "}{" + keys.at(-1) + "}";
+    return "\\" + prefix + "{" + keys.join(",") + "}";
+  }
+
+  Object.assign(T, { emittedBlocks, documentCommands, referenceTargets, crossReferenceIssues, crefFor });
 })(globalThis.TexNotes);

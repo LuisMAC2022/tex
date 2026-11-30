@@ -126,3 +126,31 @@ test("el PDF coincide con el esquema a cinco niveles y reinicia los teoremas por
     assert.ok(aux.includes("\\newlabel{" + target.label + "}{{" + target.number + "}"), aux);
   }
 });
+
+test("pdflatex compila referencias múltiples y rangos en español con hyperref", {
+  skip: optionalPdfText.skip || (spawnSync("kpsewhich", ["cleveref.sty"]).status !== 0 && "cleveref.sty no está instalado"),
+}, async () => {
+  const state = {
+    metadata: { title: "Referencias agrupadas" },
+    packages: { ...T.normalizePackages(), declared: [{ id: "cleveref", source: "native", enabled: true, options: [] }] },
+    blocks: ["uno", "dos", "tres"].map(id => ({ type: "theorem", label: "teo:" + id, content: id })).concat({
+      type: "text", content: "\\href{https://example.org}{Enlace}. Por los \\cref{teo:uno,teo:dos,teo:tres} y los \\crefrange{teo:uno}{teo:tres}.",
+    }),
+  };
+  const text = await compileTwice(state, {}, pdfText);
+  assert.equal((text.match(/teoremas 1 a 3/gi) || []).length, 2, text);
+});
+
+test("pdflatex incluye un estilo incrustado y compila su comando", optionalPdfText, async () => {
+  const id = "misapuntes";
+  const state = {
+    metadata: { title: "Estilo propio" },
+    packages: { ...T.normalizePackages(),
+      declared: [{ id, source: "embedded", enabled: true, options: [], file: id }],
+      files: [{ id, name: id + ".sty", sha256: "a".repeat(64),
+        content: "\\ProvidesPackage{misapuntes}\n\\newcommand{\\misaludo}{Hola desde el estilo}" }],
+    },
+    blocks: [{ type: "text", content: "\\misaludo" }],
+  };
+  assert.match(await compileTwice(state, {}, pdfText), /Hola desde el estilo/);
+});

@@ -15,7 +15,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
-const PRESUPUESTO_APP = 94_736;
+const PRESUPUESTO_APP = 90_000;
 
 test("app.js no supera su presupuesto de bytes", () => {
   const bytes = statSync(join(RAIZ, "assets/js/app.js")).size;
@@ -30,6 +30,6 @@ test("cada script propio se carga en index.html y lo revisa check:js", () => {
   const cargados = [...html.matchAll(/<script src="assets\/js\/([^"]+)"><\/script>/g)].map((m) => m[1]).sort();
   assert.deepEqual(cargados, propios, "assets/js e index.html deben listar los mismos scripts");
   const revision = JSON.parse(readFileSync(join(RAIZ, "package.json"), "utf8")).scripts["check:js"];
-  const revisados = [...revision.matchAll(/assets\/js\/([\w/-]+\.js)/g)].map((m) => m[1]).sort();
+  const revisados = [...revision.matchAll(/assets\/js\/([\w./-]+\.js)/g)].map((m) => m[1]).sort();
   assert.deepEqual(revisados, propios, "check:js de package.json debe revisar cada script de assets/js");
 });

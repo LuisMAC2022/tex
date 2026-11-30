@@ -1,7 +1,6 @@
 /* Tokens de diseño */
 :root {
   color-scheme: light;
-  --overleaf: #166534; --overleaf-hover: #14532d; --on-overleaf: #fff;
   --background: #f4f7fb;
   --surface: #ffffff;
   --text: #172033;
@@ -21,7 +20,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root { --overleaf: #86d899; --overleaf-hover: #a2e6b2; --on-overleaf: #092512; color-scheme: dark; --background: #101827; --surface: #192438; --text: #f1f5f9; --muted: #c4cede; --primary: #76b9fa; --primary-hover: #a7d3ff; --on-primary: #101827; --focus: #ffb454; --border: #9aa8ba; --border-soft: #66779a; --danger: #ff9b9b; --error-text: #ffb3b3; --error-bg: #481f28; --accent-soft: #173453; --board: #131d31; --shadow: none; }
+  :root { color-scheme: dark; --background: #101827; --surface: #192438; --text: #f1f5f9; --muted: #c4cede; --primary: #76b9fa; --primary-hover: #a7d3ff; --on-primary: #101827; --focus: #ffb454; --border: #9aa8ba; --border-soft: #66779a; --danger: #ff9b9b; --error-text: #ffb3b3; --error-bg: #481f28; --accent-soft: #173453; --board: #131d31; --shadow: none; }
 }
 
 html {
@@ -115,12 +114,6 @@ button.secondary, button.preview-toggle,
       #slice-tabs, #slice-children, #menu-diagram) button.tertiary { border: 0; background: transparent; color: var(--primary); }
   button.tertiary:is(:hover, :focus) { text-decoration: underline; }
 }
-button.overleaf-button {
-  color: var(--on-overleaf);
-  background: var(--overleaf);
-  border-color: var(--overleaf);
-}
-button.overleaf-button:enabled:hover { background: var(--overleaf-hover); }
 button.danger { color: var(--danger); border-color: var(--danger); }
 button:disabled, button[aria-disabled="true"] { cursor: not-allowed; opacity: .55; }
 :where(a, button, input, select, textarea):focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
@@ -862,21 +855,55 @@ body.writing-focus #workspace-export { display: none; }
     --download-inset: calc(var(--keyboard-inset, 0px) + env(safe-area-inset-bottom) + var(--space-2));
     padding-block-end: calc(var(--download-inset) + var(--download-height) + var(--space-2));
   }
-  #panel-document .export-destinations {
-    display: flex;
-    gap: var(--space-1);
+  #panel-document #download-tex {
     position: fixed;
     inset-inline: var(--space-2);
     inset-block-end: var(--download-inset);
     inline-size: calc(100% - 2 * var(--space-2));
     z-index: var(--layer-tools);
   }
-  #panel-document .export-destinations button {
-    flex: 1;
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
-  }
   body:has(#panel-document:not([hidden])) #app-status {
     inset-block-end: calc(var(--download-inset) + var(--download-height) + var(--space-1));
   }
+}
+
+#package-dialog {
+  box-sizing: border-box;
+  width: min(calc(100% - 2rem), 44rem);
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--text);
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: .5rem;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+#package-dialog::backdrop { background: var(--background); opacity: .78; }
+#package-dialog [hidden] { display: none; }
+#package-dialog :is(button, input, select, summary, [role="option"]), .package-issue-actions button {
+  min-block-size: 36px;
+}
+#package-dialog :is(input:not([type="checkbox"]), textarea, select) { width: 100%; min-width: 0; }
+#package-dialog label { display: block; }
+.package-toolbar { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: .5rem; }
+#package-heading { margin: 0; }
+.package-browser { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; margin-block: 1rem; }
+#package-results { list-style: none; padding: .25rem; margin-block: .25rem; max-block-size: 15rem; overflow: auto; border: 1px solid var(--border); }
+#package-results [role="option"] { display: flex; align-items: center; padding: .25rem .5rem; cursor: pointer; }
+#package-results [aria-selected="true"] { outline: 2px solid var(--primary); outline-offset: -2px; }
+#package-dialog .package-option { display: flex; align-items: center; gap: .5rem; }
+.package-option input { inline-size: 1.35rem; margin: 0; }
+#package-dialog fieldset { min-inline-size: 0; margin-block: .75rem; }
+#package-dialog :is(button, input[type="file"]) { max-width: 100%; }
+#package-dialog button, .package-issue-actions button { white-space: normal; }
+.package-issue-actions { display: flex; flex-wrap: wrap; gap: .25rem; margin-block: .25rem; }
+@media (pointer: coarse) {
+  #package-dialog :is(button, input, select, summary, [role="option"]), .package-issue-actions button { min-block-size: 44px; }
+}
+@media (max-width: 36rem) {
+  #package-dialog { inset: 0; margin: 0; width: 100%; height: 100dvh; max-width: 100%; max-height: 100dvh; border: 0; border-radius: 0; }
+  .package-browser { grid-template-columns: minmax(0, 1fr); }
+  #package-results { max-block-size: 10rem; }
 }

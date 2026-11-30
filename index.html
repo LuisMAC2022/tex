@@ -113,7 +113,7 @@
               <small id="legacy-list-help" hidden>Esta lista viene de un borrador anterior. Conserva sus prefijos literales hasta que edites su contenido.</small>
               <small id="list-limit" hidden></small>
             </div>
-            <p id="editor-content-check" class="editor-content-check" hidden></p>
+            <div id="editor-content-check" class="editor-content-check" hidden></div>
             <fieldset id="image-fields" hidden>
               <legend>Opciones de imagen</legend>
               <p id="image-caption-help">En una imagen, el título del bloque es el pie de figura.</p>
@@ -265,21 +265,6 @@
             </p>
             <label class="check-field"><input type="checkbox" id="theorems-by-section"> Reiniciar definiciones y teoremas en cada sección</label>
           </div>
-          <details id="document-packages">
-            <summary>Packages</summary>
-            <ul id="package-list"></ul>
-            <p id="package-warnings" role="status"></p>
-            <fieldset id="package-fields">
-              <legend>Paquetes CTAN</legend>
-              <p class="field"><label for="package-name">Nombre del paquete</label>
-                <input id="package-name" type="text" spellcheck="false" autocomplete="off" aria-describedby="package-error"></p>
-              <p class="field"><label for="package-options">Opciones (una por línea)</label>
-                <textarea id="package-options" rows="2" spellcheck="false" aria-describedby="package-error"></textarea></p>
-              <p id="package-error" class="error" role="status"></p>
-              <button type="button" id="add-package">Añadir paquete</button>
-              <button type="button" id="cancel-package" class="secondary" hidden>Cancelar edición</button>
-            </fieldset>
-          </details>
           <details id="document-macros">
             <summary>Macros del documento</summary>
             <p>Las macros viajan con el proyecto y se definen en el preámbulo del documento.</p>
@@ -323,6 +308,7 @@
           <h2 id="resultado-heading">Resultado</h2>
           <p>Genera el documento después de modificar sus datos o bloques.</p>
           <button id="generate" type="submit">Generar documento</button>
+          <button id="open-packages" class="secondary" type="button" aria-haspopup="dialog">Gestionar paquetes</button>
           <section id="result-content-check" class="result-content-check" aria-labelledby="content-check-heading" hidden>
             <h3 id="content-check-heading">Comprobación previa a Overleaf</h3>
             <p id="content-check-summary"></p>
@@ -331,11 +317,8 @@
           <p class="field output-field"><label for="latex-output">Código LaTeX</label><textarea id="latex-output" rows="22" readonly spellcheck="false"></textarea></p>
           <menu class="button-row">
             <li><button id="copy-code" class="secondary" type="button">Copiar código</button></li>
-            <li><button id="manage-packages" class="secondary" type="button" aria-controls="document-packages">Gestionar paquetes</button></li>
-            <li class="export-destinations">
-              <button id="download-tex" class="secondary" type="button">Descargar .tex</button>
-              <button id="open-overleaf" class="overleaf-button" type="button" disabled>Open in Overleaf</button>
-            </li>
+            <li><button id="download-safe" class="secondary" type="button">Descargar .tex en modo seguro</button></li>
+            <li><button id="download-tex" class="secondary" type="button">Descargar .tex</button></li>
           </menu>
         </section>
         <section aria-labelledby="versions-heading">
@@ -403,6 +386,50 @@
           </details>
         </section>
       </form>
+      <dialog id="package-dialog" aria-labelledby="package-heading">
+        <header class="package-toolbar">
+          <h2 id="package-heading">Paquetes</h2>
+          <button id="package-close" class="secondary" type="button">Cerrar</button>
+        </header>
+        <div class="package-browser">
+          <section aria-label="Buscar paquetes">
+            <label for="package-query">Buscar paquete</label>
+            <input id="package-query" type="search" role="combobox" aria-autocomplete="list"
+              aria-expanded="false" aria-controls="package-results" autocomplete="off" spellcheck="false" autofocus>
+            <ul id="package-results" role="listbox" aria-label="Paquetes encontrados"></ul>
+            <p id="package-no-results" hidden>No se encontraron paquetes.</p>
+          </section>
+          <section id="package-detail" aria-label="Detalle del paquete"></section>
+        </div>
+        <div class="package-toolbar">
+          <button id="package-add" class="secondary" type="button">Añadir paquete propio</button>
+          <button id="package-defaults" class="secondary" type="button">Usar como mis paquetes predeterminados</button>
+        </div>
+        <fieldset id="package-custom" hidden>
+          <legend>Paquete propio</legend>
+          <label for="package-name">Nombre del paquete</label>
+          <input id="package-name" type="text" maxlength="64" autocomplete="off" spellcheck="false">
+          <label for="package-options">Opciones (una por línea)</label>
+          <textarea id="package-options" rows="3" spellcheck="false"></textarea>
+          <label for="package-slot">Orden de carga</label>
+          <select id="package-slot">
+            <option value="beforeLinks">Antes de hyperref</option>
+            <option value="afterLinks">Después de hyperref</option>
+          </select>
+          <button id="package-save" type="button">Guardar paquete</button>
+          <button id="package-cancel" class="secondary" type="button">Cancelar edición del paquete</button>
+        </fieldset>
+        <label for="package-file">Importar archivo .sty</label>
+        <input id="package-file" type="file" accept=".sty">
+        <p id="package-message" role="status"></p>
+        <details>
+          <summary>Problemas de compilación</summary>
+          <label for="package-log">Registro de Overleaf</label>
+          <textarea id="package-log" rows="4" maxlength="200000" spellcheck="false"></textarea>
+          <button id="package-analyze" class="secondary" type="button">Analizar registro</button>
+          <ul id="package-log-results"></ul>
+        </details>
+      </dialog>
       <dialog id="slice-dialog" aria-labelledby="slice-heading">
         <h2 id="slice-heading">Editar posición</h2>
         <div id="slice-tabs" role="tablist" aria-label="Clase de sector"></div>
@@ -468,15 +495,19 @@
     <script>TexNotes.createErrorReport(document, { copy: TexNotes.createClipboard(document) });</script>
     <script src="assets/vendor/katex/katex.min.js"></script>
     <script src="assets/js/block-types.js"></script>
+    <script src="assets/js/packages/catalog.file.js"></script>
+    <script src="assets/js/packages/native-packages.js"></script>
     <script src="assets/js/packages/validate.js"></script>
-    <script src="assets/js/packages/registry.js"></script>
-    <script src="assets/js/packages/panel.js"></script>
+    <script src="assets/js/packages/sty.js"></script>
+    <script src="assets/js/packages/state.js"></script>
+    <script src="assets/js/packages/plan.js"></script>
+    <script src="assets/js/packages/search.js"></script>
+    <script src="assets/js/packages/log.js"></script>
     <script src="assets/js/block-tree.js"></script>
     <script src="assets/js/outline.js"></script>
     <script src="assets/js/build-document.js"></script>
     <script src="assets/js/latex-generator.js"></script>
     <script src="assets/js/file-download.js"></script>
-    <script src="assets/js/overleaf.js"></script>
     <script src="assets/js/math-symbols.js"></script>
     <script src="assets/js/text-insertion.js"></script>
     <script src="assets/js/math-preview.js"></script>
@@ -487,6 +518,7 @@
     <script src="assets/js/cross-references.js"></script>
     <script src="assets/js/references.js"></script>
     <script src="assets/js/content-check.js"></script>
+    <script src="assets/js/content-check-ui.js"></script>
     <script src="assets/js/editing-assist.js"></script>
     <script src="assets/js/completion.js"></script>
     <script src="assets/js/templates.js"></script>
@@ -512,6 +544,7 @@
   <script src="assets/js/suggestion-sources.js"></script>
   <script src="assets/js/suggestion-list.js"></script>
   <script src="assets/js/move-dialog.js"></script>
+    <script src="assets/js/packages/manager.js"></script>
   <script src="assets/js/app.js"></script>
   <script src="assets/js/desktop-frame.js"></script>
     <script src="assets/js/desktop-editor.js"></script>

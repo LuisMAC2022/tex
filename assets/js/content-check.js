@@ -5,6 +5,7 @@
   const MAX_DEPTH = 6;
   const GUIDE = "docs/guia-de-uso.md#";
   const RULES = {
+    "missing-package": ["aviso", "gestor-de-paquetes"],
     "katex-only": ["error", "comandos-que-solo-entiende-katex"],
     "katex-meaning": ["aviso", "comandos-que-solo-entiende-katex"],
     "brace": ["error", "llaves-y-caracteres-reservados"],
@@ -68,24 +69,29 @@
     let cursor = 0;
     let line = 1;
     let column = 1;
-    return issues.sort((first, second) => first.index - second.index).map(({ index, code, message }) => {
+    return issues.sort((first, second) => first.index - second.index).map(({ index, code, message, pkg }) => {
       for (const character of content.slice(cursor, index)) {
         if (character === "\n") { line += 1; column = 1; }
         else column += 1;
       }
       cursor = index;
       const [severity, section] = RULES[code];
-      return { code, severity, line, column, message, guide: GUIDE + section };
+      return { code, severity, line, column, message, ...(pkg ? { pkg } : {}), guide: GUIDE + section };
     });
   }
 
-  function inspectBlock(block, depthContext = {}, { macros = [] } = {}) {
+  function inspectBlock(block, depthContext = {}, { macros = [], packages, activePackages } = {}) {
     const type = TexNotes.blockType(block.type);
     // El contenido de una imagen es una ruta. Su campo ya comprueba ese formato.
     if (block.type === "image") return [];
     const content = TexNotes.normalizeLineBreaks(block.content ?? "");
     const issues = [];
     const report = (index, code, message) => issues.push({ index, code, message });
+    const active = activePackages || new Set(TexNotes.normalizePackages(packages).declared.filter(entry => entry.enabled).map(entry => entry.id));
+    function checkPackage(pkg, index, command) {
+      if (pkg && !active.has(pkg)) issues.push({ index, code: "missing-package", pkg,
+        message: `${command} necesita el paquete ${pkg}.` });
+    }
     const braces = [];
     const environments = [];
     const parentDepth = depthContext.total || 0;
@@ -110,6 +116,7 @@
       for (const command of uncommented.matchAll(/\\([A-Za-z]+)|\\[^\n]/g)) {
         const name = command[1];
         if (!name || defined.has(name)) continue;
+        checkPackage(TexNotes.packageForCommand(name), start + command.index, "\\" + name);
         const replacement = KATEX_REPLACEMENTS[name];
         if (KATEX_ONLY_NAMES.has(name)) report(start + command.index, "katex-only", `KaTeX acepta \\${name}, pero el preámbulo no lo define.${replacement ? ` Usa ${replacement} o define una macro del documento.` : " Define una macro del documento o usa un comando de LaTeX."}`);
         else if (name === "empty" || name === "th") report(start + command.index, "katex-meaning", `\\${name} tiene otro significado en LaTeX.${replacement ? ` Usa ${replacement}.` : " En LaTeX es la letra þ."}`);
@@ -122,6 +129,7 @@
       for (const match of uncommented.matchAll(tokens)) {
         const [token, command, name] = match;
         const index = start + match.index;
+        if (command === "begin") checkPackage(TexNotes.packageForEnvironment(name), index, token);
         while (segments[segmentIndex]?.end <= match.index) segmentIndex += 1;
         const inMathSegment = segments[segmentIndex]?.start <= match.index;
         const inMath = inMathSegment || mathEnvironments > 0 || type?.kind === "equation";
@@ -201,8 +209,9 @@
       if (!results.has(key)) results.set(key, { path, issues: [] });
       results.get(key).issues.push(...issues);
     }
+    const activePackages = new Set(TexNotes.normalizePackages(state.packages).declared.filter(entry => entry.enabled).map(entry => entry.id));
     for (const { block, path, parentPath } of TexNotes.flattenBlocks(state.blocks)) {
-      const issues = checkBlock(block, state.blocks, parentPath, { macros: state.macros });
+      const issues = checkBlock(block, state.blocks, parentPath, { macros: state.macros, activePackages });
       if (issues.length) add(path, issues);
     }
     for (const { path, issue } of TexNotes.crossReferenceIssues(state)) add(path, [issue]);

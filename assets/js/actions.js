@@ -28,6 +28,7 @@
     action("block.type", "Elegir tipo", "¶", [...editor, "global"]),
     action("block.typePicker", "Más tipos", "…", [...editor, "global"]),
     action("navigation.go", "Ir a…", "↗", global),
+    action("packages.open", "Gestionar paquetes", "▤", [...editor, "global"]),
     action("navigation.preferences", "Preferencias", "⚙", global),
     action("block.edit", "Editar", "✎", card),
     action("block.child", "Añadir dentro", "↳", card, { enabled: c => c.container }),

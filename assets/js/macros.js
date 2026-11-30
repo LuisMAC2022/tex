@@ -15,12 +15,15 @@ sin cos tan cot sec csc log ln exp lim sup inf max min det dim ker deg arg gcd P
     }
     return names;
   }
-  function validateMacroFields(macro, existing=[]) {
+  function validateMacroFields(macro, existing=[], packages) {
     const errors={name:[],params:[],body:[]};
     const m=macro||{};
     if(typeof m.name!=='string'||! /^[A-Za-z]+$/.test(m.name)) errors.name.push('El nombre solo admite letras A–Z y a–z, sin barra.');
     else if(reservedMacroNames().has(m.name)) errors.name.push(`\\${m.name} ya existe en LaTeX${m.name==='S'?' (signo de sección)':''}. Elige otro nombre.`);
     else if(existing.some(item=>item.name===m.name)) errors.name.push('Ya existe una macro con ese nombre en el documento.');
+    const provider = T.packageForCommand?.(m.name);
+    if (provider && packages?.declared.some(entry => entry.enabled && entry.id === provider))
+      errors.name.push("El paquete " + provider + " ya define este comando.");
     if(!Number.isInteger(m.params)||m.params<0||m.params>9) errors.params.push('El número de argumentos debe ser un entero entre 0 y 9.');
     if(typeof m.body!=='string'||!m.body.trim()) errors.body.push('Escribe una definición no vacía.');
     else {
@@ -36,7 +39,7 @@ sin cos tan cot sec csc log ln exp lim sup inf max min det dim ker deg arg gcd P
     }
     return errors;
   }
-  function validateMacro(macro,existing=[]) { return Object.values(validateMacroFields(macro,existing)).flat(); }
+  function validateMacro(macro,existing=[],packages) { return Object.values(validateMacroFields(macro,existing,packages)).flat(); }
   function katexMacros(macros=[]) { return Object.fromEntries(macros.map(m=>['\\'+m.name,m.body])); }
   /* @decision DEC-017 ancla:ac1ea77b tramo:4
    * Las definiciones explícitas conservan el número declarado de argumentos,

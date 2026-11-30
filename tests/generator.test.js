@@ -45,7 +45,7 @@ test("el preámbulo deriva un \\newtheorem por cada tipo declarado", () => {
   assert.equal((defs.match(/\\newtheorem/g) || []).length, declared.length);
   assert.ok(buildPreamble().includes(defs), "el preámbulo debe incluir las declaraciones derivadas");
 });
-test("el preámbulo conserva los paquetes predeterminados", () => {
+test("el preámbulo conserva el núcleo y solo añade paquetes autorizados", () => {
   const packages = [...buildPreamble().matchAll(/^[ \t]*\\usepackage\s*(?:\[[^\]]*\]\s*)?\{([^}]+)\}/gm)]
     .flatMap((match) => match[1].split(",").map((name) => name.trim()));
   assert.deepEqual(packages, ["fontenc", "inputenc", "babel", "amsmath", "amssymb", "amsthm", "graphicx"]);
@@ -259,8 +259,7 @@ test("el preámbulo emite la profundidad y el contador padre solo cuando se conf
 
 test("buildDocument ensambla partes y conserva el cuerpo literal", () => {
   const body = "Uno\n\n  50\\% & dos  ";
-  const packages = Object.freeze([Object.freeze({ name: "babel", options: Object.freeze(["spanish"]) })]);
-  const source = buildDocument({ documentClass: "report", classOptions: [], packages, body });
+  const source = buildDocument({ preamble: "\\documentclass{report}\n\\usepackage[spanish]{babel}", body });
   assert.equal(source, "\\documentclass{report}\n\\usepackage[spanish]{babel}\n\n" +
     "\\begin{document}\n\n" + body + "\n\n\\end{document}\n");
 });

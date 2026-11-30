@@ -71,6 +71,11 @@
 
   function blockToLatex(block = {}, context = {}, path = []) {
     if (!TexNotes.blockIsEmitted(block)) return "";
+    const latex = renderBlock(block, context, path);
+    return latex && context.annotate ? context.annotate(latex, path) : latex;
+  }
+
+  function renderBlock(block, context, path) {
     const { type, outline, childContext } = emissionContext(block, context);
     const { depthContext } = context;
     const content = contentToLatex(block.content);
@@ -167,33 +172,17 @@
       return (block.type !== "image" && tokens.some(token => token === "\\href" || token === "\\url")) || hasDocumentLinks(block.children);
     });
   }
-  function preambleParts(macros = [], blocks = [], references = [], bibliography = {}, info = TexNotes.citationInfo({ blocks, references }), numbering) {
+  function buildPreamble(macros = [], blocks = [], references = [], bibliography = {}, info = TexNotes.citationInfo({ blocks, references }), numbering, packages, options = {}) {
     const { levels, theoremsBySection } = TexNotes.normalizeNumbering(numbering);
-    const packages = [
-      { name: "fontenc", options: ["T1"], comment: "% fontenc genera PDF con caracteres latinos copiables." },
-      { name: "inputenc", options: ["utf8"], comment: "% inputenc permite que el archivo fuente esté codificado en UTF-8." },
-      { name: "babel", options: ["spanish"], comment: "% babel adapta al español los nombres y la separación silábica." },
-      { name: "amsmath", comment: "% amsmath proporciona los entornos matemáticos habituales." },
-      { name: "amssymb", comment: "% amssymb aporta los conjuntos numéricos \\mathbb del tablero de símbolos." },
-      { name: "amsthm", comment: "% amsthm permite declarar teoremas y bloques relacionados." },
-      { name: "graphicx", comment: "% graphicx permite \\includegraphics para insertar imágenes." },
-    ];
-    if (info.natbib) {
-      packages.push({ name: "natbib", comment: "% natbib permite citas numéricas o de autor y año.",
-        options: bibliography.style === "apa" ? ["round", "authoryear"] : ["numbers", "square", "sort&compress"] });
-    }
-    if (hasDocumentLinks(blocks)) packages.push({ name: "hyperref", options: ["hidelinks"] });
+    const plan = TexNotes.planPackages({ packages, blocks, references, bibliography }, info,
+      { ...options, hasLinks: hasDocumentLinks(blocks) });
     const declarations = [
       macrosToPreamble(macros),
       levels === TexNotes.DEFAULT_NUMBERED_LEVELS ? "" : `\\setcounter{secnumdepth}{${levels}}`,
       "% Los entornos siguientes se derivan de la tabla de tipos de bloque.",
       buildTheoremDefs(theoremsBySection),
     ].filter(Boolean).join("\n");
-    return { packages, declarations };
-  }
-
-  function buildPreamble(...args) {
-    return TexNotes.documentPreamble(preambleParts(...args));
+    return TexNotes.documentPreamble({ plan, declarations });
   }
 
   function buildMetadata(metadata = {}) {
@@ -204,11 +193,11 @@
     return [`\\title{${title}}`, `\\author{${authorParts.join(" \\\\ ")}}`, `\\date{${date}}`].join("\n");
   }
 
-  function documentContent(state = {}, info) {
+  function documentContent(state = {}, info, annotate) {
     const entries = new Map(TexNotes.outlineEntries(state).map(entry => [entry.key, entry]));
     const topic = entries.get(null);
     const blocks = (Array.isArray(state.blocks) ? state.blocks : [])
-      .map((block, index) => blockToLatex(block, { entries }, [index])).filter(Boolean);
+      .map((block, index) => blockToLatex(block, { entries, annotate }, [index])).filter(Boolean);
     return ["\\maketitle", topic ? `\\${topic.command}{${escapeMetadata(topic.title)}}` : "", ...blocks,
       TexNotes.bibliographyLatex(state, info)].filter(Boolean).join("\n\n");
   }
@@ -217,21 +206,45 @@
     return "\\begin{document}\n\n" + documentContent(state, info);
   }
 
-  function generateLatex(state = {}) {
+  function generateLatex(state = {}, options = {}) {
+    const { macros, blocks, references, bibliography, numbering, packages } = state;
     const info = TexNotes.citationInfo(state);
-    const parts = preambleParts(state.macros, state.blocks, state.references, state.bibliography, info, state.numbering);
-    const declared = TexNotes.validatePackages(state.packages).valid;
-    const explicit = new Set(declared.map(pkg => pkg.name));
-    const packages = parts.packages.filter(pkg => !explicit.has(pkg.name)).concat(declared);
     return TexNotes.buildDocument({
-      ...parts, packages, after: TexNotes.packageRegistry.constraints(packages),
+      preamble: buildPreamble(macros, blocks, references, bibliography, info, numbering, packages, options),
       metadata: buildMetadata(state.metadata),
-      body: documentContent(state, info),
+      body: documentContent(state, info, options.annotate),
     });
   }
 
+  function latexWithLineMap(state, options = {}) {
+    const source = generateLatex(state, options);
+    let marker = "\u0000!";
+    while (source.includes(marker)) marker += "!";
+    const paths = [];
+    const tagged = generateLatex(state, { ...options, annotate(latex, path) {
+      const index = paths.push(path) - 1;
+      return marker + index + marker + latex + marker + "-" + marker;
+    } });
+    const events = tagged.split(marker), lines = new Map(), active = [];
+    let line = 1;
+    for (let i = 0; i < events.length; i++) {
+      if (i % 2) {
+        if (events[i] === "-") active.pop();
+        else active.push(paths[Number(events[i])]);
+        continue;
+      }
+      const path = active.at(-1);
+      const pieces = events[i].split("\n");
+      for (let offset = 0; offset < pieces.length; offset++) {
+        if (path && pieces[offset] && (lines.get(line + offset)?.length || 0) < path.length) lines.set(line + offset, path);
+      }
+      line += pieces.length - 1;
+    }
+    return { source, lines };
+  }
+
   Object.assign(TexNotes, {
-    METADATA_KEYS, normalizeLineBreaks, escapeMetadata, contentToLatex, emissionContext, floatingImage, blockToLatex,
+    hasDocumentLinks, latexWithLineMap, METADATA_KEYS, normalizeLineBreaks, escapeMetadata, contentToLatex, emissionContext, floatingImage, blockToLatex,
     macrosToPreamble, buildTheoremDefs, buildPreamble, buildMetadata, buildBody, generateLatex,
   });
 })(typeof globalThis !== "undefined" ? globalThis : this);

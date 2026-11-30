@@ -860,3 +860,25 @@ línea 20. La [suite del commit base](https://github.com/LuisMAC2022/tex/actions
 ya fallaba en la misma línea, al mismo ancho (361 de 362). Se detiene P0-1 aquí:
 corregir la navegación móvil requiere revisar su comportamiento fuera del
 alcance de esta refactorización.
+
+## P0.2 — Verificación local de las pruebas de almacenamiento
+
+Las 17 pruebas de `tests/version-storage.test.js` y `tests/versions.test.js`
+pasan, incluida la conservación del respaldo anterior tras dos guardados.
+El inventario se regeneró y la comprobación estructural del sitio pasó.
+
+En este entorno, `TEX_UI_TESTS=required npm test` ejecutó 382 pruebas:
+301 pasaron, 81 fallaron y ninguna se omitió. Playwright no encontró el
+ejecutable de Chromium en las 75 pruebas de interfaz y pdfTeX no encontró
+`pdflatex.fmt` en las seis de compilación. La verificación completa queda
+pendiente en un entorno con ambas herramientas. Los guardianes siguen activos.
+
+### Verificación de la PR #19 en GitHub Actions
+
+Las ejecuciones de la rama (46205556241) y de la PR (46205586792) ejecutaron
+382 pruebas con `TEX_UI_TESTS=required`: 381 pasaron, una falló y ninguna
+se omitió. En ambas, `tests/interfaz-medicion-movil.test.js:20` detectó que a
+320 px y tamaño de texto normal no todos los botones de navegación caben.
+La ejecución 46155916438 de `main` ya registraba ese mismo fallo antes de
+estos cambios. Las pruebas de almacenamiento, de sesión y de PDF pasaron.
+Se detuvo la integración y se dejó intacta la comprobación móvil.
