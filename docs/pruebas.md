@@ -160,7 +160,7 @@
 - el informe conserva veinte errores, tres líneas de pila y los más recientes primero
 - acepta rechazos sin pila, un valor ilegible y un almacén antiguo ilegible
 
-## `tests/generator.test.js` — 39 pruebas
+## `tests/generator.test.js` — 40 pruebas
 
 - los metadatos y los títulos escapan todos los caracteres reservados
 - el contenido de un bloque no recibe ningún escape
@@ -201,6 +201,7 @@
 - hyperref se carga al final de la lista blanca únicamente con enlaces activos en el contenido
 - los comandos y títulos emitidos coinciden en orden con el esquema
 - el preámbulo emite la profundidad y el contador padre solo cuando se configuran
+- buildDocument ensambla partes y conserva el cuerpo literal
 
 ## `tests/identificadores.test.js` — 3 pruebas
 
@@ -550,4 +551,4 @@ No usa `node:test`: es un script con 52 aserciones sobre `index.html` (doctype, 
 
 ---
 
-La suite usa `node:test` e incluye una comprobación estructural.
+373 pruebas con `node:test` más la comprobación estructural.

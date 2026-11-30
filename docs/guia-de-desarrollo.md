@@ -75,7 +75,7 @@ Los scripts se cargan como clásicos **en este orden**. La aplicación usa
 | 3 | `katex.min.js` | composición matemática local | biblioteca |
 | 4 | `block-types.js` | la tabla de tipos de bloque | no |
 | 5 | `block-tree.js` | el árbol: rutas y operaciones puras | no |
-| 6 | `latex-generator.js` | el estado → la cadena `.tex` | no |
+| 6 | `build-document.js`, `latex-generator.js` | ensamblaje del archivo y conversión del estado a LaTeX | no |
 | 7 | `file-download.js` | nombre de archivo y descarga | sí |
 | 8 | `math-symbols.js` | catálogo de símbolos, búsqueda y navegación del tablero | no |
 | 9 | `text-insertion.js` | insertar en la posición del cursor | apenas |
@@ -127,6 +127,7 @@ Qué exporta cada uno, si necesitas buscar una función:
   `blockAtPath`, `siblingsAtPath`, `insertBlock`, `duplicateBlock`, `updateBlock`,
   `removeBlock`, `moveBlock`, `moveBlockTo`, `cloneBlock`, `cloneBlocks`, `countBlocks`,
   `flattenBlocks`, `pathToKey`, `keyToPath`, `pathLabel`, `DRAFT_VERSION`.
+- **`build-document.js`**: `buildDocument({ body, metadata, documentClass, classOptions, packages, declarations })` ensambla la fuente. El cuerpo y los metadatos ya son LaTeX.
 - **`latex-generator.js`**: `generateLatex`, `blockToLatex`, `contentToLatex`,
   `escapeMetadata`, `buildPreamble`, `buildTheoremDefs`, `buildMetadata`, `buildBody`,
   `normalizeLineBreaks`, `METADATA_KEYS`.
@@ -234,12 +235,12 @@ por sangría, que se guarda en la misma versión del borrador.
 
 ```
 generateLatex(state)
-├── buildPreamble()          documentclass, paquetes y…
+├── preambleParts()          paquetes y declaraciones
 │   └── buildTheoremDefs()   …un \newtheorem DERIVADO de la tabla de tipos
 ├── buildMetadata(metadata)  \title \author \date   ← escapeMetadata()
-├── buildBody(state)         \section del tema + los bloques de la raíz
+├── documentContent(state)   \section del tema + los bloques de la raíz
 │   └── blockToLatex(block)  recursivo    ← contentToLatex()
-└── "\end{document}"
+└── buildDocument()          clase, preámbulo, metadatos y cuerpo entre begin/end
 ```
 
 **Las dos funciones de texto son distintas a propósito y se rompen en direcciones

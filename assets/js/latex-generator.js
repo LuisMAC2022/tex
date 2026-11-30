@@ -167,32 +167,33 @@
       return (block.type !== "image" && tokens.some(token => token === "\\href" || token === "\\url")) || hasDocumentLinks(block.children);
     });
   }
-  function buildPreamble(macros = [], blocks = [], references = [], bibliography = {}, info = TexNotes.citationInfo({ blocks, references }), numbering) {
+  function preambleParts(macros = [], blocks = [], references = [], bibliography = {}, info = TexNotes.citationInfo({ blocks, references }), numbering) {
     const { levels, theoremsBySection } = TexNotes.normalizeNumbering(numbering);
-    return [
-      "\\documentclass[11pt]{article}",
-      "% fontenc genera PDF con caracteres latinos copiables.",
-      "\\usepackage[T1]{fontenc}",
-      "% inputenc permite que el archivo fuente esté codificado en UTF-8.",
-      "\\usepackage[utf8]{inputenc}",
-      "% babel adapta al español los nombres y la separación silábica.",
-      "\\usepackage[spanish]{babel}",
-      "% amsmath proporciona los entornos matemáticos habituales.",
-      "\\usepackage{amsmath}",
-      "% amssymb aporta los conjuntos numéricos \\mathbb del tablero de símbolos.",
-      "\\usepackage{amssymb}",
-      "% amsthm permite declarar teoremas y bloques relacionados.",
-      "\\usepackage{amsthm}",
-      "% graphicx permite \\includegraphics para insertar imágenes.",
-      "\\usepackage{graphicx}",
-      ...(info.natbib ? ["% natbib permite citas numéricas o de autor y año.",
-        bibliography.style === "apa" ? "\\usepackage[round,authoryear]{natbib}" : "\\usepackage[numbers,square,sort&compress]{natbib}"] : []),
-      ...(hasDocumentLinks(blocks) ? ["\\usepackage[hidelinks]{hyperref}"] : []),
-      ...(macrosToPreamble(macros) ? [macrosToPreamble(macros)] : []),
-      ...(levels === TexNotes.DEFAULT_NUMBERED_LEVELS ? [] : [`\\setcounter{secnumdepth}{${levels}}`]),
+    const packages = [
+      { name: "fontenc", options: ["T1"], comment: "% fontenc genera PDF con caracteres latinos copiables." },
+      { name: "inputenc", options: ["utf8"], comment: "% inputenc permite que el archivo fuente esté codificado en UTF-8." },
+      { name: "babel", options: ["spanish"], comment: "% babel adapta al español los nombres y la separación silábica." },
+      { name: "amsmath", comment: "% amsmath proporciona los entornos matemáticos habituales." },
+      { name: "amssymb", comment: "% amssymb aporta los conjuntos numéricos \\mathbb del tablero de símbolos." },
+      { name: "amsthm", comment: "% amsthm permite declarar teoremas y bloques relacionados." },
+      { name: "graphicx", comment: "% graphicx permite \\includegraphics para insertar imágenes." },
+    ];
+    if (info.natbib) {
+      packages.push({ name: "natbib", comment: "% natbib permite citas numéricas o de autor y año.",
+        options: bibliography.style === "apa" ? ["round", "authoryear"] : ["numbers", "square", "sort&compress"] });
+    }
+    if (hasDocumentLinks(blocks)) packages.push({ name: "hyperref", options: ["hidelinks"] });
+    const declarations = [
+      macrosToPreamble(macros),
+      levels === TexNotes.DEFAULT_NUMBERED_LEVELS ? "" : `\\setcounter{secnumdepth}{${levels}}`,
       "% Los entornos siguientes se derivan de la tabla de tipos de bloque.",
       buildTheoremDefs(theoremsBySection),
-    ].join("\n");
+    ].filter(Boolean).join("\n");
+    return { packages, declarations };
+  }
+
+  function buildPreamble(...args) {
+    return TexNotes.documentPreamble(preambleParts(...args));
   }
 
   function buildMetadata(metadata = {}) {
@@ -203,25 +204,30 @@
     return [`\\title{${title}}`, `\\author{${authorParts.join(" \\\\ ")}}`, `\\date{${date}}`].join("\n");
   }
 
-  function buildBody(state = {}, info) {
+  function documentContent(state = {}, info) {
     const entries = new Map(TexNotes.outlineEntries(state).map(entry => [entry.key, entry]));
     const topic = entries.get(null);
     const blocks = (Array.isArray(state.blocks) ? state.blocks : [])
       .map((block, index) => blockToLatex(block, { entries }, [index])).filter(Boolean);
-    return ["\\begin{document}", "\\maketitle", topic ? `\\${topic.command}{${escapeMetadata(topic.title)}}` : "", ...blocks,
+    return ["\\maketitle", topic ? `\\${topic.command}{${escapeMetadata(topic.title)}}` : "", ...blocks,
       TexNotes.bibliographyLatex(state, info)].filter(Boolean).join("\n\n");
   }
 
-  function buildDocumentEnd() { return "\\end{document}"; }
+  function buildBody(state, info) {
+    return "\\begin{document}\n\n" + documentContent(state, info);
+  }
 
-  /** El archivo resultante es autocontenido: no depende de ningún .sty externo. */
   function generateLatex(state = {}) {
     const info = TexNotes.citationInfo(state);
-    return `${buildPreamble(state.macros, state.blocks, state.references, state.bibliography, info, state.numbering)}\n\n${buildMetadata(state.metadata)}\n\n${buildBody(state, info)}\n\n${buildDocumentEnd()}\n`;
+    return TexNotes.buildDocument({
+      ...preambleParts(state.macros, state.blocks, state.references, state.bibliography, info, state.numbering),
+      metadata: buildMetadata(state.metadata),
+      body: documentContent(state, info),
+    });
   }
 
   Object.assign(TexNotes, {
     METADATA_KEYS, normalizeLineBreaks, escapeMetadata, contentToLatex, emissionContext, floatingImage, blockToLatex,
-    macrosToPreamble, buildTheoremDefs, buildPreamble, buildMetadata, buildBody, buildDocumentEnd, generateLatex,
+    macrosToPreamble, buildTheoremDefs, buildPreamble, buildMetadata, buildBody, generateLatex,
   });
 })(typeof globalThis !== "undefined" ? globalThis : this);

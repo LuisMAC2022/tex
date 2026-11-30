@@ -5,7 +5,7 @@ import { loadTexNotes } from "./load-app.mjs";
 import { exampleState as example, nestedSection } from "./example-state.mjs";
 
 const {
-  BLOCK_TYPES, blockToLatex, buildPreamble, buildTheoremDefs,
+  BLOCK_TYPES, blockToLatex, buildDocument, buildPreamble, buildTheoremDefs,
   contentToLatex, escapeMetadata, generateLatex, normalizeLineBreaks, outlineEntries, sanitizeFilename,
 } = await loadTexNotes();
 
@@ -255,4 +255,12 @@ test("el preámbulo emite la profundidad y el contador padre solo cuando se conf
   assert.deepEqual(new Set(lines), new Set(declared.map(type => "\\newtheorem{" + type.environment + "}{" + type.heading + "}[section]")));
   assert.equal(lines.length, declared.length);
   assert.doesNotMatch(tex, /\\setcounter\{secnumdepth\}/);
+});
+
+test("buildDocument ensambla partes y conserva el cuerpo literal", () => {
+  const body = "Uno\n\n  50\\% & dos  ";
+  const packages = Object.freeze([Object.freeze({ name: "babel", options: Object.freeze(["spanish"]) })]);
+  const source = buildDocument({ documentClass: "report", classOptions: [], packages, body });
+  assert.equal(source, "\\documentclass{report}\n\\usepackage[spanish]{babel}\n\n" +
+    "\\begin{document}\n\n" + body + "\n\n\\end{document}\n");
 });
