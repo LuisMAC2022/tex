@@ -155,6 +155,12 @@
       }
     }
     function focusTarget(target) { reveal(target); target.focus(); target.scrollIntoView({ block: "nearest" }); }
+    $("#manage-packages").addEventListener("click", () => {
+      reveal($("#document-packages"));
+      $("#metadata-details").open = true;
+      $("#document-packages").open = true;
+      focusTarget($("#package-name"));
+    }, options);
     $("#empty-write").addEventListener("click", event => {
       event.preventDefault();
       goTo("content");

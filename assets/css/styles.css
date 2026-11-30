@@ -1,6 +1,7 @@
 /* Tokens de diseño */
 :root {
   color-scheme: light;
+  --overleaf: #166534; --overleaf-hover: #14532d; --on-overleaf: #fff;
   --background: #f4f7fb;
   --surface: #ffffff;
   --text: #172033;
@@ -20,7 +21,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root { color-scheme: dark; --background: #101827; --surface: #192438; --text: #f1f5f9; --muted: #c4cede; --primary: #76b9fa; --primary-hover: #a7d3ff; --on-primary: #101827; --focus: #ffb454; --border: #9aa8ba; --border-soft: #66779a; --danger: #ff9b9b; --error-text: #ffb3b3; --error-bg: #481f28; --accent-soft: #173453; --board: #131d31; --shadow: none; }
+  :root { --overleaf: #86d899; --overleaf-hover: #a2e6b2; --on-overleaf: #092512; color-scheme: dark; --background: #101827; --surface: #192438; --text: #f1f5f9; --muted: #c4cede; --primary: #76b9fa; --primary-hover: #a7d3ff; --on-primary: #101827; --focus: #ffb454; --border: #9aa8ba; --border-soft: #66779a; --danger: #ff9b9b; --error-text: #ffb3b3; --error-bg: #481f28; --accent-soft: #173453; --board: #131d31; --shadow: none; }
 }
 
 html {
@@ -114,6 +115,12 @@ button.secondary, button.preview-toggle,
       #slice-tabs, #slice-children, #menu-diagram) button.tertiary { border: 0; background: transparent; color: var(--primary); }
   button.tertiary:is(:hover, :focus) { text-decoration: underline; }
 }
+button.overleaf-button {
+  color: var(--on-overleaf);
+  background: var(--overleaf);
+  border-color: var(--overleaf);
+}
+button.overleaf-button:enabled:hover { background: var(--overleaf-hover); }
 button.danger { color: var(--danger); border-color: var(--danger); }
 button:disabled, button[aria-disabled="true"] { cursor: not-allowed; opacity: .55; }
 :where(a, button, input, select, textarea):focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }

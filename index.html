@@ -270,13 +270,14 @@
             <ul id="package-list"></ul>
             <p id="package-warnings" role="status"></p>
             <fieldset id="package-fields">
-              <legend>Añadir paquete CTAN</legend>
+              <legend>Paquetes CTAN</legend>
               <p class="field"><label for="package-name">Nombre del paquete</label>
                 <input id="package-name" type="text" spellcheck="false" autocomplete="off" aria-describedby="package-error"></p>
               <p class="field"><label for="package-options">Opciones (una por línea)</label>
                 <textarea id="package-options" rows="2" spellcheck="false" aria-describedby="package-error"></textarea></p>
               <p id="package-error" class="error" role="status"></p>
               <button type="button" id="add-package">Añadir paquete</button>
+              <button type="button" id="cancel-package" class="secondary" hidden>Cancelar edición</button>
             </fieldset>
           </details>
           <details id="document-macros">
@@ -330,9 +331,10 @@
           <p class="field output-field"><label for="latex-output">Código LaTeX</label><textarea id="latex-output" rows="22" readonly spellcheck="false"></textarea></p>
           <menu class="button-row">
             <li><button id="copy-code" class="secondary" type="button">Copiar código</button></li>
+            <li><button id="manage-packages" class="secondary" type="button" aria-controls="document-packages">Gestionar paquetes</button></li>
             <li class="export-destinations">
               <button id="download-tex" class="secondary" type="button">Descargar .tex</button>
-              <button id="open-overleaf" class="secondary" type="button" disabled>Open in Overleaf</button>
+              <button id="open-overleaf" class="overleaf-button" type="button" disabled>Open in Overleaf</button>
             </li>
           </menu>
         </section>

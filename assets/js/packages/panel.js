@@ -8,6 +8,9 @@
     const list = doc.querySelector("#package-list");
     const error = doc.querySelector("#package-error");
     const warnings = doc.querySelector("#package-warnings");
+    const save = doc.querySelector("#add-package");
+    const cancel = doc.querySelector("#cancel-package");
+    let editing = null;
     let catalog = null;
 
     function render() {
@@ -19,6 +22,20 @@
         const item = doc.createElement("li");
         const code = doc.createElement("code");
         code.textContent = pkg.name + (pkg.options.length ? " [" + pkg.options.join(", ") + "]" : "");
+        const edit = doc.createElement("button");
+        edit.type = "button";
+        edit.className = "secondary";
+        edit.textContent = "Editar";
+        edit.setAttribute("aria-label", "Editar " + pkg.name);
+        edit.addEventListener("click", () => {
+          editing = pkg.name;
+          name.value = pkg.name;
+          options.value = pkg.options.join("\n");
+          error.textContent = "";
+          save.textContent = "Guardar cambios";
+          cancel.hidden = false;
+          name.focus();
+        });
         const remove = doc.createElement("button");
         remove.type = "button";
         remove.className = "secondary";
@@ -27,18 +44,20 @@
         remove.addEventListener("click", () => {
           change(read().filter(entry => entry.name !== pkg.name));
           error.textContent = "";
-          render();
+          if (editing === pkg.name) reset();
+          else render();
           (list.children[Math.min(index, list.children.length - 1)]?.querySelector("button") || name).focus();
         });
-        item.append(code, T.packageRegistry.isPreviewed(pkg.name) ? " · preview " : " · export only ", remove);
+        item.append(code, T.packageRegistry.isPreviewed(pkg.name) ? " · preview " : " · export only ", edit, " ", remove);
         if (catalog && !catalog.has(pkg.name)) item.append(" · Nombre no encontrado en el catálogo CTAN.");
         list.append(item);
       });
     }
 
-    function add() {
+    function savePackage() {
       const entry = { name: name.value, options: options.value ? options.value.split("\n") : [] };
-      const result = T.validatePackages([...read(), entry]);
+      const next = editing === null ? [...read(), entry] : read().map(pkg => pkg.name === editing ? entry : pkg);
+      const result = T.validatePackages(next);
       if (result.errors.length) {
         error.textContent = result.errors.map(issue => issue.reason).join(" ");
         return;
@@ -48,12 +67,16 @@
       name.focus();
     }
     function reset() {
+      editing = null;
+      save.textContent = "Añadir paquete";
+      cancel.hidden = true;
       name.value = options.value = error.textContent = "";
       render();
     }
-    doc.querySelector("#add-package").addEventListener("click", add);
+    save.addEventListener("click", savePackage);
+    cancel.addEventListener("click", () => { reset(); name.focus(); });
     name.addEventListener("keydown", event => {
-      if (event.key === "Enter" && !event.isComposing) { event.preventDefault(); add(); }
+      if (event.key === "Enter" && !event.isComposing) { event.preventDefault(); savePackage(); }
     });
     fieldset.addEventListener("input", () => { error.textContent = ""; });
 

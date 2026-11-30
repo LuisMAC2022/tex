@@ -669,7 +669,7 @@ En el teléfono, ★ muestra la acción o el anillo asignado, inicialmente **Des
 
 ### Paquetes CTAN
 
-En «Packages», escribe el nombre del paquete y, si las necesitas, una opción por línea.
+Desde Exportar, «Gestionar paquetes» abre el menú «Packages». Usa Editar para cambiar el nombre o las opciones en su posición actual, o Quitar para eliminar un paquete. Para añadir uno, escribe el nombre del paquete y, si las necesitas, una opción por línea.
 «Añadir paquete» lo guarda en el documento. Una declaración explícita sustituye las opciones
 automáticas del mismo paquete. Los paquetes marcados como **export only** se incluyen en el
 archivo LaTeX. El aviso de nombre desconocido es orientativo y depende del catálogo local.
