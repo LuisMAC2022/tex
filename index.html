@@ -330,7 +330,10 @@
           <p class="field output-field"><label for="latex-output">Código LaTeX</label><textarea id="latex-output" rows="22" readonly spellcheck="false"></textarea></p>
           <menu class="button-row">
             <li><button id="copy-code" class="secondary" type="button">Copiar código</button></li>
-            <li><button id="download-tex" class="secondary" type="button">Descargar .tex</button></li>
+            <li class="export-destinations">
+              <button id="download-tex" class="secondary" type="button">Descargar .tex</button>
+              <button id="open-overleaf" class="secondary" type="button" disabled>Open in Overleaf</button>
+            </li>
           </menu>
         </section>
         <section aria-labelledby="versions-heading">
@@ -471,6 +474,7 @@
     <script src="assets/js/build-document.js"></script>
     <script src="assets/js/latex-generator.js"></script>
     <script src="assets/js/file-download.js"></script>
+    <script src="assets/js/overleaf.js"></script>
     <script src="assets/js/math-symbols.js"></script>
     <script src="assets/js/text-insertion.js"></script>
     <script src="assets/js/math-preview.js"></script>

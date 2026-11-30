@@ -855,12 +855,19 @@ body.writing-focus #workspace-export { display: none; }
     --download-inset: calc(var(--keyboard-inset, 0px) + env(safe-area-inset-bottom) + var(--space-2));
     padding-block-end: calc(var(--download-inset) + var(--download-height) + var(--space-2));
   }
-  #panel-document #download-tex {
+  #panel-document .export-destinations {
+    display: flex;
+    gap: var(--space-1);
     position: fixed;
     inset-inline: var(--space-2);
     inset-block-end: var(--download-inset);
     inline-size: calc(100% - 2 * var(--space-2));
     z-index: var(--layer-tools);
+  }
+  #panel-document .export-destinations button {
+    flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
   }
   body:has(#panel-document:not([hidden])) #app-status {
     inset-block-end: calc(var(--download-inset) + var(--download-height) + var(--space-1));

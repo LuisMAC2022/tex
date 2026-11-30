@@ -673,3 +673,9 @@ En «Packages», escribe el nombre del paquete y, si las necesitas, una opción 
 «Añadir paquete» lo guarda en el documento. Una declaración explícita sustituye las opciones
 automáticas del mismo paquete. Los paquetes marcados como **export only** se incluyen en el
 archivo LaTeX. El aviso de nombre desconocido es orientativo y depende del catálogo local.
+
+### Abrir el documento en Overleaf
+
+«Open in Overleaf» genera el archivo actual y lo envía a Overleaf en una pestaña nueva.
+La descarga local sigue disponible sin conexión. El envío incluye el código LaTeX y las
+rutas de imagen. Sube las imágenes por separado al proyecto de Overleaf usando esas rutas.

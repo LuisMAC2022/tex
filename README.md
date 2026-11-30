@@ -249,7 +249,7 @@ cual, incluso cuando la comprobación encuentra errores.
    - **Copiar texto** lleva el contenido del bloque al **portapapeles del sistema**, para pegarlo con `Ctrl+V` donde quieras, dentro o fuera de la aplicación. No es lo mismo que **Copiar código**, que genera y copia el documento entero.
    - La bandeja vive solo en la pestaña abierta: no se guarda en el borrador ni cambia su versión, porque no forma parte del documento.
 5. Pulsa **Generar documento** para actualizar el código `.tex` completo.
-6. Copia o descarga el resultado y pégalo en Overleaf. Copiar y descargar regeneran el documento antes de exportarlo, así que nunca entregan un `.tex` anterior a los últimos cambios. Si la API moderna del portapapeles no está disponible, se utiliza selección y copia del `textarea` como alternativa.
+6. Usa **Open in Overleaf** para enviar el código actual en una pestaña nueva, o copia o descarga el resultado. Si declaras `fontspec`, el envío selecciona XeLaTeX. Copiar y descargar regeneran el documento antes de exportarlo, así que nunca entregan un `.tex` anterior a los últimos cambios. Si la API moderna del portapapeles no está disponible, se utiliza selección y copia del `textarea` como alternativa.
 7. **Guardar versión** conserva instantáneas en IndexedDB. Si el almacén no abre, la interfaz avisa y usa localStorage con retención reducida. **Ver cambios** compara por id, **Restaurar** crea un respaldo y **Exportar proyecto** descarga un JSON con el estado, las versiones y, opcionalmente, la configuración. **Importar proyecto** guarda un respaldo y combina las versiones por id. El autoguardado conserva el bloque a medio escribir (DEC-019).
 
 ### Apertura directa con `file://`

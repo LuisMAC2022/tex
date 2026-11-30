@@ -294,6 +294,11 @@
     event.preventDefault();
     if (generateOutput()) { announce("Documento generado."); saveExportVersion(generatedSnapshot); }
   });
+  T.bindOverleaf($("#open-overleaf"), () => {
+    const snapshot = exportSnapshot();
+    if (!snapshot) { panels.reveal($("#note-title")); $("#note-title").focus(); return null; }
+    return { source: output.value, packages: snapshot.packages };
+  }, announce);
   $("#download-tex").addEventListener("click", () => {
     const snapshot = exportSnapshot(); if (!snapshot) return;
     T.downloadTex(output.value, snapshot.metadata.title); saveExportVersion(snapshot); announce("Descarga del archivo .tex iniciada.");

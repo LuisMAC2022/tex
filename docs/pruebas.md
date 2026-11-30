@@ -438,6 +438,11 @@
 - el resumen detecta cambios de nivel entre dos encabezados sin número y usa la clave si no hay id
 - el resumen informa cuando un movimiento no cambia la numeración
 
+## `tests/overleaf.test.js` — 2 pruebas
+
+- elige el motor de los paquetes y avisa si hay conflicto
+- solo un clic en línea envía el código generado y el formulario siempre se retira
+
 ## `tests/packages.test.js` — 5 pruebas
 
 - valida nombres, recorta opciones y conserva solo la primera declaración
@@ -560,4 +565,4 @@ No usa `node:test`: es un script con 52 aserciones sobre `index.html` (doctype, 
 
 ---
 
-379 pruebas con `node:test` más la comprobación estructural.
+381 pruebas con `node:test` más la comprobación estructural.

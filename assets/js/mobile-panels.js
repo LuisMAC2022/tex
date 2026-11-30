@@ -19,9 +19,9 @@
     const resultHelp = $("#resultado-heading + p"), originalHelp = resultHelp.textContent;
     const download = $("#download-tex");
     const downloadSize = new win.ResizeObserver(() => {
-      doc.documentElement.style.setProperty("--download-height", download.offsetHeight + "px");
+      doc.documentElement.style.setProperty("--download-height", download.parentElement.offsetHeight + "px");
     });
-    downloadSize.observe(download);
+    downloadSize.observe(download.parentElement);
     const desktopTabs = ["write", "document", "export"].map(key => $("#workspace-" + key));
     let tabs = [], mode = null;
     const panels = new Map(), positions = new Map(), original = [];
