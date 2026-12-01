@@ -545,7 +545,7 @@ Con el teclado abierto, **Anterior** y **Siguiente** recorren los huecos del fra
 
 ## Menús contextuales
 
-Toca **Menú** para elegir una acción de texto, fórmula o imagen. También puedes abrir **Menú general**, **Menú del bloque** o **Menú de contenido**. En Contenido, Menú o Mayús+F10 enfoca el primer sector. Usa flechas, Inicio, Fin e Intro. Escape vuelve un nivel. Una selección ocupa el primer argumento de un fragmento. **Ir a…** salta a otra sección. En preferencias puedes desactivar la vibración.
+En el teléfono, toca **Menú** en la barra del pulgar para elegir una acción de texto, fórmula o imagen. Si la barra no está disponible, usa **Menú de contenido** en el editor. **Menú general** y **Menú del bloque** ofrecen las acciones de la estructura y de cada tarjeta. En Contenido, Menú o Mayús+F10 enfoca el primer sector. Usa flechas, Inicio, Fin e Intro. Escape vuelve un nivel. Una selección ocupa el primer argumento de un fragmento. **Ir a…** salta a otra sección. En preferencias puedes desactivar la vibración.
 
 ## Seleccionar sin arrastrar
 

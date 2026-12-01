@@ -225,12 +225,13 @@
 
 - añadir muestra la confirmación encima de la barra y actualiza el contador accesible
 
-## `tests/interfaz-barra.test.js` — 4 pruebas
+## `tests/interfaz-barra.test.js` — 5 pruebas
 
 - la barra alterna cursor, selección y sugerencias conservando el foco
 - Mi botón deshace el texto y a 320 píxeles los siete objetivos caben
 - arrastrar navega por unidades y mantener Siguiente amplía una vez
 - arrastrar desde Símbolos elige la categoría que abre la hoja
+- el teléfono reserva la fila del menú solo cuando la barra está inactiva
 
 ## `tests/interfaz-carga-movil.test.js` — 1 pruebas
 
@@ -581,4 +582,4 @@ No usa `node:test`: es un script con 52 aserciones sobre `index.html` (doctype, 
 
 ---
 
-394 pruebas con `node:test` más la comprobación estructural.
+395 pruebas con `node:test` más la comprobación estructural.

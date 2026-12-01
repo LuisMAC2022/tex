@@ -74,3 +74,23 @@ test("arrastrar desde Símbolos elige la categoría que abre la hoja", opts, asy
   assert.ok(await p.locator("#close-symbol-sheet").isVisible());
   assert.equal(await p.locator('#symbol-category-picker [aria-pressed="true"]').count(), 1);
 });
+
+test("el teléfono reserva la fila del menú solo cuando la barra está inactiva", opts, async t => {
+  const { pagina: p } = await sesionDePrueba(t, "Pixel 7");
+  const fila = p.locator("li").filter({ has: p.locator("#content-menu") });
+  const menu = p.locator("#thumb-menu");
+  await menu.tap();
+  await p.getByRole("menuitem").first().waitFor();
+  await p.keyboard.press("Escape");
+  assert.equal(await foco(p), "block-content");
+  assert.equal(await fila.isVisible(), false);
+  await p.focus("#content-menu");
+  assert.equal(await foco(p), "block-content");
+
+  await menu.evaluate(b => { b.inert = true; });
+  assert.ok(await fila.isVisible());
+  await p.tap("#content-menu");
+  await p.getByRole("menuitem").first().waitFor();
+  await p.keyboard.press("Escape");
+  assert.equal(await foco(p), "block-content");
+});
