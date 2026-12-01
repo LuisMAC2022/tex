@@ -106,20 +106,7 @@
       return button;
     }
 
-    function movementButton(label, action, path, subject, reason, shortcut) {
-      const button = actionButton(label, action, path, label + " " + subject);
-      if (shortcut) button.setAttribute("aria-keyshortcuts", shortcut);
-      if (reason) {
-        // El foco puede volver aquí después de mover el bloque a un extremo.
-        button.setAttribute("aria-disabled", "true");
-        button.tabIndex = -1;
-        button.title = reason;
-      }
-      return button;
-    }
-
-    function blockItem(block, path, parent, parentPath, siblings) {
-      const position = path[path.length - 1];
+    function blockItem(block, path, parent, parentPath) {
       const where = parent ? `dentro de ${describeBlock(parent, parentPath)}` : "en la raíz";
       const { badge, text, warning } = blockLabelParts(block, path);
       const label = text ? badge + " " + text : badge;
@@ -173,37 +160,13 @@
       actions.setAttribute("aria-label", `Acciones para el bloque ${label}`);
       actions.append(actionButton("Editar", "edit", path, `Editar ${subject}`));
       if (acceptsChildren(block.type)) actions.append(actionButton("Añadir dentro", "child", path, `Añadir un bloque dentro de ${subject}`));
-      const disclosure = document.createElement("details"), summary = document.createElement("summary"), more = document.createElement("div");
-      disclosure.className = "block-more"; summary.textContent = "Más acciones"; summary.setAttribute("aria-label", `Más acciones para ${subject}`); more.className = "block-more-actions";
-      const menuButton = actionButton("Menú del bloque", "context", path, "Menú de " + subject);
-      menuButton.setAttribute("aria-haspopup", "menu");
-      more.append(menuButton,
-        actionButton("Duplicar", "duplicate", path, `Duplicar ${subject}: la copia queda justo después`),
-        actionButton("Copiar bloque", "copy", path, `Copiar ${subject} a la bandeja, para pegarlo donde elijas`),
-        actionButton("Copiar texto", "copy-text", path, `Copiar al portapapeles el texto de ${subject}`),
-        actionButton("Eliminar", "delete", path, `Eliminar ${subject}`),
-        movementButton("Subir", "up", path, subject, position === 0 && "El bloque ya es el primero de sus hermanos."),
-        movementButton("Bajar", "down", path, subject, position === siblings - 1 && "El bloque ya es el último de sus hermanos."),
-        movementButton("Anidar", "indent", path, subject, T.blockNestingError(getBlocks(), path, "indent"), "Alt+Shift+ArrowRight"),
-        movementButton("Sacar", "outdent", path, subject, T.blockNestingError(getBlocks(), path, "outdent"), "Alt+Shift+ArrowLeft"),
-      );
-      const move = actionButton("Mover a…", "move", path, "Mover a… · Bloque " + subject);
-      move.setAttribute("aria-haspopup", "dialog"); more.append(move);
-      for (const id of ["convert-bibliography", "template"]) {
-        const command = T.actionById("block." + id);
-        const name = command.label;
-        const btn = actionButton(name, id, path, name + " · " + subject, command.enabled && !command.enabled({ type: block.type }));
-        if (id !== "convert-bibliography") btn.setAttribute("aria-haspopup", "dialog");
-        more.append(btn);
-      }
-      disclosure.append(summary, more);
+      const menu = actionButton("Acciones", "context", path, "Acciones para " + subject);
+      menu.setAttribute("aria-haspopup", "menu");
+      menu.setAttribute("aria-keyshortcuts", "Alt+Shift+ArrowRight Alt+Shift+ArrowLeft");
+      actions.append(menu);
       if (coarse.matches) {
         for (const button of actions.children) button.textContent = T.actionById("block." + button.dataset.action).icon;
-        const menu = actionButton("⋯", "context", path, "Acciones para " + subject);
-        // «⋯» ya abre el menú del bloque: no se repite dentro de «Más acciones».
-        menuButton.remove();
-        menu.setAttribute("aria-haspopup", "menu"); actions.append(menu, disclosure);
-      } else actions.append(disclosure);
+      }
       const head = document.createElement("div"); head.className = "card-heading"; head.append(heading, meta);
       article.append(head);
       if (warning) {
@@ -214,7 +177,7 @@
       }
       article.append(preview, toggle, actions);
       resize.observe(preview);
-      for (const extend of blockItemExtensions) extend(block, path, { article, actions, more, subject });
+      for (const extend of blockItemExtensions) extend(block, path, { article, actions, subject });
       // En el portátil, Editar precede al plegado y a la vista previa en el orden de Tab.
       if (desktop.matches) article.prepend(actions);
       item.append(article);
@@ -237,7 +200,7 @@
         head.append(branch);
         if (path.length >= 3) nested.classList.add("shallow-indent");
         nested.setAttribute("aria-label", `Bloques dentro de ${label}`);
-        block.children.forEach((child, index) => nested.append(blockItem(child, [...path, index], block, path, block.children.length)));
+        block.children.forEach((child, index) => nested.append(blockItem(child, [...path, index], block, path)));
         item.append(nested);
       }
       return item;
@@ -256,7 +219,7 @@
       blockList.replaceChildren();
       rows.clear();
       $("#empty-blocks").hidden = blocks.length > 0;
-      blocks.forEach((block, index) => blockList.append(blockItem(block, [index], null, [], blocks.length)));
+      blocks.forEach((block, index) => blockList.append(blockItem(block, [index], null, [])));
       if (!rows.has(returnCard.dataset.blockId)) returnCard.hidden = true;
       $("#tab-tree").textContent = "Estructura · " + rows.size;
       filter(); syncSelection();

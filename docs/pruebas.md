@@ -339,11 +339,14 @@
 
 - la carga móvil encuentra el icono y precarga las dos fuentes locales de KaTeX
 
-## `tests/interfaz-tarjetas.test.js` — 3 pruebas
+## `tests/interfaz-tarjetas.test.js` — 6 pruebas
 
 - la tarjeta de una línea cabe en 140 px y presenta ocho acciones en posiciones fijas
 - Ver todo expande una vista de más de tres líneas y pegar dentro respeta la bandeja
 - una ecuación de una línea conserva sus límites de integral en la tarjeta compacta
+- mover y deshacer conserva la edición por id y el foco en portátil
+- mover y deshacer conserva la edición por id y el foco en móvil
+- deshacer la creación cancela el borrador huérfano y enfoca Añadir bloque
 
 ## `tests/interfaz-tipo.test.js` — 3 pruebas
 
@@ -583,4 +586,4 @@ No usa `node:test`: es un script con 52 aserciones sobre `index.html` (doctype, 
 
 ---
 
-396 pruebas con `node:test` más la comprobación estructural.
+399 pruebas con `node:test` más la comprobación estructural.

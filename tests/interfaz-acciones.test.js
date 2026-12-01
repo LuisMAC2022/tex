@@ -30,5 +30,5 @@ test("el pulgar y el menú general anuncian qué historial deshacen", { skip: om
   assert.equal(await deshacer.locator("span").last().textContent(), "Deshacer");
   await deshacer.tap();
   assert.equal(await p.locator("#block-list article").count(), 0);
-  assert.equal(await p.locator("#app-status").textContent(), "Cambio estructural deshecho.");
+  assert.equal(await p.locator("#app-status").textContent(), "Cambio de estructura deshecho.");
 });

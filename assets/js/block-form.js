@@ -76,6 +76,27 @@
       $("#cancel-edit").hidden = !parentPath.length;
       updateTrayControls();
     }
+    // La ruta puede cambiar. Los campos y su historial nativo se quedan en el DOM.
+    function followEdit() {
+      const id = getBlock(editorTarget().editing)?.id;
+      if (!id) return null;
+      const field = deps.lastField();
+      return function (blocks) {
+        const editing = T.pathOfId(blocks, id);
+        if (!editing) {
+          resetBlockEditor();
+          deps.reveal($("#add-block"));
+          $("#add-block").focus();
+          return " Se canceló la edición porque el bloque ya no existe.";
+        }
+        setEditorTarget({ editing });
+        deps.reveal(field);
+        if (field.getClientRects().length && !field.disabled) field.focus();
+        else focusType(true);
+        return "";
+      };
+    }
+
     function clearBlockFields() {
       $("#block-title").value = ""; $("#block-content").value = "";
       titleExpanded = false; refresh();
@@ -102,6 +123,6 @@
       $("#block-error").textContent = ""; $("#block-content").removeAttribute("aria-invalid");
       setEditorTarget({ editing: path }); renderEditorPreview();
     }
-    return { refresh, dispose: () => events.abort(), focusType, showTitle, pickType, loadBlockEditor, editorTarget, setEditorTarget, clearBlockFields, resetBlockEditor, selectBlockType };
+    return { followEdit, refresh, dispose: () => events.abort(), focusType, showTitle, pickType, loadBlockEditor, editorTarget, setEditorTarget, clearBlockFields, resetBlockEditor, selectBlockType };
   };
 })(globalThis.TexNotes);

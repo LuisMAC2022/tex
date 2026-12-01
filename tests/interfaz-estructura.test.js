@@ -11,11 +11,11 @@ async function añadir(p, contenido) {
   await p.fill("#block-content", contenido);
   await p.click("#add-block");
 }
-async function accion(p, i, nombre) {
+async function accion(p, i, nombre, submenu) {
   const art = tarjeta(p, i);
-  const mas = art.locator(".block-more");
-  if (await mas.getAttribute("open") === null) await mas.locator("summary").click();
-  await art.getByRole("button", { name: nombre }).click();
+  await art.getByRole("button", { name: /^Acciones para / }).press("Enter");
+  if (submenu) await p.getByRole("menuitem", { name: submenu }).click();
+  await p.getByRole("menuitem", { name: nombre }).click();
 }
 
 test("editar y añadir dentro sitúan el foco en el tipo y conservan el nivel de los hijos", opciones, async t => {
@@ -41,11 +41,11 @@ test("duplicar, subir y bajar conservan la identidad visible y el foco de la acc
   assert.equal(await p.locator(":focus").getAttribute("data-path"), "1");
   await accion(p, 2, /^Subir/);
   assert.match(await tarjeta(p, 1).innerText(), /Dos/);
-  assert.match(await activo(p), /^Subir Texto,/);
+  assert.match(await activo(p), /^Acciones para Texto,/);
   assert.equal(await p.locator(":focus").getAttribute("data-path"), "1");
   await accion(p, 1, /^Bajar/);
   assert.match(await tarjeta(p, 2).innerText(), /Dos/);
-  assert.match(await activo(p), /^Bajar Texto,/);
+  assert.match(await activo(p), /^Acciones para Texto,/);
   assert.equal(await p.locator(":focus").getAttribute("data-path"), "2");
   assert.equal(await p.locator("#structure-move-status").innerText(), "Sin cambios de numeración");
 });
@@ -60,24 +60,21 @@ test("anidar y sacar anuncian la numeración y mantienen el foco en el botón de
   const focused = p.locator(":focus");
   const status = p.locator("#structure-move-status");
   const live = p.locator("#app-status");
-  await accion(p, 1, /^Anidar/);
+  await accion(p, 1, /^Anidar/, "Otras acciones");
   assert.equal(await focused.getAttribute("data-path"), "0.0");
-  assert.equal(await focused.getAttribute("data-action"), "indent");
-  assert.ok(await focused.isDisabled());
-  assert.match(await focused.getAttribute("title"), /bloque anterior/);
+  assert.equal(await focused.getAttribute("data-action"), "context");
   const nested = "Pre-Clase: 2 → 1.1. Otro bloque cambia de número.";
   assert.equal(await status.innerText(), nested);
   assert.equal(await live.textContent(), nested);
 
+  await focused.press("Enter");
   await p.keyboard.press("Alt+Shift+ArrowRight");
   assert.equal(await live.textContent(), "No hay un bloque anterior donde anidar.");
   assert.equal(await focused.getAttribute("data-path"), "0.0");
 
   await p.keyboard.press("Alt+Shift+ArrowLeft");
   assert.equal(await focused.getAttribute("data-path"), "1");
-  assert.equal(await focused.getAttribute("data-action"), "outdent");
-  assert.ok(await focused.isDisabled());
-  assert.match(await focused.getAttribute("title"), /raíz/);
+  assert.equal(await focused.getAttribute("data-action"), "context");
   assert.match(await status.innerText(), /^Pre-Clase: 1\.1 → 2\./);
 
   await p.keyboard.press("Alt+Shift+ArrowRight");
@@ -87,15 +84,15 @@ test("anidar y sacar anuncian la numeración y mantienen el foco en el botón de
 
   await accion(p, 1, /^Subir/);
   assert.equal(await focused.getAttribute("data-path"), "0");
-  assert.equal(await focused.getAttribute("data-action"), "up");
+  assert.equal(await focused.getAttribute("data-action"), "context");
   assert.match(await live.textContent(), /^Pre-Clase: 2 → 1\./);
 });
 
 test("copiar y pegar usan la bandeja y el foco pasa a la copia", opciones, async t => {
   const { pagina: p } = await sesionDePrueba(t);
   await añadir(p, "Copiable");
-  await accion(p, 0, /^Copiar .*a la bandeja/);
-  assert.match(await activo(p), /a la bandeja/);
+  await accion(p, 0, /^Copiar bloque$/);
+  assert.match(await activo(p), /^Acciones para Texto,/);
   assert.ok(await p.locator("#tray-summary").isVisible());
   await p.click("#paste-block");
   assert.match(await activo(p), /^Editar Texto,/);
@@ -110,7 +107,7 @@ test("eliminar un padre pide confirmación, mueve el foco y permite deshacer y r
   await añadir(p, "Hijo");
   p.once("dialog", d => d.dismiss());
   await accion(p, 0, /^Eliminar/);
-  assert.match(await activo(p), /^Eliminar Texto,/);
+  assert.match(await activo(p), /^Acciones para Texto,/);
   assert.equal(await p.locator(":focus").getAttribute("data-path"), "0");
   assert.equal(await p.locator("#block-list article").count(), 2);
   p.once("dialog", d => d.accept());

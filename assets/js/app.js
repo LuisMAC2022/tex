@@ -137,21 +137,9 @@
   /* --- Editor: a qué nodo apunta el formulario --- */
 
   const blockForm = T.createBlockForm(document, {
-    reveal: node => panels.reveal(node), getBlock: path => T.blockAtPath(blocks, path), describeBlock: (...args) => structure.describeBlock(...args), describeLocation, updateTrayControls, blockFieldHooks, renderEditorPreview, cancelTemplateForStructuralChange,
+    lastField: () => lastBlockField, reveal: node => panels.reveal(node), getBlock: path => T.blockAtPath(blocks, path), describeBlock: (...args) => structure.describeBlock(...args), describeLocation, updateTrayControls, blockFieldHooks, renderEditorPreview, cancelTemplateForStructuralChange,
   });
   const { editorTarget, setEditorTarget, clearBlockFields, resetBlockEditor, selectBlockType, loadBlockEditor } = blockForm;
-
-  /**
-   * Una acción sobre la estructura desplaza las rutas del resto del árbol. En
-   * lugar de adivinar a qué nodo apuntaba una edición a medias, se cancela y se
-   * dice: nunca se escribe sobre un bloque distinto del que se estaba editando.
-   */
-  function cancelEditForStructuralChange() {
-    const templateCancelled = cancelTemplateForStructuralChange();
-    if (!editorTarget().editing.length) return templateCancelled;
-    resetBlockEditor();
-    return " Se canceló la edición en curso porque cambió la estructura." + templateCancelled;
-  }
 
   /* --- Lista anidada --- */
 
@@ -165,6 +153,8 @@
     outlineSettings, renderBlockPreview, blockItemExtensions, syncReferenceKey, saveSession: () => saveSession(),
   });
   const { actionButton, describeBlock, renderBlocks, focusAction, focusAfterRemoval, focusById } = structure;
+
+  const applyStructure = T.createStructureChange(blockForm, changeTree, renderBlocks, cancelTemplateForStructuralChange);
 
   /* --- Bandeja de copia y portapapeles del sistema --- */
 
@@ -243,9 +233,7 @@
     const result = T.insertBlock(blocks, parent, T.copyWithoutLabels(tray.block));
     if (!result) { renderBlocks(); setEditorTarget(editorTarget()); announce("No se pudo pegar el bloque en ese destino; la lista se actualizó."); return; }
     const label = trayLabel();
-    const cancelled = cancelEditForStructuralChange();
-    changeTree(result.blocks, result.id); renderBlocks(); setEditorTarget(editorTarget());
-    if (!focusById("edit", result.id)) $("#add-block").focus();
+    const cancelled = applyStructure(result.blocks, result.id, () => focusById("edit", result.id));
     announce(`${label} pegado como bloque ${describeBlock(null, result.path)} ${describeLocation(parent)}. Sigue en la bandeja para pegarlo otra vez.${cancelled}`);
   }
   $("#paste-block").addEventListener("click", () => pasteBlock());
@@ -262,7 +250,7 @@
     getBlocks: () => blocks, setTray: next => { tray = next; }, renderBlocks, announce, convertLegacyBlock,
     focusType: blockForm.focusType, openMenu: (button, path, keyboard) => radial.openAtButton(button, { source: "card", path }, keyboard),
     loadBlockEditor, cancelTemplateForStructuralChange, clearBlockFields, setEditorTarget, describeBlock,
-    cancelEditForStructuralChange, changeTree, editorTarget, focusById, focusAction, updateTrayControls, copyToClipboard, focusAfterRemoval, moveAnnouncements,
+    applyStructure, focusById, focusAction, updateTrayControls, copyToClipboard, focusAfterRemoval, moveAnnouncements,
   });
   T.bindBlockControls(blockList);
 
@@ -947,7 +935,7 @@
 
   /* --- [E] Mover --- */
   const {open: openMove} = T.createMoveDialog(document, {getBlocks: () => blocks, describeBlock,
-    editorTarget, cancelEditForStructuralChange, changeTree, renderBlocks, setEditorTarget, renderEditorPreview, focusById, moveAnnouncements});
+    editorTarget, applyStructure, setEditorTarget, renderEditorPreview, focusById, moveAnnouncements});
   /* --- fin [E] --- */
 
   /* --- [F] Asistente de escritura --- */
@@ -1393,9 +1381,10 @@
     const result = T.convertBibliography({ blocks, references }, path);
     if (result.error) { announce(result.error); return; }
     if (!global.confirm("¿Convertir las líneas en referencias del documento y retirar el bloque de bibliografía?")) return;
-    const id = T.blockAtPath(blocks, path).id, cancelled = cancelEditForStructuralChange();
-    changeTree(result.blocks, id); references = result.references;
-    setEditorTarget({}); refreshBibliography(); focusAfterRemoval(path);
+    const cancelled = applyStructure(result.blocks, T.blockAtPath(blocks, path).id, () => {
+      setEditorTarget({}); focusAfterRemoval(path);
+    });
+    references = result.references; refreshBibliography();
     announce("Bibliografía convertida en referencias del documento." + cancelled);
   }
   renderReferences();
@@ -1515,26 +1504,31 @@
     syncHistoryButtons();
   }
   function changeTree(next, id) { rememberChange(id); lastChangedId=id; blocks = next; }
-  function loadVersionState(data, id, targetId) {
+  function loadVersionState(data, id, targetId, follow) {
     data = T.normalizeDraft({ ...data, documentId: id });
     if (!data) { announce("La versión guardada es incompatible."); return; }
     form.inert=false;
     cancelTemplateForStructuralChange(); clearMacroForm();
     selectDocument(id); setDocumentMacros(data.macros,false); loadReferences(data); numberingControls.load(data.numbering); setMetadata(data.metadata); blocks=data.blocks;
-    resetBlockEditor(); renderBlocks(); renderEditorPreview(); output.value=""; generatedSnapshot=null;
+    if (!follow) resetBlockEditor();
+    renderBlocks(); renderEditorPreview(); output.value=""; generatedSnapshot=null;
     $("#version-diff").hidden=true;
-    if (!focusById("edit",targetId)) focusBlockContent();
+    const message = follow ? follow(blocks) : "";
+    if (!follow && !focusById("edit",targetId)) focusBlockContent();
     // Se persiste también la restauración de un estado vacío.
     if (!T.sessionHasContent(state())) {
       try { T.session.discard(localStorage); } catch { /* almacenamiento no disponible */ }
     }
+    return message;
   }
   function travelStructure(direction) {
     const next=T.travelHistory(history,T.historyEntry(state(),focusId() || lastChangedId),direction);
     if (!next) { announce("No hay más cambios en esa dirección."); return; }
-    history=next.history; syncHistoryButtons(); loadVersionState(next.entry.state,next.entry.documentId,next.entry.focusId);
+    history=next.history; syncHistoryButtons();
+    const message = loadVersionState(next.entry.state,next.entry.documentId,next.entry.focusId,
+      next.entry.documentId === documentId ? blockForm.followEdit() : null);
     if (knownVersions) paintVersions(knownVersions);
-    announce(direction==="undo" ? "Cambio estructural deshecho." : "Cambio estructural rehecho.");
+    announce((direction==="undo" ? "Cambio de estructura deshecho." : "Cambio de estructura rehecho.") + message);
   }
   form.elements.topic.addEventListener("input", () => {
     renderBlocks(); setEditorTarget(editorTarget());

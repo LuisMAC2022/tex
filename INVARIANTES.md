@@ -108,3 +108,9 @@ Guardián: `tests/generator.test.js` → "los comandos y títulos emitidos coinc
 
 La comparación incluye el tema, los textos anidados y los encabezados situados
 dentro de otros entornos. [DEC-035](decisiones/DEC-035-nivel-por-profundidad.md)
+
+### INV-015 — Mover un bloque editado y deshacer conserva su id, su borrador y el foco del campo
+Guardián: `tests/interfaz-tarjetas.test.js` → "mover y deshacer conserva la edición por id y el foco en portátil"
+Guardián: `tests/interfaz-tarjetas.test.js` → "mover y deshacer conserva la edición por id y el foco en móvil"
+
+La prueba comprueba la ruta después de ambas operaciones. [DEC-037](decisiones/DEC-037-acciones-y-edicion-de-bloques.md)

@@ -1,6 +1,7 @@
 ---
 type: decision
-status: accepted
+status: superseded
+superseded-by: DEC-037
 date: 2026-11-18
 project: tex
 tags: [bloques, accesibilidad]

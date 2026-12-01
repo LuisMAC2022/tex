@@ -226,23 +226,20 @@ Las acciones y los anuncios usan las mismas etiquetas de la lista.
   bloque** pasa a llamarse **Guardar cambios** y el encabezado **Editar bloque**
   muestra la etiqueta de la lista. Lo que haya dentro del bloque se
   conserva.
-- «Subir» y «Bajar» lo mueven **solo entre sus iguales**, sin sacarlo de donde
+- **Subir** y **Bajar** lo mueven **solo entre sus iguales**, sin sacarlo de donde
   está. En los extremos el botón aparece apagado.
-- «Anidar» coloca el bloque como último hijo del hermano anterior. «Sacar» lo
+- **Anidar** coloca el bloque como último hijo del hermano anterior. **Sacar** lo
   coloca inmediatamente después de su padre, al mismo nivel que este. Los dos
   conservan todos sus hijos. Con el foco en los controles de un bloque, pulsa
   `Alt+Shift+→` para anidar o `Alt+Shift+←` para sacar. Si un movimiento no se
-  puede hacer, el botón queda deshabilitado y su texto de ayuda explica el motivo.
-- Después de mover un bloque, el resumen encima de la lista indica los cambios
-  de número o nivel. Con «Subir», «Bajar», «Anidar» y «Sacar», el foco sigue en
-  el mismo botón del bloque movido.
-- «Mover a…» traslada el bloque con todos sus hijos. En «Destino», elige
-  «Raíz del documento» o un bloque que admita hijos. En «Posición», elige
-  «Al principio» o «Al final» y confirma con «Mover bloque». El foco vuelve a
-  «Mover a…» del bloque movido y se anuncian sus etiquetas anterior y nueva. Si
-  había una edición en curso, se cancela. El siguiente bloque se añadirá en
-  la raíz. Puedes cerrar el diálogo con «Cancelar» o `Escape` para volver al
-  botón que lo abrió.
+  puede hacer, el atajo anuncia el motivo.
+- Después de mover un bloque, el resumen indica los cambios de número o nivel.
+  Si hay una edición abierta, el foco vuelve a su campo y se conserva el texto pendiente.
+  En otro caso, subir, bajar, anidar o sacar devuelve el foco al control de acciones.
+- **Mover…** traslada una rama. Elige el destino, la posición y «Mover bloque».
+  Sin edición abierta, el foco vuelve a «Editar» en la tarjeta movida.
+  Deshacer el movimiento recupera su posición y conserva la edición del mismo bloque.
+  Si el bloque editado desaparece, se anuncia la cancelación y se enfoca «Añadir bloque».
 - «Eliminar» pide confirmación y te dice cuántos bloques se van con él.
 
 ---
@@ -253,9 +250,9 @@ Tienen nombres que se parecen y hacen cosas distintas. Merece la pena leerlo una
 
 | Botón | Qué hace | Cuándo lo quieres |
 | --- | --- | --- |
-| «Duplicar» | Deja una copia **justo debajo**, al mismo nivel, con todo lo que tuviera dentro. De un solo paso: no eliges destino. | “Otro teorema igual que éste, para cambiarle dos cosas.” |
-| «Copiar bloque» | Guarda el bloque en una **bandeja** de la aplicación. No lo mueve ni lo cambia. Luego «Pegar bloque» lo coloca donde diga la frase del formulario. | “Quiero esta lista también dentro de aquel otro teorema.” |
-| «Copiar texto» | Manda el contenido del bloque al **portapapeles del sistema**, para pegarlo con `Ctrl+V` donde sea, incluso fuera de la aplicación. | “Me llevo este párrafo al correo.” |
+| **Duplicar** | Deja una copia **justo debajo**, al mismo nivel, con todo lo que tuviera dentro. De un solo paso: no eliges destino. | “Otro teorema igual que éste, para cambiarle dos cosas.” |
+| **Copiar bloque** | Guarda el bloque en una **bandeja** de la aplicación. No lo mueve ni lo cambia. Luego «Pegar bloque» lo coloca donde diga la frase del formulario. | “Quiero esta lista también dentro de aquel otro teorema.” |
+| **Copiar texto** | Manda el contenido del bloque al **portapapeles del sistema**, para pegarlo con `Ctrl+V` donde sea, incluso fuera de la aplicación. | “Me llevo este párrafo al correo.” |
 | «Copiar código» | Genera y copia **el documento entero**, con tus últimos cambios. Es el de arriba, el que usas para Overleaf. | Siempre que vayas a Overleaf. |
 
 Sobre la bandeja:
@@ -533,10 +530,9 @@ En pantallas menores se usa una sola columna. «Datos del documento» se puede
 plegar; su resumen muestra el título, curso y fecha. Al restaurar un documento
 con título queda plegado y el foco puede volver a su resumen.
 
-Abre «Más acciones» para duplicar, copiar, eliminar, subir, bajar, mover o
-guardar una plantilla.
-Después de mover con sus botones, el desplegable del bloque destino se abre
-para conservar el foco. «Atajos de teclado» incluye la prioridad de Tab,
+Abre «Acciones» con Intro, un clic o un toque. También puedes mantener pulsada
+la tarjeta. **Otras acciones** reúne copiar texto, anidar, sacar, guardar como
+plantilla y convertir una bibliografía. «Atajos de teclado» incluye la prioridad de Tab,
 Escape, navegación del menú, Retroceso y los comandos /.
 
 ## Barra de escritura en el teléfono
@@ -565,7 +561,7 @@ En «Contenido», escribe `\ref{` o `\eqref{` y elige el destino con un toque, I
 4. En «Estilo de citas» elige «IEEE» o «APA 7.ª edición». Al generar el documento, la bibliografía aparece al final. Activa «Incluir también las no citadas» para imprimir todas las fichas. En Overleaf, recompila para resolver las citas.
 5. «Editar referencia» permite corregir la ficha. Si el documento ya usa la clave, el campo indica por qué está bloqueado. «Eliminar referencia» indica cuántas citas quedarían rotas y pide confirmación. En «Resultado» se puede abrir el bloque o la ficha que necesita corrección.
 
-En un bloque «Bibliografía (IEEE)», abre «Más acciones» y pulsa «Convertir en referencias del documento». Cada línea conserva su LaTeX y su clave `ref1`, `ref2`… Si una clave ya está ocupada, el aviso la identifica. Se puede deshacer la conversión con «Deshacer cambio de estructura».
+En un bloque «Bibliografía (IEEE)», abre «Acciones», entra en **Otras acciones** y pulsa «Convertir en referencias del documento». Cada línea conserva su LaTeX y su clave `ref1`, `ref2`… Si una clave ya está ocupada, el aviso la identifica. Se puede deshacer la conversión con «Deshacer cambio de estructura».
 
 «Guardar como referencias del curso» sustituye el catálogo que ofrece el botón de añadir. La configuración portátil traslada ese catálogo entre dispositivos. «Guardar versión» y «Exportar proyecto» conservan las referencias y el estilo del documento.
 
@@ -647,7 +643,7 @@ recuerdan en este navegador.
 Desde 64 rem con puntero fino, la vista de tarjeta ocupa hasta dos líneas
 de contenido. «Ver todo» aparece a su lado cuando hay más contenido. Haz
 clic en el cuerpo de la tarjeta para editar o llega a «Editar» con Tab. La
-fila con «Editar», «Añadir dentro» y «Más acciones» aparece al pasar el
+fila con «Editar», «Añadir dentro» y «Acciones» aparece al pasar el
 puntero o al enfocar un control de la tarjeta. Al editar, guardar o
 cancelar, la estructura desplaza su propia columna para mostrar la tarjeta.
 

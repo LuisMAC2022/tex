@@ -601,8 +601,8 @@ ambas columnas usan mínimos cero. El resumen de metadatos se actualiza sin
 plegar los campos mientras se escriben. Una restauración ajusta su apertura
 según el título y enfoca un control visible.
 
-`blockItemExtensions` recibe article, actions, more y subject. Añade acciones
-secundarias a more. `focusAction` abre los details antecesores antes de enfocar
+`blockItemExtensions` recibe article, actions y subject. El catálogo de acciones
+y el anillo de tarjeta definen las operaciones secundarias. `focusAction` abre los details antecesores antes de enfocar
 y recurre a Editar si falla. `editing-keys` describe teclas de edición sin
 registrar Tab ni Intro sin modificadores en SHORTCUTS.
 

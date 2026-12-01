@@ -938,3 +938,36 @@ data-action="move" en el foco después del traslado táctil sin edición abierta
 El botón de tarjeta Mover desaparece en A. El nuevo recorrido conserva el
 destino, la ruta y el anuncio, y enfoca Editar. ¿Se autoriza actualizar solo
 esa expectativa de foco además de interfaz-estructura.test.js?
+
+### Tarjeta y edición por identidad
+
+Se preparó un control Acciones compartido, con un submenú para copiar texto,
+anidar, sacar, guardar como plantilla y convertir bibliografía. La edición
+abierta sigue al id tras mover, pegar o deshacer. DEC-037 sustituye la regla
+de cancelación de DEC-014. El tamaño de app.js baja de 89 662 a 89 261 bytes.
+El presupuesto baja en consecuencia. Las dos guardianas del anillo siguen intactas.
+
+Medición en Chromium, bloque Texto de una línea, sin hijos, con la fila de
+acciones visible (puntero encima en portátil), y desplegable cerrado en la base:
+
+| Dispositivo | Antes | Después |
+| --- | --- | --- |
+| Portátil 1366 × 768 | 2 botones + 1 desplegable | 3 botones |
+| Pixel 7 emulado | 3 botones + 1 desplegable | 3 botones |
+
+Interfaz-estructura usa el anillo, comprueba el foco en Acciones y prueba
+el atajo de anidar también desde el menú abierto. Interfaz-tarjetas comprueba
+los ocho sectores y el submenú, mueve el teorema y deshace en ambos dispositivos.
+Comprueba el mismo id, las dos rutas, el texto pendiente, el foco del campo y su
+historial nativo. También pasa la cancelación al deshacer la creación, con foco
+en Añadir bloque. Se comprobó en Chromium que duplicar cancela y anuncia la
+plantilla /teodem en curso. Las pruebas de pegar y de cambiar vistas en portátil
+pasaron. No se probaron dispositivos físicos ni lectores de pantalla.
+
+Con autorización, interfaz-listas-tactiles comprueba que el foco vuelve a Editar
+tras mover con el dedo sin edición abierta. El recorrido sigue comprobando el
+desplazamiento de la lista, la ruta de la tarjeta y el anuncio de numeración.
+
+Verificación del cambio completo con TEX_UI_TESTS=required npm test: 399 pruebas
+aprobadas, cero fallos y cero omisiones. Pasaron el recorrido táctil corregido,
+los dos recorridos del teorema, la comprobación estructural del HTML y check:js.

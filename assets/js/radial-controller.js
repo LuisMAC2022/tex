@@ -94,7 +94,7 @@
       const kind = blockType(type)?.kind;
       const context = contextFor(target.source, kind);
       const isCard = context === "card";
-      const field = target.source === "global" && target.button ? target.button : isCard ? document.querySelector('article[data-path="' + T.pathToKey(target.path) + '"] [data-action="edit"]') : kind === "image" ? imagePath : blockContent;
+      const field = target.source === "global" && target.button ? target.button : isCard ? document.querySelector('article[data-path="' + T.pathToKey(target.path) + '"] [data-action="context"]') : kind === "image" ? imagePath : blockContent;
       const summary = isCard ? deps.cardState(target.path) : {};
       const menu = target.slices ? target : deps.resolveMenu(context, type, summary, target.ringId);
       if (!target.slices) target = { ...target, name: menu.name };
@@ -142,6 +142,13 @@
     listen(document, "keydown", e => {
       if (!radialModel) return;
       const items = radialState.parent < 0 ? radialModel.slices : radialModel.slices[radialState.parent].children;
+      const nesting = { ArrowRight: "indent", ArrowLeft: "outdent" }[e.key];
+      if (radialModel.context === "card" && nesting && e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey) {
+        const path = radialModel.target.path;
+        radialDispatch({ type: "cancel" });
+        T.runAction("block." + nesting, { path, keyboard: true }, { source: "card" });
+        e.preventDefault(); e.stopPropagation(); return;
+      }
       let i = Math.max(0, radialState.highlight);
       if (e.key === "Escape") radialDispatch({ type: "escape" }, true);
       else if (["Enter"," ","ArrowRight"].includes(e.key) && (e.key !== "ArrowRight" || items[i].children)) radialDispatch({ type: "pick", index: i }, true);

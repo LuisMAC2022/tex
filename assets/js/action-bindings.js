@@ -5,7 +5,7 @@
     function cardAction(id, args) {
       const path = args.path || d.editorTarget().editing;
       const card = Array.from($("#block-list").querySelectorAll("article")).find(a => a.dataset.path === T.pathToKey(path));
-      const button = args.button || card?.querySelector('[data-action="' + id + '"]') || card?.querySelector("button");
+      const button = args.button || card?.querySelector('[data-action="' + id + '"]') || card?.querySelector('[data-action="context"]');
       if (button) return d.handleBlockAction(id, path, button, args.keyboard);
     }
     function textHistory(command, message) {

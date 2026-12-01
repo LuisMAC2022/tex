@@ -38,11 +38,23 @@
     };
   };
 
+  T.createStructureChange = function (form, changeTree, render, cancelTemplate) {
+    return function (blocks, id, fallback) {
+      const follow = form.followEdit();
+      const template = cancelTemplate();
+      changeTree(blocks, id);
+      render();
+      if (follow) return template + follow(blocks);
+      form.setEditorTarget(form.editorTarget());
+      fallback();
+      return template;
+    };
+  };
+
   T.createBlockActions = function (doc, deps) {
     const $ = selector => doc.querySelector(selector);
     const { getBlocks, focusType, setTray, renderBlocks, announce, convertLegacyBlock, openMenu, loadBlockEditor,
-      cancelTemplateForStructuralChange, clearBlockFields, setEditorTarget, describeBlock, cancelEditForStructuralChange,
-      changeTree, editorTarget, focusById, focusAction, updateTrayControls, copyToClipboard, focusAfterRemoval, moveAnnouncements } = deps;
+      cancelTemplateForStructuralChange, clearBlockFields, setEditorTarget, describeBlock, applyStructure, focusById, focusAction, updateTrayControls, copyToClipboard, focusAfterRemoval, moveAnnouncements } = deps;
     const { blockAtPath, countBlocks, duplicateBlock, cloneBlock, removeBlock, moveBlock, indentBlock, outdentBlock } = T;
     const movements = {
       up: (blocks, path) => moveBlock(blocks, path, -1),
@@ -72,11 +84,7 @@
         const result = duplicateBlock(blocks, path);
         if (!result) { button.focus(); announce("No se pudo duplicar el bloque."); return; }
         const nested = countBlocks(block.children);
-        // La copia se inserta entre hermanos y desplaza las rutas siguientes: una
-        // edición a medias se cancela, como en cualquier cambio estructural.
-        const cancelled = cancelEditForStructuralChange();
-        changeTree(result.blocks, block.id); renderBlocks(); setEditorTarget(editorTarget());
-        if (!focusById("edit", result.id)) $("#add-block").focus();
+        const cancelled = applyStructure(result.blocks, block.id, () => focusById("edit", result.id));
         announce(`${describeBlock(block, path)} duplicado como ${describeBlock(block, result.path)}${nested ? `, con sus ${nested} ${nested === 1 ? "bloque anidado" : "bloques anidados"}` : ""}. El original no cambia.${cancelled}`);
         return;
       }
@@ -108,8 +116,7 @@
         const next = removeBlock(blocks, path);
         if (!next) { announce("No se pudo eliminar el bloque."); return; }
         const label = describeBlock(block, path);
-        const cancelled = cancelEditForStructuralChange();
-        changeTree(next, block.id); renderBlocks(); setEditorTarget(editorTarget()); focusAfterRemoval(path);
+        const cancelled = applyStructure(next, block.id, () => focusAfterRemoval(path));
         announce(`Eliminado ${label}${nested ? ` con sus ${nested} bloques anidados` : ""}.${cancelled}`);
         return;
       }
@@ -120,9 +127,7 @@
         moveAnnouncements.error(result?.error || "El bloque ya está en el extremo de sus hermanos.");
         return;
       }
-      const cancelled = cancelEditForStructuralChange();
-      changeTree(result.blocks, block.id); renderBlocks(); setEditorTarget(editorTarget());
-      focusAction(action, result.path);
+      const cancelled = applyStructure(result.blocks, block.id, () => focusAction("context", result.path));
       moveAnnouncements.moved(blocks, result.blocks, result.path, cancelled);
     };
   };

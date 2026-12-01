@@ -3,7 +3,7 @@
   T.createMoveDialog = function (document, deps) {
     const $ = selector => document.querySelector(selector), events = new AbortController(), options = {signal:events.signal};
     const { blockAtPath, pathToKey, keyToPath, acceptsChildren } = T;
-    const { getBlocks, describeBlock, editorTarget, cancelEditForStructuralChange, changeTree, renderBlocks,
+    const { getBlocks, describeBlock, editorTarget, applyStructure,
       setEditorTarget, renderEditorPreview, focusById, moveAnnouncements } = deps;
     const { flattenBlocks, moveBlockTo } = T;
     const moveDialog = $("#move-block-dialog");
@@ -46,12 +46,11 @@
 
       const source = describeBlock(moved, movingPath);
       const previous = editorTarget();
-      const cancelled = cancelEditForStructuralChange();
-      changeTree(result.blocks, movedId);
-      renderBlocks();
-      setEditorTarget({});
+      const cancelled = applyStructure(result.blocks, movedId, () => {
+        setEditorTarget({});
+        focusById("edit", movedId);
+      });
       renderEditorPreview();
-      focusById("move", movedId);
       const targetReset = previous.parent.length ? " El siguiente bloque se añadirá en la raíz." : "";
       moveAnnouncements.moved(blocks, result.blocks, result.path,
         `Bloque movido de ${source} a ${describeBlock(moved, result.path)}.${cancelled}${targetReset}`);
