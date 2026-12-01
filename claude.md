@@ -882,3 +882,40 @@ se omitió. En ambas, `tests/interfaz-medicion-movil.test.js:20` detectó que a
 La ejecución 46155916438 de `main` ya registraba ese mismo fallo antes de
 estos cambios. Las pruebas de almacenamiento, de sesión y de PDF pasaron.
 Se detuvo la integración y se dejó intacta la comprobación móvil.
+
+## Acciones sobre bloques — decisión pendiente
+
+La incorporación de codex/develop a main fue un avance rápido de ac8ab5a a
+c9aae86 (once commits existentes). La rama codex/acciones-de-bloque parte de
+ese resultado. El único cambio de esta revisión es este informe.
+
+¿Se autoriza ajustar también tests/interfaz-estructura.test.js? El apartado D
+limita los ajustes a otros cuatro archivos. En este quinto archivo, accion()
+abre el summary de .block-more y pulsa botones de la tarjeta. Los recorridos de
+subir/bajar y anidar/sacar comprueban además que el foco queda en el mismo
+botón de acción, incluso cuando queda deshabilitado. A exige agrupar esas
+acciones en block.context. Mantener esos botones para satisfacer la prueba
+conservaría la superficie duplicada. Propongo actualizar el recorrido por
+teclado y comprobar el foco en el control de acciones de la tarjeta reubicada
+cuando no haya edición abierta, conservando las comprobaciones de identidad,
+ruta, numeración, anuncio, atajos y bandeja. No se modificó ninguna prueba.
+
+En el anillo predeterminado hay ocho sectores. Guardar como plantilla y Convertir
+en referencias están en el desplegable, fuera del anillo. Anidar y Sacar tienen
+atajos en la lista de tarjetas. Al reanudar habrá que comprobar esas cuatro
+rutas con el teclado. DEC-036 ya corresponde al gestor de paquetes. La
+siguiente decisión libre es DEC-037 y tendrá que recoger el cambio de la regla
+de cancelación de DEC-014.
+
+Medición en Chromium, tarjeta Texto de una línea sin hijos, vista inicial con
+el desplegable cerrado. En portátil (1366 × 768) se vieron dos botones y el
+summary Más acciones (tres controles). En Pixel 7 emulado se vieron tres
+botones y el mismo summary (cuatro controles). app.js mide 89 662 bytes antes
+y después de este informe. No hay medición posterior de una interfaz nueva.
+Quedan pendientes el cambio de rótulos y la verificación de mover y deshacer
+con edición abierta, foco, pegado y plantillas con la nueva interfaz.
+
+Verificación de la base con TEX_UI_TESTS=required npm test en Chromium:
+395 pruebas pasaron, cero fallos y cero omisiones. Pasó también la comprobación
+estructural del HTML. La suite incluye el recorrido de portátil que conserva
+la edición al cambiar de vista.
