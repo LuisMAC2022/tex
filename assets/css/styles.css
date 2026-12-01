@@ -323,6 +323,15 @@ summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 }
 
 #thumb-bar { display: none; }
+@media (pointer: coarse) and (max-width: 47.99rem) {
+  /* @decision DEC-031 ancla:0743552f tramo:3
+   * La barra ya ofrece el menú bajo el pulgar. Retirar la fila completa evita
+   * reservar una línea para la misma acción mientras el botón táctil está listo.
+   */
+  #panel-write:has(#thumb-bar:not([hidden], [inert]) > #thumb-menu:enabled:not([hidden], [inert])) li:has(> #content-menu) {
+    display: none;
+  }
+}
 @media (pointer: coarse) {
   html { scroll-padding-block-end: calc(var(--thumb-height, 56px) + var(--keyboard-inset, 0px) + .5rem); }
   body { padding-block-end: calc(var(--thumb-height, 56px) + env(safe-area-inset-bottom)); }
