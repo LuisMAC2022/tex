@@ -14,6 +14,11 @@ test("el diagnóstico mide los cinco controles visibles de Estructura", { skip: 
 
 test("la navegación cabe a tamaño normal y permite alcanzar cada destino con texto grande", { skip: omitir }, async t => {
   const { pagina:p } = await sesionDePrueba(t, "Pixel 7");
+  await p.setViewportSize({ width: 320, height: 568 });
+  const fuente = await p.addStyleTag({ content: "#mobile-navigation button { font-family: 'DejaVu Sans', sans-serif }" });
+  await p.locator("#tab-tree").press("Enter");
+  assert.ok((await medirNavegacion(p)).every(b => b.dentro), "320 px con DejaVu Sans");
+  await fuente.evaluate(e => e.remove());
   for (const width of [320,390,430,195]) {
     await p.setViewportSize({width, height:568});
     await p.locator("#tab-tree").press("Enter");

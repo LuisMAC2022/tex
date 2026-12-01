@@ -88,6 +88,6 @@ test("cleveref conserva las opciones en recarga, versiones y proyecto", options,
   const { pagina: other } = await sesionDePrueba(t);
   await other.getByRole("tab", { name: "Exportar", exact: true }).click();
   await other.setInputFiles("#import-project", file);
-  await other.getByText(/Proyecto importado con respaldo/).waitFor();
+  await other.locator("#version-status").filter({ hasText: /Proyecto importado con respaldo/ }).waitFor({ state: "attached" });
   assert.equal(await codigo(other), original);
 });
