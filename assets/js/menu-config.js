@@ -82,7 +82,7 @@
       if (!s) return empty();
       if (s.action) {
         const a = T.actionById(s.action);
-        return { label:s.label || a.label, icon:s.icon || a.icon, action:{type:"action",id:a.id,args:s.args},
+        return { label:s.label || a.shortLabel || a.label, icon:s.icon || a.icon, action:{type:"action",id:a.id,args:s.args},
           disabled:!a.contexts.includes(context) || Boolean(a.enabled && !a.enabled(summary)) };
       }
       if (s.symbol) {

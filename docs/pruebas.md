@@ -217,9 +217,10 @@
 - los avisos de ruta distinguen espacios, mayúsculas y formatos incompatibles
 - avisa si el nombre contiene caracteres reservados de LaTeX
 
-## `tests/interfaz-acciones.test.js` — 1 pruebas
+## `tests/interfaz-acciones.test.js` — 2 pruebas
 
 - cada acción del catálogo tiene un manejador en la página
+- el pulgar y el menú general anuncian qué historial deshacen
 
 ## `tests/interfaz-avisos-moviles.test.js` — 1 pruebas
 
@@ -582,4 +583,4 @@ No usa `node:test`: es un script con 52 aserciones sobre `index.html` (doctype, 
 
 ---
 
-395 pruebas con `node:test` más la comprobación estructural.
+396 pruebas con `node:test` más la comprobación estructural.

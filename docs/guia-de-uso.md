@@ -318,7 +318,7 @@ actualizan. Puedes copiar o descargar el contenido original aunque aparezcan avi
 
 La sesión guarda el bloque en curso para recuperarlo al abrir. En «Versiones», **Guardar versión** conserva un punto al que puedes volver. Puedes darle nombre. Generar, copiar y descargar el código guardan una versión automática si el documento cambió. Al copiar o descargar un resultado anterior, el editor actualiza el código con los cambios confirmados.
 
-- **Ver cambios** compara la versión con el documento actual. **Restaurar** guarda antes un respaldo. **Deshacer cambio** permite volver atrás en la sesión.
+- **Ver cambios** compara la versión con el documento actual. **Restaurar** guarda antes un respaldo. **Deshacer cambio de estructura** permite volver atrás en la sesión.
 - **Renombrar** y **Eliminar** actúan sobre la versión elegida. Las versiones manuales se conservan hasta que las elimines. Se guardan las últimas 30 automáticas de cada documento, u ocho si el navegador solo ofrece el almacenamiento alternativo.
 - **Exportar proyecto** descarga el JSON con los bloques, macros y versiones del documento. Marca **Incluir la configuración portátil** si quieres llevar también alias, plantillas y preferencias. Guarda el archivo en Drive o en un repositorio privado para pasarlo entre teléfono y portátil.
 - **Importar proyecto** guarda primero un respaldo, combina las versiones por id e indica cuáles omitió. En la lista también puedes recuperar el respaldo anterior a una importación.
@@ -565,13 +565,13 @@ En «Contenido», escribe `\ref{` o `\eqref{` y elige el destino con un toque, I
 4. En «Estilo de citas» elige «IEEE» o «APA 7.ª edición». Al generar el documento, la bibliografía aparece al final. Activa «Incluir también las no citadas» para imprimir todas las fichas. En Overleaf, recompila para resolver las citas.
 5. «Editar referencia» permite corregir la ficha. Si el documento ya usa la clave, el campo indica por qué está bloqueado. «Eliminar referencia» indica cuántas citas quedarían rotas y pide confirmación. En «Resultado» se puede abrir el bloque o la ficha que necesita corrección.
 
-En un bloque «Bibliografía (IEEE)», abre «Más acciones» y pulsa «Convertir en referencias del documento». Cada línea conserva su LaTeX y su clave `ref1`, `ref2`… Si una clave ya está ocupada, el aviso la identifica. Se puede deshacer la conversión con «Deshacer cambio».
+En un bloque «Bibliografía (IEEE)», abre «Más acciones» y pulsa «Convertir en referencias del documento». Cada línea conserva su LaTeX y su clave `ref1`, `ref2`… Si una clave ya está ocupada, el aviso la identifica. Se puede deshacer la conversión con «Deshacer cambio de estructura».
 
 «Guardar como referencias del curso» sustituye el catálogo que ofrece el botón de añadir. La configuración portátil traslada ese catálogo entre dispositivos. «Guardar versión» y «Exportar proyecto» conservan las referencias y el estilo del documento.
 
 ### Barra del pulgar
 
-En el teléfono, Anterior y Siguiente recorren los huecos de un fragmento y después las unidades de LaTeX. El botón central muestra el modo. Toca ⌶ para activar la selección por alcance, ↔ para volver al cursor o ≡ para cerrar las sugerencias. Con la lista abierta, las dos flechas recorren las opciones. Por defecto, ★ Deshacer deshace la última edición de Contenido. Si le asignas una acción, el botón se habilita en los contextos de esa acción.
+En el teléfono, Anterior y Siguiente recorren los huecos de un fragmento y después las unidades de LaTeX. El botón central muestra el modo. Toca ⌶ para activar la selección por alcance, ↔ para volver al cursor o ≡ para cerrar las sugerencias. Con la lista abierta, las dos flechas recorren las opciones. Por defecto, ★ Deshacer ejecuta **Deshacer texto**. El menú general ofrece «Deshacer cambio de estructura» y «Rehacer cambio de estructura». Si le asignas una acción, el botón se habilita en los contextos de esa acción.
 
 Puedes arrastrar horizontalmente en el grupo de las tres teclas para avanzar o retroceder un paso por cada 28 px. Cada toque en una flecha hace un paso. Mantener Siguiente activa la selección y la amplía una vez. La misma operación se hace tocando el modo y después Siguiente. Con el teclado, recorre la barra con flechas y activa el botón con Intro.
 

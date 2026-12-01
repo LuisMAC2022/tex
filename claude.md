@@ -919,3 +919,22 @@ Verificación de la base con TEX_UI_TESTS=required npm test en Chromium:
 395 pruebas pasaron, cero fallos y cero omisiones. Pasó también la comprobación
 estructural del HTML. La suite incluye el recorrido de portátil que conserva
 la edición al cambiar de vista.
+
+### Rótulos de los historiales
+
+El catálogo distingue Deshacer/Rehacer texto y Deshacer/Rehacer cambio de
+estructura. El pulgar toma el nombre de su asignación y el menú general conserva
+su rótulo corto con el nombre completo accesible. Las acciones del campo anuncian
+el cambio de texto y el historial del documento identifica el cambio estructural.
+Se añadió un recorrido en interfaz-acciones que ejecuta ambos controles y
+comprueba sus rótulos, efectos y anuncios. El presupuesto y el tamaño de app.js
+se mantienen en este commit (90 000 y 89 662 bytes).
+
+Verificación: TEX_UI_TESTS=required npm test pasó con 396 pruebas, cero
+omisiones, y la comprobación estructural del HTML. También pasó check:js.
+
+Duda para el siguiente commit: interfaz-listas-tactiles.test.js:60 espera
+data-action="move" en el foco después del traslado táctil sin edición abierta.
+El botón de tarjeta Mover desaparece en A. El nuevo recorrido conserva el
+destino, la ruta y el anuncio, y enfoca Editar. ¿Se autoriza actualizar solo
+esa expectativa de foco además de interfaz-estructura.test.js?

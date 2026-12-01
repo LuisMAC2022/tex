@@ -8,6 +8,9 @@
       const button = args.button || card?.querySelector('[data-action="' + id + '"]') || card?.querySelector("button");
       if (button) return d.handleBlockAction(id, path, button, args.keyboard);
     }
+    function textHistory(command, message) {
+      if (doc.execCommand(command)) d.announce(message);
+    }
     function openMenu(args, source = "editor") {
       const button = args.button || $(source === "global" ? "#global-menu" : "#content-menu");
       d.radial.openAtButton(button, args.target || { source, button }, args.keyboard);
@@ -33,8 +36,8 @@
       "write.symbols": args => d.toggleSymbols(args.keyboard),
       "write.list": () => T.blockType($("#block-type").value)?.kind === "list" ? d.shiftListSelection(1) : d.putSnippet("\\begin{itemize}\n\\item #1\n\\end{itemize}#0"),
       "write.title": d.blockForm.showTitle,
-      "edit.undo": () => doc.execCommand("undo"),
-      "edit.redo": () => doc.execCommand("redo"),
+      "edit.undo": () => textHistory("undo", "Cambio de texto deshecho."),
+      "edit.redo": () => textHistory("redo", "Cambio de texto rehecho."),
       "structure.undo": () => d.travelStructure("undo"),
       "structure.redo": () => d.travelStructure("redo"),
       "image.width": ({ value = 80 }) => { const field = $("#image-width"); field.value = value; field.dispatchEvent(new Event("input", { bubbles: true })); },

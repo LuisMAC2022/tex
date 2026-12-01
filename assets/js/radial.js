@@ -195,7 +195,10 @@
           if (item.children) button.setAttribute("aria-haspopup", "menu");
           const icon = doc.createElement("span"); icon.setAttribute("aria-hidden", "true"); icon.textContent = item.icon;
           const label = doc.createElement("span"); label.textContent = item.label;
-          button.append(icon, label); button.title = item.label;
+          button.append(icon, label);
+          const command = T.actionById(item.action?.id);
+          button.title = command?.shortLabel ? command.label : item.label;
+          if (command?.shortLabel) button.setAttribute("aria-label", command.label);
           const pt = pointAt(ring, centerAngle(ring, i), (ring.inner + ring.outer) / 2);
           button.style.left = pt.x + "px"; button.style.top = pt.y + "px";
           activeArt.append(path); menu.append(button);
