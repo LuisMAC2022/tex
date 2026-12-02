@@ -1402,9 +1402,9 @@
         const origin = { ...before, label: blockLabelField.value, stamp: referenceStamp(), expected: edit.value };
         rememberChange(focusId(), state(), origin);
         const path = editorTarget().editing;
-        const oldLabel = T.labelOf(T.blockAtPath(blocks, path) || {}), newLabel = T.labelOf(T.blockAtPath(next, path) || {});
+        const oldLabel = T.blockAtPath(blocks, path)?.label, edited = T.blockAtPath(next, path);
         blocks = next;
-        if (oldLabel !== newLabel) fillBlockLabel(T.blockAtPath(blocks, path));
+        if (oldLabel !== edited?.label) fillBlockLabel(edited);
         renderBlocks();
       }
       applyAssist({ edit, pending: [] });
@@ -1514,6 +1514,7 @@
     const message = loadVersionState(next.entry.state,next.entry.documentId,next.entry.focusId,
       next.entry.documentId === documentId ? blockForm.followEdit() || (field ? () => "" : null) : null);
     if (field) {
+      panels.reveal(blockContent);
       blockLabelField.value = field.label;
       applyAssist({ edit: field, pending: [] });
     }
