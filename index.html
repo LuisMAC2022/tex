@@ -320,7 +320,6 @@
             <li><button id="download-safe" class="secondary" type="button">Descargar .tex en modo seguro</button></li>
             <li><button id="download-tex" class="secondary" type="button">Descargar .tex actualizado</button></li>
             <li><button id="open-overleaf" class="secondary" type="button">Crear proyecto en Overleaf</button></li>
-            <li><button id="update-overleaf" class="secondary" type="button" aria-haspopup="dialog" disabled>Actualizar en Overleaf</button></li>
           </menu>
           <details id="overleaf-project">
             <summary>Proyecto vinculado de Overleaf</summary>
@@ -328,6 +327,9 @@
             <p id="overleaf-url-error" role="status" hidden>Usa la URL completa de un proyecto de Overleaf.</p>
             <p class="field"><label for="overleaf-file">Nombre del archivo .tex (opcional)</label><input id="overleaf-file" type="text" spellcheck="false"></p>
             <p><a id="linked-overleaf" role="link" target="_blank" rel="noopener" aria-disabled="true">Abrir proyecto vinculado</a></p>
+            <div class="button-row">
+              <button id="update-overleaf" class="secondary" type="button" aria-haspopup="dialog" disabled>Actualizar en Overleaf</button>
+            </div>
           </details>
           <dialog id="overleaf-update" aria-labelledby="overleaf-update-heading">
             <h3 id="overleaf-update-heading">Actualizar en Overleaf</h3>
