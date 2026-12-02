@@ -78,6 +78,7 @@
                 <option value="enumerate">Lista numerada</option>
                 <option value="bibliography">Bibliografía (IEEE)</option>
                 <option value="image">Imagen</option>
+                <option value="table">Tabla</option>
               </select>
             </p>
             <p class="field" id="native-title-field"><label for="block-title">Título del bloque (opcional)</label><input id="block-title" name="blockTitle" type="text"></p>
@@ -92,6 +93,30 @@
               </div>
             </details>
             <small id="proof-help" hidden>En Demostración, el título opcional sustituye al encabezado Demostración en el PDF.</small>
+            <section id="table-editor" aria-label="Editor de tabla" hidden>
+              <div class="table-options">
+                <label for="table-rules">Bordes</label>
+                <select id="table-rules">
+                  <option value="booktabs">Reglas horizontales</option>
+                  <option value="grid">Rejilla</option>
+                  <option value="none">Sin bordes</option>
+                </select>
+                <label><input type="checkbox" id="table-column-rule"> Separador antes de la columna</label>
+                <button id="table-menu" class="secondary" type="button" aria-haspopup="menu">Acciones de tabla</button>
+              </div>
+              <div id="table-toolbar" role="toolbar" aria-label="Acciones de tabla">
+                <button type="button" class="secondary" data-table-op="row-above">Fila arriba</button>
+                <button type="button" class="secondary" data-table-op="row-below">Fila abajo</button>
+                <button type="button" class="secondary" data-table-op="column-left">Columna a la izquierda</button>
+                <button type="button" class="secondary" data-table-op="column-right">Columna a la derecha</button>
+                <button type="button" class="secondary" data-table-op="delete-row">Eliminar fila</button>
+                <button type="button" class="secondary" data-table-op="delete-column">Eliminar columna</button>
+                <button type="button" class="secondary" data-table-op="align-column">Alinear columna</button>
+                <button type="button" class="secondary" data-table-op="header" aria-pressed="true">Encabezado</button>
+              </div>
+              <div class="table-scroll"><table id="table-grid" role="grid" aria-label="Celdas de la tabla"></table></div>
+              <p id="table-cell-label"></p>
+            </section>
             <div class="field">
               <div class="content-heading">
               <label for="block-content">Contenido</label>
@@ -543,6 +568,16 @@
       <p id="app-status" class="status toast-visible" aria-live="polite" aria-atomic="true">Cargando editor…</p>
     </main>
     <footer><p>La vista previa orienta sobre modo matemático; la validación y compilación del documento se realizan en Overleaf.</p></footer>
+    <dialog id="table-size" aria-labelledby="table-size-heading">
+      <h2 id="table-size-heading">Tamaño de la tabla</h2>
+      <div class="table-size-fields">
+        <label for="table-row-count">Filas</label><input id="table-row-count" type="number" min="1" max="100" value="3" required>
+        <label for="table-column-count">Columnas</label><input id="table-column-count" type="number" min="1" max="20" value="3" required>
+      </div>
+      <div id="table-size-choices" role="group" aria-label="Tamaños frecuentes"></div>
+      <button id="table-size-create" type="button">Crear tabla</button>
+      <button type="button" data-close>Cerrar</button>
+    </dialog>
     <dialog id="reference-picker" aria-labelledby="reference-picker-heading">
       <h2 id="reference-picker-heading">Insertar referencia o cita</h2>
       <div class="reference-picker-tabs" role="tablist" aria-label="Destinos">
@@ -580,6 +615,7 @@
     <script src="assets/js/packages/plan.js"></script>
     <script src="assets/js/packages/search.js"></script>
     <script src="assets/js/packages/log.js"></script>
+    <script src="assets/js/table-model.js"></script>
     <script src="assets/js/block-tree.js"></script>
     <script src="assets/js/outline.js"></script>
     <script src="assets/js/build-document.js"></script>
@@ -627,6 +663,7 @@
   <script src="assets/js/suggestion-list.js"></script>
   <script src="assets/js/move-dialog.js"></script>
     <script src="assets/js/packages/manager.js"></script>
+  <script src="assets/js/table-editor.js"></script>
   <script src="assets/js/app.js"></script>
   <script src="assets/js/desktop-frame.js"></script>
     <script src="assets/js/desktop-editor.js"></script>

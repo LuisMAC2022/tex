@@ -1075,3 +1075,21 @@ locales de Node sin interfaz ni PDF, estructura y sintaxis. La suite
 obligatoria local mantiene los bloqueos de Chromium y pdfLaTeX. No se
 añadieron decisiones ni invariantes. Android físico y TalkBack quedan en
 la revisión manual.
+
+### T1 · Bloques de tabla
+
+El esquema v10 guarda tablas rectangulares, con pie y etiqueta del bloque.
+La generación admite reglas horizontales con booktabs, rejilla y sin
+bordes. Se añadieron comprobaciones que conducen a la celda y se integró
+el contador con el selector de referencias. El editor comparte el campo,
+KaTeX y las ayudas de escritura. Sus cambios de forma y pegados pasan
+por el historial. Se revisó el ancla de DEC-005, se documentó DEC-039 y
+se incorporó la activación autorizada de booktabs a INV-009.
+
+`app.js`: 87 447 → 87 304 bytes. Cinco pruebas de Node, dos recorridos de
+Chromium y una prueba de PDF. Pasaron los recorridos específicos en
+portátil y Pixel 7 con Chromium local. La suite obligatoria local obtuvo
+415 aprobadas, 14 fallidas y una omitida. El ejecutable local de Chromium
+canceló seis descargas de pruebas existentes y pdfLaTeX carece de su
+formato. Se comprobarán con la suite de GitHub. Overleaf real, Android
+físico y TalkBack siguen en la revisión manual.

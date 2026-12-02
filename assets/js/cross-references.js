@@ -22,7 +22,8 @@
   // un comando y su argumento. Una barra escapada no inicia otro comando.
   function documentCommands(block) {
     if (block.type === "image") return [];
-    const content = T.normalizeLineBreaks(block.content);
+    const source = block.type === "table" ? T.normalizeTable(block.table).rows.flat().join("\n") : block.content;
+    const content = T.normalizeLineBreaks(source);
     const visible = content.replace(/\\[^\n]|%[^\n]*/g, token => token[0] === "%" ? " ".repeat(token.length) : token);
     const argument = /\s*(?:\[(?:[^\]\\]|\\.)*\]\s*){0,2}\{([^{}]*)\}/y;
     const commands = [];
@@ -39,6 +40,7 @@
 
   function counterForEnvironment(name) {
     if (numberedMath.has(name)) return "equation";
+    if (name === "table") return "table";
     return T.BLOCK_TYPES.find(type => type.labelPrefix && type.environment === name)?.id;
   }
 
@@ -50,12 +52,13 @@
     for (const { block, type, path, context } of emittedBlocks(state)) {
       for (const { name, arg } of documentCommands(block)) {
         if (name === "begin") uncertain.add(counterForEnvironment(arg));
-        if (name === "caption") uncertain.add("image");
+        if (name === "caption" && !/\\begin\{table\}/.test(block.content)) uncertain.add("image");
       }
       if (!type.labelPrefix) continue;
       const label = T.labelOf(block);
       if (type.kind === "equation" && ((!label && !includeUnlabeled) || !block.content?.trim())) continue;
       if (type.kind === "image" && (!block.content?.trim() || !(includeUnlabeled || label || (T.floatingImage(context) && block.title?.trim())))) continue;
+      if (type.kind === "table" && !(includeUnlabeled || label || (T.floatingImage(context) && block.title?.trim()))) continue;
       const count = (counters.get(type.id) || 0) + 1;
       counters.set(type.id, count);
       const number = outline?.get(T.pathToKey(path)) ?? count;
@@ -78,7 +81,7 @@
     }
     for (const { block, path, type } of emittedBlocks(state)) {
       const label = T.labelOf(block);
-      if (label && (type.kind === "theorem" || block.content?.trim())) define(label, type.id, block, path, 0);
+      if (label && (type.kind === "theorem" || type.kind === "table" || block.content?.trim())) define(label, type.id, block, path, 0);
       const environments = [];
       for (const { name, arg, second, index } of documentCommands(block)) {
         if (name === "begin" && arg) environments.push(arg);

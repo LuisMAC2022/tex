@@ -14,10 +14,10 @@ test("usa pdfLaTeX sin aviso hasta que existan perfiles de motor", () => {
   assert.equal(settings.warning, "");
 });
 
-test("un borrador v8 migra a v9 sin vínculo de Overleaf", () => {
+test("un borrador v8 migra sin vínculo de Overleaf", () => {
   const old = { ...T.documentSnapshot(exampleState), version: 8, overleaf: { url, file: "main.tex" } };
   const draft = T.normalizeDraft(old);
-  assert.equal(draft.version, 9);
+  assert.equal(draft.version, T.DRAFT_VERSION);
   assert.equal(draft.migratedFrom, 8);
   assert.equal(draft.overleaf, null);
   assert.equal(draft.metadata.title, old.metadata.title);

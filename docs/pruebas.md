@@ -350,6 +350,10 @@
 
 - el selector vuelve al cursor e inserta y deshace la etiqueta con la referencia
 
+## `tests/interfaz-tablas.test.js` — 1 pruebas
+
+- crear una tabla, editar y pegar celdas, deshacer y referir el bloque
+
 ## `tests/interfaz-tarjetas.test.js` — 6 pruebas
 
 - la tarjeta de una línea cabe en 140 px y presenta ocho acciones en posiciones fijas
@@ -461,7 +465,7 @@
 ## `tests/overleaf.test.js` — 6 pruebas
 
 - usa pdfLaTeX sin aviso hasta que existan perfiles de motor
-- un borrador v8 migra a v9 sin vínculo de Overleaf
+- un borrador v8 migra sin vínculo de Overleaf
 - solo acepta URLs exactas de proyectos y normaliza el archivo sin duplicar la extensión
 - solo un clic en línea envía el código generado y el formulario siempre se retira
 - el archivo LaTeX del paquete es byte a byte igual al documento generado
@@ -477,7 +481,7 @@
 - los avisos respetan comentarios y detectan referencias múltiples y rangos
 - el registro local reconoce diagnósticos y el mapa conserva la salida original
 
-## `tests/pdflatex.test.js` — 8 pruebas
+## `tests/pdflatex.test.js` — 9 pruebas
 
 - pdflatex compila los fragmentos radiales y el enlace en un documento
 - pdflatex confirma los números de cada destino tras dos compilaciones
@@ -487,6 +491,7 @@
 - el PDF coincide con el esquema a cinco niveles y reinicia los teoremas por sección
 - pdflatex compila referencias múltiples y rangos en español con hyperref
 - pdflatex incluye un estilo incrustado y compila su comando
+- pdflatex compila tablas booktabs y de rejilla y cleveref imprime tabla 1
 
 ## `tests/radial.test.js` — 6 pruebas
 
@@ -564,6 +569,14 @@
 - el cambio circular de categoría incluye Recientes al principio
 - los recientes conservan hasta doce símbolos distintos y conocidos en orden de inserción
 
+## `tests/table-model.test.js` — 5 pruebas
+
+- las operaciones de tabla son puras y mantienen una matriz rectangular
+- pegar una matriz desde una celda amplía la tabla y limita el tamaño
+- el borrador v9 migra a v10 y la tabla se sanea y se conserva en el historial
+- las tablas generan los tres estilos, conservan la celda literal y numeran pies y etiquetas
+- la comprobación previa sitúa los separadores literales y saltos de fila en sus celdas
+
 ## `tests/templates.test.js` — 6 pruebas
 
 - las once plantillas incluidas son válidas, renderizan sus fórmulas y no producen errores previos
@@ -625,4 +638,4 @@ No usa `node:test`: es un script con 54 aserciones sobre `index.html` (doctype, 
 
 ---
 
-420 pruebas con `node:test` más la comprobación estructural.
+427 pruebas con `node:test` más la comprobación estructural.

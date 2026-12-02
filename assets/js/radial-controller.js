@@ -14,7 +14,7 @@
     }
     let radialState = T.radialReduce(null, {}), radialModel = null, press = null, holdTimer;
     let suppressClickUntil = 0;
-    const contextNames = { text: "texto", image: "imagen", formula: "fórmula", global: "acciones generales", card: "bloque" };
+    const contextNames = { text: "texto", image: "imagen", table: "tabla", formula: "fórmula", global: "acciones generales", card: "bloque" };
     const viewport = () => {
       const v = global.visualViewport;
       return { x: v?.offsetLeft || 0, y: v?.offsetTop || 0, width: v?.width ?? innerWidth, height: v?.height ?? innerHeight };
@@ -95,7 +95,7 @@
       const context = contextFor(target.source, kind);
       const isCard = context === "card";
       const field = target.source === "global" && target.button ? target.button : isCard ? document.querySelector('article[data-path="' + T.pathToKey(target.path) + '"] [data-action="context"]') : kind === "image" ? imagePath : blockContent;
-      const summary = isCard ? deps.cardState(target.path) : {};
+      const summary = isCard ? deps.cardState(target.path) : context === "table" ? deps.tableState() : {};
       const menu = target.slices ? target : deps.resolveMenu(context, type, summary, target.ringId);
       if (!target.slices) target = { ...target, name: menu.name };
       const slices = menu.slices, area = viewport(), origin = { ...point, mode, bar, full: isCard };

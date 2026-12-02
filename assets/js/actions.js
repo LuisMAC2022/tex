@@ -22,6 +22,14 @@
     action("edit.redo", "Rehacer texto", "↷", editor, { shortLabel: "Rehacer" }),
     action("structure.undo", "Deshacer cambio de estructura", "↶", global, { shortLabel: "Deshacer" }),
     action("structure.redo", "Rehacer cambio de estructura", "↷", global, { shortLabel: "Rehacer" }),
+    action("table.row-above", "Fila arriba", "↑", ["table"], { enabled: c => (c.rows ?? 0) < T.TABLE_MAX_ROWS }),
+    action("table.row-below", "Fila abajo", "↓", ["table"], { enabled: c => (c.rows ?? 0) < T.TABLE_MAX_ROWS }),
+    action("table.column-left", "Columna a la izquierda", "←", ["table"], { enabled: c => (c.columns ?? 0) < T.TABLE_MAX_COLUMNS }),
+    action("table.column-right", "Columna a la derecha", "→", ["table"], { enabled: c => (c.columns ?? 0) < T.TABLE_MAX_COLUMNS }),
+    action("table.delete-row", "Eliminar fila", "−", ["table"], { enabled: c => (c.rows ?? 2) > 1 }),
+    action("table.delete-column", "Eliminar columna", "×", ["table"], { enabled: c => (c.columns ?? 2) > 1 }),
+    action("table.align-column", "Alinear columna", "≡", ["table"]),
+    action("table.header", "Encabezado", "▤", ["table"]),
     action("image.width", "Tamaño", "↔", ["image"]),
     action("image.align", "Alineación", "≡", ["image"]),
     action("image.file", "Reemplazar", "↺", ["image"]),
@@ -60,7 +68,7 @@
   const actionById = id => byId.get(id);
   const actionsFor = context => ACTIONS.filter(a => a.contexts.includes(context));
   function actionContext({ source, blockKind, mathMode, scopeMode }) {
-    if (source === "global" || source === "card") return source;
+    if (source === "global" || source === "card" || source === "table") return source;
     if (blockKind === "image") return "image";
     if (blockKind === "equation" || mathMode === "math" || scopeMode === "math") return "formula";
     return "text";

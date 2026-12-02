@@ -561,6 +561,24 @@ En el teléfono, toca **Menú** en la barra del pulgar para elegir una acción d
 
 Toca **Selección** y pulsa **Siguiente** para ampliar desde el cursor. En prosa puedes pasar de palabra a oración, párrafo y bloque. En una fórmula puedes alcanzar un argumento, un término, un miembro o la fórmula completa. **Anterior** recupera exactamente la selección previa. Abre **Menú** y elige **Fracción** para usarla como numerador. El cursor queda en el denominador. Volver a tocar **Selección** desactiva el modo.
 
+### Tablas
+
+Elige «Tabla» o escribe `/tab`. En «Tamaño de la tabla», escoge una medida
+de la cuadrícula o escribe el número de filas y columnas. El tamaño inicial
+es 3 × 3. Usa «Crear tabla» para empezar.
+
+Toca una celda y edita en el campo debajo de la cuadrícula. Intro avanza a
+la siguiente celda y puede añadir una fila al llegar al final. Tab y
+Mayús+Tab recorren las celdas. Si el foco está en la cuadrícula, usa las
+flechas y luego Intro para editar. Puedes pegar un rango copiado de una
+hoja de cálculo desde la celda seleccionada.
+
+En teléfono, «Acciones de tabla» abre el anillo de filas y columnas. En
+portátil, las acciones están sobre la cuadrícula. Usa «Bordes» para cambiar
+el estilo y «Encabezado» para marcar la primera fila. El título del bloque
+se imprime como pie arriba de la tabla. Puedes referir la tabla desde otro
+bloque, igual que una figura.
+
 ## Etiquetas y referencias cruzadas
 
 En el anillo de texto, **Referir** abre el selector de bloques. También puedes

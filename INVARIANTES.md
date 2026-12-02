@@ -78,7 +78,7 @@ prueba visible de qué cambió.
 Guardián: `tests/generator.test.js` → "el preámbulo conserva el núcleo y solo añade paquetes autorizados"
 Guardián: `tests/packages.test.js` → "el plan solo emite paquetes activos válidos y conserva el orden canónico"
 
-`natbib` y `hyperref` conservan su activación por contenido. Los demás paquetes requieren
+`natbib`, `hyperref` y `booktabs` se activan con el contenido que los necesita. Los demás paquetes requieren
 una declaración habilitada y validada. `cleveref` se carga al final. Los estilos propios
 incrustados viajan en el mismo archivo. [DEC-036](decisiones/DEC-036-gestor-de-paquetes.md)
 

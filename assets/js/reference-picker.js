@@ -4,7 +4,8 @@
   function pickerTargets(state) {
     return T.referenceTargets(state, { includeUnlabeled: true }).map(target => {
       const block = T.blockAtPath(state.blocks, target.path);
-      return { ...target, id: block.id, preview: (block.content || "").trim().split(/\r?\n/, 1)[0] };
+      const preview = block.type === "table" ? T.normalizeTable(block.table).rows[0].join(" · ") : block.content;
+      return { ...target, id: block.id, preview: (preview || "").trim().split(/\r?\n/, 1)[0] };
     });
   }
 

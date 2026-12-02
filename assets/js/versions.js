@@ -70,19 +70,37 @@
       if (!old) { result.added.push(info); continue; }
       if (old.parent!==entry.parent || old.position!==entry.position) result.moved.push({...info,
         from:{parent:old.parent,position:old.position},to:{parent:entry.parent,position:entry.position}});
-      const fields=["type","title","content","options","listFormat","label"].filter(k=>!equal(old.block[k],block[k]));
+      const fields=["type","title","content","options","listFormat","label","table"].filter(k=>!equal(old.block[k],block[k]));
       if (fields.length) result.modified.push({...info,fields,
-        ...(fields.includes("content") ? {lines:diffLines(old.block.content,block.content)} : {})});
+        ...(fields.includes("content") ? {lines:diffLines(old.block.content,block.content)} : {}),
+        ...(fields.includes("table") ? {table:tableDifferences(old.block.table, block.table)} : {})});
     }
     return result;
   }
+  function tableDifferences(before, after) {
+    if (!before || !after) return [];
+    const changes = [];
+    const size = table => table.rows.length + " × " + table.columns.length;
+    if (size(before) !== size(after)) changes.push("Tamaño: " + size(before) + " → " + size(after));
+    if (!equal(before.columns, after.columns)) changes.push("Alineación o separadores de columnas.");
+    if (before.header !== after.header) changes.push(after.header ? "Encabezado activado." : "Encabezado desactivado.");
+    if (before.rules !== after.rules) changes.push("Bordes: " + before.rules + " → " + after.rules);
+    if (before.placement !== after.placement) changes.push("Colocación: " + before.placement + " → " + after.placement);
+    after.rows.forEach((row, r) => row.forEach((cell, c) => {
+      const previous = before.rows[r]?.[c] || "";
+      if (cell !== previous) changes.push("Fila " + (r + 1) + ", columna " + (c + 1) + ": " + previous + " → " + cell);
+    }));
+    return changes;
+  }
+
   function describeDiff(diff) {
     const lines=[];
     for (const [key,label] of [["added","Añadido"],["removed","Eliminado"],["moved","Movido"],["modified","Modificado"]]) {
       for (const item of diff[key]) {
         lines.push(label+" · "+(item.title || T.blockLabel(item.type))+" ("+item.id+")");
         if (item.from) lines.push("  "+(item.from.parent||"Raíz")+" · "+(item.from.position+1)+" → "+(item.to.parent||"Raíz")+" · "+(item.to.position+1));
-        if (item.fields) lines.push("  "+item.fields.map(k=>({title:"título",type:"tipo",content:"contenido",options:"opciones",listFormat:"formato de lista",label:"etiqueta"})[k]).join(", "));
+        if (item.fields) lines.push("  "+item.fields.map(k=>({title:"título",type:"tipo",content:"contenido",options:"opciones",listFormat:"formato de lista",label:"etiqueta",table:"tabla"})[k]).join(", "));
+        for (const change of item.table || []) lines.push("  " + change);
         if (item.lines?.truncated) lines.push("  Diferencia por líneas omitida por tamaño.");
         for (const line of item.lines?.changes||[]) lines.push("  "+(line.kind==="added"?"+ ":"− ")+line.line+" "+line.text);
       }

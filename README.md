@@ -223,6 +223,15 @@ compila el documento completo y verifica la prosa, las macros y los entornos.
 KaTeX 0.18.7 se distribuye desde `assets/vendor/katex/` con 20 fuentes WOFF2 y
 su licencia MIT, aproximadamente 600 KB en total. Funciona con `file://` y sin red.
 
+## Tablas estructuradas
+
+Una tabla contiene hasta 100 filas y 20 columnas, con celdas LaTeX literales.
+El editor modifica una celda a la vez y puede pegar rangos de hojas de cálculo.
+El generador usa `booktabs` cuando se eligen reglas horizontales. La rejilla y
+el estilo sin bordes se generan sin paquetes adicionales. Las tablas en la
+raíz o dentro de texto pueden flotar. Dentro de listas o teoremas se centran
+en su posición y avanzan el contador cuando tienen etiqueta.
+
 ## Paquete de Overleaf
 
 El proyecto nuevo recibe el archivo LaTeX elegido en el vínculo, o `main.tex`,

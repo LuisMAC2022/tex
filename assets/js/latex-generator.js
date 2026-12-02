@@ -118,6 +118,7 @@
       }
       return withChildren(lines.filter(Boolean).join("\n"));
     }
+    if (type.kind === "table") return withChildren(TexNotes.tableToLatex(block, floatingImage(context)));
     if (type.kind === "list") {
       return TexNotes.outlineToLatex(outline, depthContext, withChildren);
     }
@@ -168,7 +169,8 @@
 
   function hasDocumentLinks(blocks) {
     return Array.isArray(blocks) && blocks.some(block => {
-      const tokens = String(block.content || "").match(/%[^\n]*|\\[a-zA-Z]+|\\[\s\S]/g) || [];
+      const content = block.type === "table" ? TexNotes.normalizeTable(block.table).rows.flat().join("\n") : block.content;
+      const tokens = String(content || "").match(/%[^\n]*|\\[a-zA-Z]+|\\[\s\S]/g) || [];
       return (block.type !== "image" && tokens.some(token => token === "\\href" || token === "\\url")) || hasDocumentLinks(block.children);
     });
   }

@@ -206,3 +206,15 @@ En Android real, comprobar un aviso con TalkBack y copiar el informe con el tecl
    y la etiqueta que acababa de crear.
 4. Abre Citar, selecciona dos fichas bibliográficas y comprueba el resultado
    con Entre paréntesis y con En la frase.
+
+## Tablas en Android
+
+1. Crea una tabla 2 × 2, toca una celda y escribe una fórmula con el anillo.
+   Comprueba que la vista la muestra y que el campo queda accesible al abrir
+   el teclado. Con TalkBack, recorre las celdas y verifica sus coordenadas.
+2. Copia dos filas de una hoja de cálculo y pégalas desde la segunda fila.
+   Comprueba que la cuadrícula se amplía, que se anuncia el tamaño pegado
+   y que Deshacer recupera la tabla anterior.
+3. Guarda dos tablas, una con reglas horizontales y otra de rejilla. Refiere
+   una de ellas desde otro bloque. Compila el documento en Overleaf y comprueba
+   los bordes, el pie superior y la referencia.

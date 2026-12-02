@@ -16,7 +16,7 @@
   const TexNotes = global.TexNotes || (global.TexNotes = {});
 
   /** Versión del borrador persistido. La 1 era una lista plana sin children. */
-  const DRAFT_VERSION = 9;
+  const DRAFT_VERSION = 10;
   const DEFAULT_NUMBERED_LEVELS = 3;
   const blockIdPattern = /^b[0-9a-z]{8}$/;
   function newId(prefix = "b") {
@@ -44,6 +44,14 @@
     return block;
   }
 
+  function applyBlockTable(block, table) {
+    if (TexNotes.blockType(block.type)?.kind === "table") {
+      block.table = TexNotes.normalizeTable(table);
+      block.content = "";
+    } else delete block.table;
+    return block;
+  }
+
   function applyListFormat(block, format, fallback) {
     const known = format === "flat" || format === "outline" ? format : fallback;
     if ((known === "flat" || known === "outline") && TexNotes.blockType(block.type)?.kind === "list") block.listFormat = known;
@@ -64,6 +72,7 @@
       if (label) copy.label = label;
       else delete copy.label;
       applyBlockOptions(copy, block.options);
+      applyBlockTable(copy, block.table);
       return applyListFormat(copy, block.listFormat);
     });
   }
@@ -81,13 +90,14 @@
       if (!raw || typeof raw !== "object" || Array.isArray(raw)) continue;
       const children = cleanBlocks(raw.children, defaultListFormat);
       const hasContent = typeof raw.content === "string";
-      if (!hasContent && !children.length) continue;
       const type = typeof raw.type === "string" ? raw.type : "text";
+      if (!hasContent && !children.length && type !== "table") continue;
       const block = { type, title: typeof raw.title === "string" ? raw.title : "", content: hasContent ? raw.content : "", children: [] };
       if (typeof raw.id === "string" && blockIdPattern.test(raw.id)) block.id = raw.id;
       const label = TexNotes.labelOf({ ...raw, type });
       if (label) block.label = label;
       applyBlockOptions(block, raw.options);
+      applyBlockTable(block, raw.table);
       blocks.push(applyListFormat(block, raw.listFormat, defaultListFormat));
       if (TexNotes.acceptsChildren(type)) block.children = children;
       else blocks.push(...children);
@@ -215,6 +225,7 @@
     if (typeof patch.title === "string") target.title = patch.title;
     if (typeof patch.content === "string") target.content = patch.content;
     applyBlockOptions(target, Object.hasOwn(patch, "options") ? patch.options : target.options);
+    applyBlockTable(target, Object.hasOwn(patch, "table") ? patch.table : target.table);
     applyListFormat(target, listFormat);
     return next;
   }
@@ -401,7 +412,7 @@
 
   function sessionHasContent(session) {
     const nonempty = (value) => typeof value === "string" && Boolean(value.trim());
-    return Boolean(session && (session.overleaf || (Array.isArray(session.blocks) && session.blocks.some((block) => block && typeof block === "object"))
+    return Boolean(session && (session.overleaf || session.editor?.table?.table || (Array.isArray(session.blocks) && session.blocks.some((block) => block && typeof block === "object"))
       || (session.packages?.declared?.length || session.packages?.length) || Object.keys(session.packages?.native || {}).length || session.references?.length || session.bibliography?.style === "apa" || session.bibliography?.includeUncited
       || (session.numbering && (session.numbering.levels !== DEFAULT_NUMBERED_LEVELS || session.numbering.theoremsBySection))
       || nonempty(session.metadata?.title) || nonempty(session.editor?.content) || nonempty(session.editor?.title) || nonempty(session.editor?.image?.content)));

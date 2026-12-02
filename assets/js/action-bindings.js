@@ -38,6 +38,7 @@
       return cardAction("delete", { path });
     }
     const handlers = Object.fromEntries(T.actionsFor("card").map(a => [a.id, args => cardAction(a.id.slice(6), args)]));
+    for (const action of T.actionsFor("table")) handlers[action.id] = () => d.tableAction(action.id.slice(6));
     return Object.assign(handlers, {
       "block.move": args => d.openMove(args.path || d.editorTarget().editing),
       "block.template": args => d.saveBlockTemplate(args.path || d.editorTarget().editing),

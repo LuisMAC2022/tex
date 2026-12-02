@@ -154,3 +154,20 @@ test("pdflatex incluye un estilo incrustado y compila su comando", optionalPdfTe
   };
   assert.match(await compileTwice(state, {}, pdfText), /Hola desde el estilo/);
 });
+
+test("pdflatex compila tablas booktabs y de rejilla y cleveref imprime tabla 1", optionalPdfText, async () => {
+  const table = { ...T.createTable(2, 2), rows: [["Variable", "Resultado"], ["$x$", "4"]] };
+  const state = { metadata: { title: "Tablas de prueba" },
+    packages: { rules: 1, engine: "pdflatex", native: {}, files: [],
+      declared: [{ source: "native", id: "cleveref", enabled: true, options: [] }] },
+    blocks: [
+      { type: "table", title: "Resultados", label: "tab:resultados", table },
+      { type: "table", title: "Rejilla", table: { ...table, rules: "grid" } },
+      { type: "text", content: "Consulta la \\cref{tab:resultados}." },
+    ],
+  };
+  const text = await compileTwice(state, {}, pdfText);
+  assert.match(text, /tabla\s+1/i);
+  assert.match(text, /Resultados/);
+  assert.match(text, /Rejilla/);
+});

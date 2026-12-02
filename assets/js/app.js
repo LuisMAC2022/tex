@@ -21,7 +21,7 @@
     const saved = localStorage.getItem(ACTIVE_DOCUMENT_KEY) || JSON.parse(localStorage.getItem("tex-notes:autosave:v1"))?.documentId;
     if (T.validDocumentId(saved)) documentId = saved;
   } catch { /* Es posible editar sin almacenamiento. */ }
-  let history = { past: [], future: [] }, committedMetadata, generatedSnapshot = null, lastChangedId = null;
+  let history = { past: [], future: [] }, committedMetadata, lastChangedId = null;
   let blocks = [];
   let blockTargets = new Map();
   let macros = [];
@@ -51,7 +51,7 @@
   function renderBlockPreview(container, block, context) {
     const cacheable = context.structure && T.blockType(block.type)?.kind !== "image";
     const depthKey = listDepthForPath(context.parentPath);
-    const key = JSON.stringify([block.type, block.listFormat, block.content, depthKey, previewVersion]);
+    const key = JSON.stringify([block.type, block.listFormat, block.content, block.table, depthKey, previewVersion]);
     const cached = cacheable && structurePreviewCache.get(key);
     if (cached) { container.replaceChildren(cached.node.cloneNode(true)); return cached.analysis; }
     const renderer = previewRenderers.get(T.blockType(block.type)?.kind);
@@ -227,36 +227,12 @@
   T.bindBlockControls(blockList);
 
 
-  function generateOutput() {
-    const title = $("#note-title");
-    if (!title.value.trim()) {
-      $("#metadata-details").open = true; $("#title-error").textContent = "Escribe un título para generar el documento.";
-      title.setAttribute("aria-invalid", "true"); title.focus(); announce("No se generó el documento: falta el título."); return false;
-    }
-    $("#title-error").textContent = ""; title.removeAttribute("aria-invalid");
-    generatedSnapshot = state();
-    for (const hook of beforeGenerateHooks) hook(generatedSnapshot);
-    output.value = T.generateLatex(generatedSnapshot);
-    return true;
-  }
-  function exportSnapshot() {
-    return generateOutput() ? generatedSnapshot : null;
-  }
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-    if (generateOutput()) { announce("Documento generado."); saveExportVersion(generatedSnapshot); }
-  });
+  const exportSnapshot = T.bindDocumentOutput(document, { state, beforeGenerateHooks, copy: copyToClipboard, saveVersion: saveExportVersion, announce });
   const overleaf = T.bindOverleafExports(document, {
     prepare: exportSnapshot, source: () => output.value, revealTitle: () => panels.focusTarget($("#note-title")),
     saveVersion: saveExportVersion, announce, state, versions: () => versionQueue.then(() => knownVersions), importProject,
     goToBlock: id => focusById("edit", id), panels: () => panels, copy: copyToClipboard,
   });
-  $("#copy-code").addEventListener("click", async () => {
-    const snapshot = exportSnapshot(); if (!snapshot) return;
-    try { await copyToClipboard(output.value, output); saveExportVersion(snapshot); announce("Código LaTeX copiado."); }
-    catch { announce("No se pudo copiar el código; permanece disponible para seleccionarlo manualmente."); }
-  });
-
   function focusBlockContent() { panels.focusTarget($(T.blockType($("#block-type").value)?.kind === "image" ? "#image-path" : "#block-content")); }
 
   /* --- [A] Atajos del tablero --- */
@@ -898,6 +874,11 @@
     getState: () => ({ blocks, macros, references, bibliography, packages }),
     showIssues: (...args) => packageManager.showEditorIssues(...args),
     showReferencePanel: () => showReferencePanel(), editReference: key => editReference(key),
+    goToCell(path, row, column) {
+      const block = T.blockAtPath(blocks, path);
+      if (!block || block.type !== "table") return;
+      loadBlockEditor(block, path); panels.reveal(blockContent); tableEditor.focus(row, column);
+    },
     describeBlock, focusAction, actionButton, convertLegacyBlock: path => convertLegacyBlock(path), announce,
   });
   /* --- fin [D] --- */
@@ -1389,9 +1370,18 @@
   const radial = T.createRadialController(document, {
     blockContent, imagePath, blockEditor, closeAssistMenu, closeSymbolSheet,
     getBlock: path => T.blockAtPath(blocks, path), loadBlockEditor, writingMode,
-    resolveMenu: menuEditor.resolve, cardState: path => T.blockActionState(blocks, path, Boolean(tray)), getScopeMode: thumb.getScopeMode, captureSymbolOrigin, applyRadialAction, announce, vibration: () => prefs.vibration,
+    resolveMenu: menuEditor.resolve, tableState: () => tableEditor.dimensions(), cardState: path => T.blockActionState(blocks, path, Boolean(tray)), getScopeMode: thumb.getScopeMode, captureSymbolOrigin, applyRadialAction, announce, vibration: () => prefs.vibration,
   });
 
+  const tableEditor = T.createTableEditor(document, {
+    field: blockContent, type: $("#block-type"), preview: fillMathPreview, announce, selectType: selectBlockType,
+    changed() { renderEditorPreview(); scheduleSessionSave(); },
+    openMenu: (button, keyboard) => radial.openAtButton(button, { source: "table" }, keyboard),
+    remember: table => rememberChange(focusId(), state(), { ...T.fieldSnapshot(blockContent), stamp: referenceStamp(),
+      label: blockLabelField.value, table }),
+  });
+  blockFieldHooks.push(tableEditor);
+  previewRenderers.set("table", tableEditor.renderPreview);
   const referenceStamp = () => JSON.stringify([documentId, editorTarget(), $("#block-type").value]);
   const referencePicker = T.createReferencePicker(document, {
     state, field: blockContent, stamp: referenceStamp, blockType: () => $("#block-type").value,
@@ -1399,7 +1389,8 @@
     openBibliography() { $("#document-references").open = true; panels.focusTarget($("#ref-key")); },
     commit(next, edit, before, labeled) {
       if (labeled) {
-        const origin = { ...before, label: blockLabelField.value, stamp: referenceStamp(), expected: edit.value };
+        const origin = { ...before, label: blockLabelField.value, stamp: referenceStamp(), expected: edit.value,
+          cell: $("#block-type").value === "table" ? tableEditor.location() : null };
         rememberChange(focusId(), state(), origin);
         const path = editorTarget().editing;
         const oldLabel = T.blockAtPath(blocks, path)?.label, edited = T.blockAtPath(next, path);
@@ -1420,7 +1411,7 @@
   });
 
   T.registerActionHandlers(T.createActionBindings(document, {
-    radial, openReferencePicker: referencePicker.open, openPackages: from => packageManager.open("", from), openMove, saveBlockTemplate, pasteBlock, handleBlockAction, editorTarget, getBlock: path => T.blockAtPath(blocks, path), announce, describeBlock,
+    radial, tableAction: tableEditor.useAction, openReferencePicker: referencePicker.open, openPackages: from => packageManager.open("", from), openMove, saveBlockTemplate, pasteBlock, handleBlockAction, editorTarget, getBlock: path => T.blockAtPath(blocks, path), announce, describeBlock,
     closeAssistMenu, closeSymbolSheet, commitBlock, thumbStep, toggleScope, toggleSymbols,
     shiftListSelection, putSnippet: putRadialSnippet, travelStructure, resetBlockEditor, selectBlockType,
     focusBlockContent, blockForm, goTo, openSymbolSearch, selectSymbolCategory,
@@ -1438,11 +1429,7 @@
   /* --- Autoguardado separado del borrador explícito --- */
   let pendingSession = T.session.read(global);
   const { save: saveSession, schedule: scheduleSessionSave } = T.session.bind(document, form, () => pendingSession, () => ({
-    version: T.DRAFT_VERSION, ...state(), editor: {
-      type: $("#block-type").value, title: $("#block-title").value, content: blockContent.value,
-      label: blockLabelField.value, editingPath: editorTarget().editing, parentPath: editorTarget().parent,
-      image: blockFieldHooks.find(hook => hook.appliesTo?.("image"))?.read("image"),
-    },
+    version: T.DRAFT_VERSION, ...state(), editor: blockForm.sessionDraft(),
   }), announce);
   if (T.sessionHasContent(pendingSession) && T.normalizeDraft(pendingSession)) {
     $("#autosave-banner").hidden = false;
@@ -1461,7 +1448,7 @@
     blockContent.value = typeof editor.content === "string" ? editor.content : "";
     const paths = { editing: Array.isArray(editor.editingPath) ? editor.editingPath : [], parent: Array.isArray(editor.parentPath) ? editor.parentPath : [] };
     if (paths.parent.length && !T.acceptsChildren(T.blockAtPath(blocks, paths.parent)?.type)) paths.parent = [];
-    for (const hook of blockFieldHooks) hook.fill?.({ ...(editor.image || {}), label: editor.label, type: $("#block-type").value });
+    for (const hook of blockFieldHooks) hook.fill?.({ ...(editor.image || {}), table: editor.table?.table, cell: editor.table, label: editor.label, type: $("#block-type").value });
     renderBlocks(); setEditorTarget(paths); saveSession(); renderEditorPreview(); focusBlockContent();
     $("#autosave-banner").hidden = true;
     paintVersions(knownVersions); $("#session-status").textContent = "Sesión recuperada"; announce(T.session.recovered(editor));
@@ -1494,7 +1481,7 @@
     cancelTemplateForStructuralChange(); clearMacroForm();
     selectDocument(id); overleaf.load(data.overleaf); setDocumentMacros(data.macros,false); loadReferences(data); numberingControls.load(data.numbering); setMetadata(data.metadata); blocks=data.blocks;
     if (!follow) resetBlockEditor();
-    renderBlocks(); renderEditorPreview(); output.value=""; generatedSnapshot=null;
+    renderBlocks(); renderEditorPreview(); output.value="";
     $("#version-diff").hidden=true;
     const message = follow ? follow(blocks) : "";
     if (!follow && !focusById("edit",targetId)) focusBlockContent();
@@ -1507,7 +1494,8 @@
   }
   function travelStructure(direction) {
     const field = referenceHistory(direction);
-    const inverse = field && { ...T.fieldSnapshot(blockContent), stamp: field.stamp, expected: field.value, label: blockLabelField.value };
+    const inverse = field && { ...tableEditor.captureField(field.cell), stamp: field.stamp, expected: field.value,
+      label: blockLabelField.value, table: field.table && tableEditor.snapshot(), cell: field.cell };
     const next=T.travelHistory(history,T.historyEntry(state(),focusId() || lastChangedId,inverse),direction);
     if (!next) { announce("No hay más cambios en esa dirección."); return; }
     history=next.history; syncHistoryButtons();
@@ -1515,6 +1503,8 @@
       next.entry.documentId === documentId ? blockForm.followEdit() || (field ? () => "" : null) : null);
     if (field) {
       panels.reveal(blockContent);
+      if (field.table) tableEditor.restore(field.table);
+      else if (field.cell) tableEditor.focus(field.cell.row, field.cell.column);
       blockLabelField.value = field.label;
       applyAssist({ edit: field, pending: [] });
     }

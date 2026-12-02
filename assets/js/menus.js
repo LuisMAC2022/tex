@@ -50,6 +50,10 @@
       command("replace", "Reemplazar", "↺", "image.file"),
       command("delete", "Eliminar", "×", "image.delete"),
     ] },
+    { context: "table", slices: [
+      ...["row-above", "row-below", "column-left", "column-right", "delete-row", "delete-column", "align-column", "header"]
+        .map(id => ({ id: "table-" + id, action: "table." + id })),
+    ] },
     { context: "card", slices: [
       ...["up", "duplicate", "copy"].map(name => ({ id: "card-" + name, action: "block." + name })),
       submenu("card-tools", "Otras acciones", "…",

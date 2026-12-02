@@ -199,6 +199,11 @@
       }
       siblings = parent.children || [];
     }
+    if (block.type === "table") {
+      const table = TexNotes.normalizeTable(block.table);
+      return [...TexNotes.tableCellWarnings(table), ...table.rows.flatMap((row, r) => row.flatMap((cell, c) =>
+        checkContent(cell, "text", options).map(issue => ({ ...issue, cellRow: r + 1, cellColumn: c + 1 }))))];
+    }
     return inspectBlock(block, depthContext, options);
   }
 
