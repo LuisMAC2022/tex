@@ -5,14 +5,25 @@
     return { engine: "pdflatex", warning: "" };
   }
 
-  function openInOverleaf(texSource, engine = "pdflatex") {
+  function overleafDataUri({ text, type }) {
+    const bytes = new TextEncoder().encode(text);
+    let binary = "";
+    for (let offset = 0; offset < bytes.length; offset += 8192) {
+      binary += String.fromCharCode(...bytes.subarray(offset, offset + 8192));
+    }
+    return `data:${type};base64,${btoa(binary)}`;
+  }
+
+  function openInOverleaf({ files, envio }, engine = "pdflatex") {
     const form = document.createElement("form");
     form.hidden = true;
     form.method = "POST";
     form.action = "https://www.overleaf.com/docs";
     form.target = "_blank";
     form.rel = "noopener";
-    for (const [name, value] of [["encoded_snip", encodeURIComponent(texSource)], ["engine", engine]]) {
+    const fields = files.flatMap(file => [["snip_uri[]", overleafDataUri(file)], ["snip_name[]", file.name]]);
+    fields.push(["main_document", envio.archivo], ["engine", engine]);
+    for (const [name, value] of fields) {
       const input = document.createElement("input");
       input.type = "hidden";
       input.name = name;
@@ -23,7 +34,7 @@
     try { form.submit(); } finally { form.remove(); }
   }
 
-  function bindOverleaf(button, prepare, announce, updateLinkedProject) {
+  function bindOverleaf(button, prepare, announce, updateLinkedProject, sent) {
     const win = button.ownerDocument.defaultView;
     function syncOnline() {
       const online = win.navigator.onLine;
@@ -36,16 +47,18 @@
     syncOnline();
     button.addEventListener("click", () => {
       if (button.disabled) return;
-      const snapshot = prepare();
-      if (!snapshot) return;
+      const bundle = prepare();
+      if (!bundle) return;
       const { engine, warning } = selectOverleafEngine();
       if (warning) announce(warning);
-      openInOverleaf(snapshot.source, engine);
+      try { openInOverleaf(bundle, engine); }
+      catch { announce("No se pudo abrir Overleaf."); return; }
+      sent?.(bundle);
     });
     return syncOnline;
   }
 
-  function bindOverleafExports(doc, { prepare, source, revealTitle, saveVersion, announce }) {
+  function bindOverleafExports(doc, { prepare, source, revealTitle, saveVersion, announce, state, versions, importProject, goToBlock, panels, copy }) {
     const button = doc.querySelector("#open-overleaf");
     const url = doc.querySelector("#overleaf-url");
     const file = doc.querySelector("#overleaf-file");
@@ -53,11 +66,24 @@
     const linked = doc.querySelector("#linked-overleaf");
     const get = () => T.normalizeOverleaf({ url: url.value, file: file.value });
 
-    const syncOnline = bindOverleaf(button, () => {
-      if (prepare()) return { source: source() };
-      revealTitle();
+    function preparePackage(onMissing = revealTitle) {
+      const snapshot = prepare();
+      if (snapshot) return { ...T.overleafPackage(snapshot, source()), snapshot };
+      onMissing();
       return null;
-    }, announce, (online, offlineMessage) => {
+    }
+    const sent = bundle => saveVersion(bundle.snapshot, bundle.envio);
+    const review = T.bindOverleafReview(doc, doc.querySelector("#overleaf-intake"), {
+      state, goToBlock, copy, announce, changed: () => update.paint(),
+      goToMacros() {
+        doc.querySelector("#document-macros").open = true;
+        panels().focusTarget(doc.querySelector("#macro-name"));
+      },
+    });
+    const update = T.bindOverleafUpdate(doc, { get, prepare: preparePackage, revealTitle, sent, announce, pendingReview: review.pending });
+    T.bindOverleafIntake(doc, { state, versions, importProject, announce, review, onCheck: update.checked });
+
+    const syncOnline = bindOverleaf(button, preparePackage, announce, (online, offlineMessage) => {
       const project = get();
       const enabled = online && Boolean(project);
       if (enabled) linked.href = project.url;
@@ -68,12 +94,15 @@
       if (invalid) url.setAttribute("aria-invalid", "true");
       else url.removeAttribute("aria-invalid");
       error.hidden = !invalid;
-    });
+      update.paint();
+    }, sent);
 
-    url.addEventListener("input", syncOnline);
+    url.addEventListener("input", () => { review.clear(); update.reset(); syncOnline(); });
     function load(project) {
       url.value = project?.url || "";
       file.value = project?.file || "";
+      review.clear();
+      update.reset();
       syncOnline();
     }
 

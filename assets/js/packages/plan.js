@@ -5,8 +5,11 @@
     const settings = T.normalizePackages(state.packages);
     const active = safe ? [] : settings.declared.filter(entry => entry.enabled);
     const plan = [];
+    const hasBooktabs = T.flattenBlocks(state.blocks).some(({ block }) => block.type === "table" &&
+      T.normalizeTable(block.table).rules === "booktabs");
     for (const pkg of T.NATIVE_PACKAGES) {
-      if (pkg.id === "natbib" && !info.natbib || pkg.id === "hyperref" && !hasLinks) continue;
+      if (pkg.id === "natbib" && !info.natbib || pkg.id === "hyperref" && !hasLinks ||
+        pkg.id === "booktabs" && !hasBooktabs) continue;
       const declaration = active.find(entry => entry.id === pkg.id);
       if (pkg.tier === "optional" && !declaration) continue;
       const options = (pkg.id === "natbib" && state.bibliography?.style === "apa" ? pkg.apaOptions :
@@ -17,7 +20,7 @@
     const custom = active.filter(entry => entry.source !== "native").map(entry => ({ ...entry, reason: "declarado" }));
     return {
       packages: [
-        ...plan.filter(pkg => ["core", "bibliography"].includes(pkg.slot)),
+        ...plan.filter(pkg => ["core", "bibliography", "tables"].includes(pkg.slot)),
         ...custom.filter(pkg => pkg.slot === "beforeLinks"),
         ...plan.filter(pkg => pkg.slot === "links"),
         ...custom.filter(pkg => pkg.slot === "afterLinks"),

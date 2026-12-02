@@ -283,6 +283,16 @@ Declara su identificador, nombre, icono y contextos en `actions.js`. La disponib
 
 ### Añadir un tipo de bloque
 
+`table-model.js` normaliza el campo `block.table` y concentra las operaciones,
+la generación y los avisos de celda. Desde el esquema v10, las tablas se
+sanean al leer, duplicar, pegar o recuperar una versión. El editor de tabla
+reutiliza el área de contenido para la celda seleccionada y pasa los cambios
+de estructura por el historial. `table-editor.js` conecta la cuadrícula,
+el selector de tamaño y las acciones. `truth-table.js` analiza
+las fórmulas proposicionales y genera celdas en el mismo formato. Guarda
+la fuente en `block.table.truth`.
+
+
 Es el cambio más probable, y tiene **cinco** pasos, no dos. Los pasos 3 y 4 no se
 deducen leyendo el código: aparecieron al hacerlo.
 
@@ -654,3 +664,10 @@ en `tex-notes:structure:v1`. `math-symbols.js` administra los favoritos en
 Los avisos del editor y de exportación se conectan con `content-check-ui.js`.
 El gestor vive en `assets/js/packages/`. Regenera su catálogo desde el archivo
 `texlive.tlpdb` descomprimido con `node bin/catalogo-paquetes.mjs texlive.tlpdb URL FECHA`.
+
+Las opciones de vista, estructura, código y versiones usan `details` nativos.
+Los controladores conservan sus identificadores y trabajan con los mismos
+campos en todos los paneles. Para llevar el foco por código a un campo dentro
+de una sección plegada, usa `focusTarget` del controlador de paneles: abre sus
+divulgaciones antes de enfocar. En móvil, conserva el botón del formulario como
+respaldo si la acción equivalente de la barra del pulgar no está disponible.

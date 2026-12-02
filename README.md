@@ -15,7 +15,7 @@ archivo .tex se genera para compilar.
 > [`docs/guia-de-uso.md`](docs/guia-de-uso.md) · cómo se extiende:
 > [`docs/guia-de-desarrollo.md`](docs/guia-de-desarrollo.md)
 
-> **La aplicación es la copia maestra y Overleaf solo compila** ([DEC-021](decisiones/DEC-021-aplicacion-copia-maestra.md)). El `.tex` es un producto derivado: se genera, se copia o se descarga y se compila en Overleaf. Los errores se localizan allí y se corrigen aquí, porque las correcciones hechas en Overleaf no vuelven a la aplicación. La aplicación guarda versiones y exporta el proyecto a un archivo JSON para trasladarlo entre dispositivos.
+> **La aplicación conserva la copia maestra.** Al crear o actualizar un proyecto de Overleaf se prepara el archivo LaTeX completo para compilar y un `notas.json` con el estado editable para continuar en otro dispositivo. La vuelta a la aplicación se hace con el JSON. El LaTeX se regenera a partir de la copia editable.
 
 
 ## Especificación del documento generado
@@ -223,6 +223,40 @@ compila el documento completo y verifica la prosa, las macros y los entornos.
 KaTeX 0.18.7 se distribuye desde `assets/vendor/katex/` con 20 fuentes WOFF2 y
 su licencia MIT, aproximadamente 600 KB en total. Funciona con `file://` y sin red.
 
+## Tablas estructuradas
+
+Una tabla contiene hasta 100 filas y 20 columnas, con celdas LaTeX literales.
+El editor modifica una celda a la vez y puede pegar rangos de hojas de cálculo.
+El generador usa `booktabs` cuando se eligen reglas horizontales. La rejilla y
+el estilo sin bordes se generan sin paquetes adicionales. Las tablas en la
+raíz o dentro de texto pueden flotar. Dentro de listas o teoremas se centran
+en su posición y avanzan el contador cuando tienen etiqueta. Los pies y las
+referencias inteligentes emplean el nombre «Tabla».
+
+Las tablas de verdad se generan a partir de fórmulas proposicionales. Cada
+tabla conserva las fórmulas, el orden de variables, el formato de valores
+y la opción de incluir subfórmulas para regenerar sus celdas.
+
+## Paquete de Overleaf
+
+El proyecto nuevo recibe el archivo LaTeX elegido en el vínculo, o `main.tex`,
+y `notas.json`. Para un proyecto vinculado, Actualizar en Overleaf descarga
+el mismo par y permite abrir el proyecto para reemplazar los archivos.
+
+`notas.json` usa el formato `notas-latex-proyecto` v1 y contiene `current`,
+`versions: []` y el campo opcional `envio`. Allí `enviadoEn` indica la fecha
+ISO del envío, `archivo` identifica el documento principal y `tex` conserva
+el texto exacto enviado. Cada envío guarda una versión local y un recibo
+por documento fuera del estado editable.
+
+Traer de Overleaf lee el ZIP de fuentes o el par de archivos. El panel
+compara la copia editable y detecta ediciones del LaTeX por separado. Si
+hay dos copias con cambios, se conserva la elegida y se respalda la otra.
+El panel lista los archivos adicionales presentes en el ZIP. El informe de
+ediciones compara líneas y ubica cada cambio en el bloque original cuando
+el recibo coincide con el LaTeX regenerado. Las correcciones se hacen en el
+editor.
+
 ## Comprobación previa a Overleaf
 
 El editor señala posibles errores de LaTeX bajo «Contenido» después de la misma
@@ -326,7 +360,7 @@ También siguen pendientes el **modelo de documento de tres niveles** (Unidad �
 
 La interfaz para el teléfono incluye barra del pulgar, menús contextuales, selección por alcance y versiones con archivo de proyecto. La revisión con Android real sigue en `docs/revision-manual.md`.
 
-Quedan expresamente fuera por ahora: TeX en WASM, TikZ/PGFPlots, paleta de comandos, buscar y reemplazar, infraestructura de sincronización y cualquier ida y vuelta desde el `.tex` o desde Overleaf a la aplicación. La ejecución de Python está sin decidir y no forma parte de ese encargo.
+Quedan expresamente fuera por ahora: TeX en WASM, TikZ/PGFPlots, paleta de comandos, buscar y reemplazar, infraestructura de sincronización y reimportación del estado desde el `.tex`. La ejecución de Python está sin decidir y no forma parte de ese encargo.
 
 ### Sistema de documentación
 

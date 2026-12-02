@@ -78,7 +78,7 @@ prueba visible de qué cambió.
 Guardián: `tests/generator.test.js` → "el preámbulo conserva el núcleo y solo añade paquetes autorizados"
 Guardián: `tests/packages.test.js` → "el plan solo emite paquetes activos válidos y conserva el orden canónico"
 
-`natbib` y `hyperref` conservan su activación por contenido. Los demás paquetes requieren
+`natbib`, `hyperref` y `booktabs` se activan con el contenido que los necesita. Los demás paquetes requieren
 una declaración habilitada y validada. `cleveref` se carga al final. Los estilos propios
 incrustados viajan en el mismo archivo. [DEC-036](decisiones/DEC-036-gestor-de-paquetes.md)
 
@@ -118,3 +118,9 @@ La prueba comprueba la ruta después de ambas operaciones. [DEC-037](decisiones/
 ### INV-016 — La exportación incluye el botón para crear un proyecto en Overleaf y su script
 Guardián: `tests/check-site.mjs` → "Falta el botón Crear proyecto en Overleaf"
 Guardián: `tests/check-site.mjs` → "Falta el script overleaf.js"
+
+### INV-017 — El paquete de Overleaf lleva el LaTeX generado byte a byte
+Guardián: `tests/overleaf.test.js` → "el archivo LaTeX del paquete es byte a byte igual al documento generado"
+
+El recibo de `notas.json` conserva esa salida para comparar las ediciones.
+[DEC-038](decisiones/DEC-038-overleaf-como-transporte.md)

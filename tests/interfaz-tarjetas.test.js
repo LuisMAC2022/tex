@@ -1,6 +1,6 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
-import { cerrar, irAlPanel, omitir, sesionDePrueba } from "./navegador.mjs";
+import { desplegar, cerrar, irAlPanel, omitir, sesionDePrueba } from "./navegador.mjs";
 
 after(cerrar);
 const opts = { skip: omitir };
@@ -102,6 +102,7 @@ async function moverYDeshacer(t, dispositivo) {
   }
   await comprobar("1.0");
   await estructura();
+  await desplegar(p, "#structure-options");
   await p.getByRole("button", { name: "Deshacer cambio de estructura", exact: true }).press("Enter");
   await comprobar("0.0");
   await contenido.press("Control+z");
@@ -124,10 +125,11 @@ test("deshacer la creación cancela el borrador huérfano y enfoca Añadir bloqu
     await tarjetas(p).first().locator('[data-action="edit"]').press("Enter");
     await p.fill("#block-content", "Pendiente");
     await irAlPanel(p, "Estructura");
+    await desplegar(p, "#structure-options");
     await p.locator("#undo-structure").press("Enter");
     assert.equal(await p.locator("#editing-path").inputValue(), "");
     assert.equal(await p.locator("#block-content").inputValue(), "");
-    assert.equal(await p.locator(":focus").getAttribute("id"), "add-block");
+    assert.equal(await p.locator(":focus").getAttribute("id"), dispositivo ? "thumb-add" : "add-block");
     assert.match(await p.locator("#app-status").textContent(), /estructura deshecho.*canceló la edición/);
   }
 });

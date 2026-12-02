@@ -11,10 +11,11 @@ const tamanos = [[320, 568], [390, 844], [430, 932]];
 export async function medirNavegacion(pagina, desplazar = false) {
   return pagina.locator("#mobile-navigation button:visible").evaluateAll((botones, desplazar) =>
     botones.map(b => {
-      if (desplazar) b.scrollIntoView({ block: "nearest", inline: "nearest" });
+      if (desplazar) b.scrollIntoView({ block: "nearest", inline: "center" });
       const r = b.getBoundingClientRect();
       const objetivo = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
-      return { id: b.id, right: Math.round(r.right), dentro: r.left >= 0 && r.right <= innerWidth &&
+      // scrollLeft puede redondearse al píxel CSS entero.
+      return { id: b.id, right: Math.round(r.right), dentro: r.left >= -.5 && r.right <= innerWidth + .5 &&
         b.scrollWidth <= b.clientWidth && b.contains(objetivo) };
     }), desplazar);
 }
@@ -94,7 +95,7 @@ async function medir(navegador, dispositivo, width, height) {
     await carga;
     await p.fill("#block-content", "Bloque de prueba.");
     await p.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    const boton = p.locator("#add-block");
+    const boton = p.locator("#thumb-add");
     let caja = await boton.boundingBox();
     if (caja.y + caja.height / 2 >= height) {
       await boton.evaluate(b => b.scrollIntoView({ block: "center" }));

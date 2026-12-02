@@ -71,6 +71,7 @@
       if (action.type === "blockTypes") {
         const children = action.ids.map(id => ({ id: "type-" + id, label: T.blockLabel(id), icon: "¶",
           action: { type: "action", id: "block.type", args: [id] } }));
+        if (action.truthTable) children.push({ id: "type-truth", label: "Tabla de verdad", icon: "⊤", action: { type: "action", id: "truth.open" } });
         children.push({ id: "type-more", label: "Más…", icon: "…", action: { type: "action", id: "block.typePicker" } });
         return { ...slice, children };
       }

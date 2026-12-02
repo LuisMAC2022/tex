@@ -17,6 +17,8 @@
       defaultOptions: ["numbers", "square", "sort&compress"], apaOptions: ["round", "authoryear"] },
     { id: "hyperref", tier: "conditional", slot: "links", label: "Enlaces", defaultOptions: ["hidelinks"],
       allowedOptions: ["hidelinks", "colorlinks"] },
+    { id: "booktabs", tier: "conditional", slot: "tables", label: "Reglas tipográficas de tablas",
+      defaultOptions: [], allowedOptions: [], comment: "% booktabs traza las reglas superiores, medias e inferiores de las tablas." },
     { id: "cleveref", tier: "optional", slot: "afterLinks", label: "Referencias inteligentes",
       defaultOptions: ["spanish"], allowedOptions: ["capitalise", "noabbrev", "nameinlink"],
       commands: ["cref", "Cref", "crefrange", "Crefrange", "cpageref", "Cpageref", "cpagerefrange",

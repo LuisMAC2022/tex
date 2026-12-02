@@ -44,8 +44,13 @@
         <section aria-labelledby="contenido-heading">
           <h2 id="contenido-heading">Contenido</h2>
           <div class="workspace-tools">
-            <button id="focus-writing" class="secondary" type="button" aria-pressed="false">Concentración</button>
-            <button id="toggle-structure" class="secondary" type="button" aria-controls="structure-panel" aria-expanded="true">Estructura</button>
+            <details id="workspace-view-options" class="workspace-view-options">
+              <summary>Vista</summary>
+              <div class="workspace-view-actions">
+                <button id="focus-writing" class="secondary" type="button" aria-pressed="false">Concentración</button>
+                <button id="toggle-structure" class="secondary" type="button" aria-controls="structure-panel" aria-expanded="true">Estructura</button>
+              </div>
+            </details>
             <button id="review-writing" class="secondary" type="button" aria-controls="math-preview-panel" aria-expanded="false">Vista previa</button>
             <button id="workspace-write" class="secondary" type="button" hidden>Escribir</button>
             <button id="workspace-document" class="secondary" type="button">Documento</button>
@@ -78,6 +83,7 @@
                 <option value="enumerate">Lista numerada</option>
                 <option value="bibliography">Bibliografía (IEEE)</option>
                 <option value="image">Imagen</option>
+                <option value="table">Tabla</option>
               </select>
             </p>
             <p class="field" id="native-title-field"><label for="block-title">Título del bloque (opcional)</label><input id="block-title" name="blockTitle" type="text"></p>
@@ -92,6 +98,31 @@
               </div>
             </details>
             <small id="proof-help" hidden>En Demostración, el título opcional sustituye al encabezado Demostración en el PDF.</small>
+            <section id="table-editor" aria-label="Editor de tabla" hidden>
+              <div class="table-options">
+                <label for="table-rules">Bordes</label>
+                <select id="table-rules">
+                  <option value="booktabs">Reglas horizontales</option>
+                  <option value="grid">Rejilla</option>
+                  <option value="none">Sin bordes</option>
+                </select>
+                <label><input type="checkbox" id="table-column-rule"> Separador antes de la columna</label>
+                <button id="table-menu" class="secondary" type="button" aria-haspopup="menu">Acciones de tabla</button>
+                <button id="table-regenerate" class="secondary" type="button" hidden>Regenerar</button>
+              </div>
+              <div id="table-toolbar" role="toolbar" aria-label="Acciones de tabla">
+                <button type="button" class="secondary" data-table-op="row-above">Fila arriba</button>
+                <button type="button" class="secondary" data-table-op="row-below">Fila abajo</button>
+                <button type="button" class="secondary" data-table-op="column-left">Columna a la izquierda</button>
+                <button type="button" class="secondary" data-table-op="column-right">Columna a la derecha</button>
+                <button type="button" class="secondary" data-table-op="delete-row">Eliminar fila</button>
+                <button type="button" class="secondary" data-table-op="delete-column">Eliminar columna</button>
+                <button type="button" class="secondary" data-table-op="align-column">Alinear columna</button>
+                <button type="button" class="secondary" data-table-op="header" aria-pressed="true">Encabezado</button>
+              </div>
+              <div class="table-scroll"><table id="table-grid" role="grid" aria-label="Celdas de la tabla"></table></div>
+              <p id="table-cell-label"></p>
+            </section>
             <div class="field">
               <div class="content-heading">
               <label for="block-content">Contenido</label>
@@ -168,6 +199,7 @@
               <li><button id="add-block" disabled type="button"><span id="add-block-label">Añadir bloque</span><kbd id="add-block-key" aria-hidden="true" hidden></kbd></button></li>
               <li><button id="paste-block" class="secondary" type="button" hidden>Pegar bloque</button></li>
               <li><button id="cancel-edit" class="secondary" type="button" hidden>Cancelar edición</button></li>
+              <li class="truth-desktop-entry"><button id="open-truth-table" class="secondary" type="button" data-action-id="truth.open" aria-haspopup="dialog">Tabla de verdad</button></li>
             </menu>
             <button type="button" class="secondary" id="return-card" hidden>Volver a la estructura</button>
             <p id="session-status" role="status"></p>
@@ -207,19 +239,24 @@
           </fieldset>
 
           <div class="structure-panel" id="structure-panel">
-          <h3>Estructura actual</h3>
-          <details class="structure-help"><summary>Cómo funciona la estructura</summary><p>Cada bloque indica su nivel y su bloque padre. «Subir» y «Bajar» mueven el bloque solo entre sus hermanos, sin sacarlo de su nivel. Para repetir una estructura hay tres acciones distintas: <strong>«Duplicar»</strong> deja una copia justo después del original; <strong>«Copiar bloque»</strong> lo guarda en una bandeja y luego eliges el destino con «Pegar bloque», las veces que haga falta; <strong>«Copiar texto»</strong> lleva su contenido al portapapeles del sistema para pegarlo donde quieras, dentro o fuera de la aplicación.</p></details>
-          <div class="structure-tools">
-          <button type="button" id="global-menu" data-action-id="radial.global" class="secondary" aria-haspopup="menu">Menú general</button>
-          <button type="button" id="undo-structure" class="secondary" disabled>Deshacer cambio de estructura</button>
-          <button type="button" id="redo-structure" class="secondary" disabled>Rehacer cambio de estructura</button>
+          <div class="structure-primary">
+            <h3>Estructura actual</h3>
+            <button type="button" id="global-menu" data-action-id="radial.global" class="secondary" aria-haspopup="menu">Menú general</button>
           </div>
-          <div class="structure-filters">
-            <label for="structure-mode">Vista</label>
-            <select id="structure-mode"><option value="cards">Tarjetas</option><option value="outline">Esquema</option></select>
-            <label for="structure-search">Buscar bloques</label>
-            <input id="structure-search" type="search" autocomplete="off" aria-controls="block-list">
-          </div>
+          <details id="structure-options" class="context-disclosure">
+            <summary>Buscar y organizar</summary>
+            <details class="structure-help"><summary>Cómo funciona la estructura</summary><p>Cada bloque indica su nivel y su bloque padre. «Subir» y «Bajar» mueven el bloque solo entre sus hermanos, sin sacarlo de su nivel. Para repetir una estructura hay tres acciones distintas: <strong>«Duplicar»</strong> deja una copia justo después del original; <strong>«Copiar bloque»</strong> lo guarda en una bandeja y luego eliges el destino con «Pegar bloque», las veces que haga falta; <strong>«Copiar texto»</strong> lleva su contenido al portapapeles del sistema para pegarlo donde quieras, dentro o fuera de la aplicación.</p></details>
+            <div class="structure-tools">
+              <button type="button" id="undo-structure" class="secondary" disabled>Deshacer cambio de estructura</button>
+              <button type="button" id="redo-structure" class="secondary" disabled>Rehacer cambio de estructura</button>
+            </div>
+            <div class="structure-filters">
+              <label for="structure-mode">Vista</label>
+              <select id="structure-mode"><option value="cards">Tarjetas</option><option value="outline">Esquema</option></select>
+              <label for="structure-search">Buscar bloques</label>
+              <input id="structure-search" type="search" autocomplete="off" aria-controls="block-list">
+            </div>
+          </details>
           <p id="structure-results" role="status" hidden></p>
           <p id="structure-move-status" class="status" hidden></p>
           <p id="empty-blocks">Todavía no hay bloques. <a href="#block-content" id="empty-write">Escribir</a></p>
@@ -306,40 +343,97 @@
 
         <section aria-labelledby="resultado-heading">
           <h2 id="resultado-heading">Resultado</h2>
-          <p>Genera el documento después de modificar sus datos o bloques.</p>
-          <button id="generate" type="submit">Generar documento</button>
-          <button id="open-packages" class="secondary" type="button" aria-haspopup="dialog">Gestionar paquetes</button>
+          <p>Descarga los bloques guardados o llévalos a Overleaf.</p>
+          <div class="export-actions">
+            <button id="download-tex" type="button">Descargar .tex actualizado</button>
+            <button id="open-overleaf" class="secondary" type="button">Crear proyecto en Overleaf</button>
+          </div>
           <section id="result-content-check" class="result-content-check" aria-labelledby="content-check-heading" hidden>
             <h3 id="content-check-heading">Comprobación previa a Overleaf</h3>
             <p id="content-check-summary"></p>
             <ul id="content-check-blocks" hidden></ul>
           </section>
-          <p class="field output-field"><label for="latex-output">Código LaTeX</label><textarea id="latex-output" rows="22" readonly spellcheck="false"></textarea></p>
-          <menu class="button-row">
-            <li><button id="copy-code" class="secondary" type="button">Copiar código</button></li>
-            <li><button id="download-safe" class="secondary" type="button">Descargar .tex en modo seguro</button></li>
-            <li><button id="download-tex" class="secondary" type="button">Descargar .tex actualizado</button></li>
-            <li><button id="open-overleaf" class="secondary" type="button">Crear proyecto en Overleaf</button></li>
-          </menu>
+          <section id="referenced-files" aria-labelledby="referenced-files-heading" hidden>
+            <h3 id="referenced-files-heading">Archivos que debes subir a Overleaf</h3>
+            <ul id="referenced-files-list"></ul>
+          </section>
+          <details id="export-options" class="context-disclosure">
+            <summary>Código y opciones de exportación</summary>
+            <div class="export-actions">
+              <button id="generate" class="secondary" type="submit">Generar documento</button>
+              <button id="copy-code" class="secondary" type="button">Copiar código</button>
+              <button id="download-safe" class="secondary" type="button">Descargar .tex en modo seguro</button>
+              <button id="open-packages" class="secondary" type="button" aria-haspopup="dialog">Gestionar paquetes</button>
+            </div>
+            <p class="field output-field"><label for="latex-output">Código LaTeX</label><textarea id="latex-output" rows="22" readonly spellcheck="false"></textarea></p>
+          </details>
           <details id="overleaf-project">
             <summary>Proyecto vinculado de Overleaf</summary>
             <p class="field"><label for="overleaf-url">URL del proyecto de Overleaf</label><input id="overleaf-url" type="text" inputmode="url" autocomplete="off" spellcheck="false" aria-describedby="overleaf-url-error"></p>
             <p id="overleaf-url-error" role="status" hidden>Usa la URL completa de un proyecto de Overleaf.</p>
             <p class="field"><label for="overleaf-file">Nombre del archivo .tex (opcional)</label><input id="overleaf-file" type="text" spellcheck="false"></p>
-            <p><a id="linked-overleaf" role="link" target="_blank" rel="noopener" aria-disabled="true">Abrir proyecto vinculado</a></p>
+            <p><a id="linked-overleaf" role="link" target="_blank" rel="noopener" aria-disabled="true">Abrir proyecto vinculado</a> <span id="referenced-files-upload" hidden>Súbelos al proyecto vinculado con estas mismas rutas</span></p>
+            <div class="button-row">
+              <button id="update-overleaf" class="secondary" type="button" aria-haspopup="dialog" disabled>Actualizar en Overleaf</button>
+              <button id="bring-overleaf" class="secondary" type="button">Traer de Overleaf</button>
+            </div>
           </details>
+          <dialog id="overleaf-update" aria-labelledby="overleaf-update-heading">
+            <h3 id="overleaf-update-heading">Actualizar en Overleaf</h3>
+            <ol>
+              <li>
+                <button id="overleaf-check" type="button">Comprobar Overleaf</button>
+                <span data-overleaf-step>Pendiente</span>
+                <label><input id="overleaf-skip-check" type="checkbox"> Omitir comprobación</label>
+                <p id="overleaf-unchecked" role="status" hidden>Los archivos se reemplazarán sin comprobar si Overleaf tiene cambios.</p>
+              </li>
+              <li>
+                <button id="overleaf-download-package" type="button" disabled>Descargar paquete</button>
+                <span data-overleaf-step>Pendiente</span>
+                <p id="overleaf-unreviewed" role="status" hidden>Quedan ediciones de Overleaf por revisar.</p>
+              </li>
+              <li>
+                <a id="overleaf-open-update" role="link" aria-disabled="true" target="_blank" rel="noopener">Abrir proyecto</a>
+                <span data-overleaf-step>Pendiente</span>
+                <p>Sube ambos archivos al proyecto y confirma su reemplazo.</p>
+              </li>
+            </ol>
+            <button type="button" data-close>Cerrar</button>
+          </dialog>
+          <input id="overleaf-intake-files" type="file" accept=".zip,.tex,.json" multiple hidden aria-label="Archivos de Overleaf">
+          <dialog id="overleaf-intake" aria-labelledby="overleaf-intake-heading">
+            <h3 id="overleaf-intake-heading">Traer de Overleaf</h3>
+            <p id="overleaf-intake-status" role="status"></p>
+            <div id="overleaf-intake-details" hidden>
+              <p id="overleaf-intake-target"></p>
+              <p id="overleaf-intake-edits" hidden>Overleaf tiene ediciones</p>
+              <details id="overleaf-report" hidden>
+                <summary>Informe de ediciones</summary>
+                <p id="overleaf-report-note"></p>
+                <div id="overleaf-report-groups"></div>
+              </details>
+              <div id="overleaf-intake-extra" hidden>
+                <h4>Otros archivos del proyecto de Overleaf</h4>
+                <ul></ul>
+              </div>
+            </div>
+            <div id="overleaf-intake-actions" class="button-row"></div>
+            <button type="button" data-close>Cerrar</button>
+          </dialog>
         </section>
         <section aria-labelledby="versions-heading">
-          <h2 id="versions-heading" tabindex="-1">Versiones</h2>
-          <p class="field"><label for="version-label">Nombre de la versión (opcional)</label><input id="version-label" type="text"></p>
-          <button id="save-version" type="button">Guardar versión</button>
-          <ul id="version-list"></ul>
-          <pre id="version-diff" hidden tabindex="-1" aria-label="Cambios con el documento actual"></pre>
+          <details id="project-versions" class="context-disclosure">
+            <summary><h2 id="versions-heading">Versiones y copias del proyecto</h2></summary>
+            <p class="field"><label for="version-label">Nombre de la versión (opcional)</label><input id="version-label" type="text"></p>
+            <button id="save-version" type="button">Guardar versión</button>
+            <ul id="version-list"></ul>
+            <pre id="version-diff" hidden tabindex="-1" aria-label="Cambios con el documento actual"></pre>
+            <p id="storage-status"></p>
+            <label class="check-field"><input id="project-config" type="checkbox"> Incluir la configuración portátil</label>
+            <button id="export-project" class="secondary" type="button">Exportar proyecto</button>
+            <p class="field"><label for="import-project">Importar proyecto</label><input id="import-project" type="file" accept="application/json,.json"></p>
+          </details>
           <p id="version-status" role="status"></p>
-          <p id="storage-status"></p>
-          <label class="check-field"><input id="project-config" type="checkbox"> Incluir la configuración portátil</label>
-          <button id="export-project" class="secondary" type="button">Exportar proyecto</button>
-          <p class="field"><label for="import-project">Importar proyecto</label><input id="import-project" type="file" accept="application/json,.json"></p>
         </section>
         <section aria-labelledby="writing-heading">
           <h2 id="writing-heading">Preferencias de escritura</h2>
@@ -497,6 +591,56 @@
       <p id="app-status" class="status toast-visible" aria-live="polite" aria-atomic="true">Cargando editor…</p>
     </main>
     <footer><p>La vista previa orienta sobre modo matemático; la validación y compilación del documento se realizan en Overleaf.</p></footer>
+    <dialog id="truth-dialog" aria-labelledby="truth-heading">
+      <h2 id="truth-heading">Tabla de verdad</h2>
+      <p class="field"><label for="truth-formulas">Fórmulas, una por línea</label>
+        <textarea id="truth-formulas" rows="4" spellcheck="false" aria-describedby="truth-status"></textarea>
+      </p>
+      <fieldset>
+        <legend>Orden de variables</legend>
+        <ol id="truth-variable-order"></ol>
+      </fieldset>
+      <label><input id="truth-subformulas" type="checkbox"> Incluir subfórmulas</label>
+      <p class="field"><label for="truth-values">Valores</label>
+        <select id="truth-values"><option value="VF">V/F</option><option value="10">1/0</option></select>
+      </p>
+      <p id="truth-status" role="status"></p>
+      <button id="truth-create" type="button" disabled>Crear tabla</button>
+      <button type="button" data-close>Cerrar</button>
+    </dialog>
+    <dialog id="table-size" aria-labelledby="table-size-heading">
+      <h2 id="table-size-heading">Tamaño de la tabla</h2>
+      <div class="table-size-fields">
+        <label for="table-row-count">Filas</label><input id="table-row-count" type="number" min="1" max="100" value="3" required>
+        <label for="table-column-count">Columnas</label><input id="table-column-count" type="number" min="1" max="20" value="3" required>
+      </div>
+      <div id="table-size-choices" role="group" aria-label="Tamaños frecuentes"></div>
+      <button id="table-size-create" type="button">Crear tabla</button>
+      <button type="button" data-close>Cerrar</button>
+    </dialog>
+    <dialog id="reference-picker" aria-labelledby="reference-picker-heading">
+      <h2 id="reference-picker-heading">Insertar referencia o cita</h2>
+      <div class="reference-picker-tabs" role="tablist" aria-label="Destinos">
+        <button id="reference-tab-blocks" type="button" role="tab" aria-selected="true" aria-controls="reference-picker-panel" data-scope="blocks">Bloques</button>
+        <button id="reference-tab-bibliography" type="button" role="tab" aria-selected="false" aria-controls="reference-picker-panel" data-scope="bibliography" tabindex="-1">Bibliografía</button>
+      </div>
+      <div id="reference-picker-panel" role="tabpanel" aria-labelledby="reference-tab-blocks">
+        <p class="field"><label for="reference-search">Buscar destino</label><input id="reference-search" type="search" autocomplete="off"></p>
+        <div id="reference-picker-filters" class="reference-picker-filters"></div>
+        <fieldset id="reference-citation-style" hidden>
+          <legend>Formato de cita</legend>
+          <label><input id="reference-parenthetical" type="radio" name="reference-style" checked> Entre paréntesis</label>
+          <label><input id="reference-narrative" type="radio" name="reference-style"> En la frase</label>
+        </fieldset>
+        <p id="reference-picker-empty" role="status" hidden></p>
+        <button id="reference-open-bibliography" type="button" hidden>Editar referencias del documento</button>
+        <div id="reference-picker-list" role="listbox" aria-multiselectable="true" aria-labelledby="reference-tab-blocks" tabindex="0"></div>
+      </div>
+      <div class="reference-picker-actions">
+        <button id="reference-insert" type="button" disabled>Insertar</button>
+        <button type="button" data-close>Cerrar</button>
+      </div>
+    </dialog>
     <script src="assets/js/clipboard.js"></script>
     <script src="assets/js/error-report.js"></script>
     <script src="assets/js/local-errors.js"></script>
@@ -511,6 +655,7 @@
     <script src="assets/js/packages/plan.js"></script>
     <script src="assets/js/packages/search.js"></script>
     <script src="assets/js/packages/log.js"></script>
+    <script src="assets/js/table-model.js"></script>
     <script src="assets/js/block-tree.js"></script>
     <script src="assets/js/outline.js"></script>
     <script src="assets/js/build-document.js"></script>
@@ -527,15 +672,20 @@
     <script src="assets/js/cross-references.js"></script>
     <script src="assets/js/references.js"></script>
     <script src="assets/js/content-check.js"></script>
+    <script src="assets/js/referenced-files.js"></script>
     <script src="assets/js/content-check-ui.js"></script>
     <script src="assets/js/editing-assist.js"></script>
     <script src="assets/js/completion.js"></script>
+    <script src="assets/js/reference-picker.js"></script>
     <script src="assets/js/templates.js"></script>
     <script src="assets/js/macros.js"></script>
     <script src="assets/js/config-parts.js"></script>
   <script src="assets/js/menus.js"></script>
     <script src="assets/js/radial.js"></script>
     <script src="assets/js/versions.js"></script>
+    <script src="assets/js/zip-reader.js"></script>
+    <script src="assets/js/text-diff.js"></script>
+    <script src="assets/js/overleaf-sync.js"></script>
     <script src="assets/js/version-storage.js"></script>
     <script src="assets/js/selection-scope.js"></script>
     <script src="assets/js/menu-config.js"></script>
@@ -554,6 +704,8 @@
   <script src="assets/js/suggestion-list.js"></script>
   <script src="assets/js/move-dialog.js"></script>
     <script src="assets/js/packages/manager.js"></script>
+  <script src="assets/js/table-editor.js"></script>
+  <script src="assets/js/truth-table.js"></script>
   <script src="assets/js/app.js"></script>
   <script src="assets/js/desktop-frame.js"></script>
     <script src="assets/js/desktop-editor.js"></script>

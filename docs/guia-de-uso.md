@@ -104,7 +104,7 @@ fórmula. Se añaden de uno en uno:
    (“Fubini”); en un texto crea un subapartado.
 3. Escribe en «Contenido». No puede quedar vacío: si lo dejas así, la aplicación
    te avisa junto al campo.
-4. Pulsa «Añadir bloque».
+4. Pulsa «Añadir bloque» o **Añadir** en la barra del teléfono.
 
 El bloque aparece en la lista de abajo con sus botones propios. Repite para el resto.
 
@@ -112,20 +112,35 @@ El bloque aparece en la lista de abajo con sus botones propios. Repite para el r
 
 En el teléfono, abre «Documento» y toca «Descargar .tex actualizado» en el borde inferior. El editor genera el archivo con los bloques confirmados. Si falta el título, el foco va al campo para que lo completes.
 
-1. Pulsa «Generar documento» para actualizar «Código LaTeX» y el resumen de
+1. Abre «Código y opciones de exportación» y pulsa **Generar documento** (o **Regenerar** en el portátil) para actualizar «Código LaTeX» y el resumen de
    «Comprobación previa a Overleaf» en «Resultado».
-2. Pulsa «Crear proyecto en Overleaf» para enviar el código generado a un
-   proyecto nuevo. También puedes usar «Copiar código» para pegar el código
-   en Overleaf.
+2. Pulsa «Crear proyecto en Overleaf» para enviar el código generado junto a
+   la copia editable a un proyecto nuevo.
 3. Abre «Proyecto vinculado de Overleaf» y pega la dirección en
    «URL del proyecto de Overleaf» para conservar el vínculo con el documento.
-   «Abrir proyecto vinculado» lo abre en otra pestaña cuando hay conexión.
-4. Usa «Descargar .tex actualizado» para generar el archivo con los últimos
-   cambios y subirlo al proyecto. Escribe el nombre en «Nombre del archivo .tex (opcional)»
-   para reutilizarlo en cada descarga. Si lo dejas vacío, el nombre sale del título.
+4. Para publicar cambios en ese proyecto, pulsa «Actualizar en Overleaf».
+   Si omites la comprobación, descarga antes una copia desde Overleaf.
+   Pulsa «Descargar paquete» y luego «Abrir proyecto». En Overleaf, sube ambos
+   archivos y confirma el reemplazo.
+5. Para traer la copia de Overleaf, usa «Traer de Overleaf». Puedes elegir
+   el ZIP descargado en Overleaf o seleccionar juntos el archivo LaTeX
+   y la copia editable. Desde «Actualizar en Overleaf» puedes llevar a
+   cabo el mismo paso con «Comprobar Overleaf».
+6. Si el documento está al día, puedes seguir con la copia local.
+   Continuar desde Overleaf carga una revisión posterior y guarda un respaldo.
+   Si hay cambios en los dos lados, elige la copia que quieres usar.
+   La otra queda en «Versiones». Puedes importar un documento distinto en el
+   mismo panel.
+7. Si Overleaf tiene ediciones, abre «Informe de ediciones». Los signos
+   + y − indican líneas añadidas y quitadas. Desde el informe puedes ir a
+   la tarjeta del bloque o copiar el fragmento para revisarlo en la app.
+   Marca los grupos que hayas revisado antes de descargar otro paquete.
 
-El ejemplo usa los paquetes incluidos en Overleaf. Para compilar un documento
-con imágenes, sube también los archivos de imagen a las rutas indicadas en el editor.
+El ejemplo usa los paquetes incluidos en Overleaf.
+
+Al generar aparece «Archivos que debes subir a Overleaf» si el documento hace
+referencia a archivos externos. Cada ruta enlaza al bloque que la usa. Sube
+esos archivos al proyecto de Overleaf conservando las rutas de la lista.
 
 > Si el botón de copiar no funciona —pasa en algunos navegadores al abrir la página
 > con doble clic—, la aplicación selecciona el texto por ti y te avisa. Copia con
@@ -271,8 +286,7 @@ Sobre la bandeja:
 ## 6. Símbolos matemáticos
 
 Desde «Contenido» o desde otro campo del bloque, pulsa `Alt+Mayús+S` (`⌥⇧S` en
-macOS). También puedes activar «Buscar» junto a «Símbolos matemáticos». El foco
-va a «Buscar símbolo», que acepta nombres como “para todo” y comandos
+macOS). También puedes abrir «Símbolos matemáticos» y enfocar «Buscar símbolo». El buscador acepta nombres como “para todo” y comandos
 como `forall`. `↓` pasa al primer resultado e `Intro` lo inserta directamente.
 
 - Usa las flechas en la rejilla para recorrer los símbolos, e `Inicio` y `Fin` para
@@ -315,7 +329,7 @@ actualizan. Puedes copiar o descargar el contenido original aunque aparezcan avi
 
 ## 7. Guardar el trabajo
 
-La sesión guarda el bloque en curso para recuperarlo al abrir. En «Versiones», **Guardar versión** conserva un punto al que puedes volver. Puedes darle nombre. Generar, copiar y descargar el código guardan una versión automática si el documento cambió. Al copiar o descargar un resultado anterior, el editor actualiza el código con los cambios confirmados.
+La sesión guarda el bloque en curso para recuperarlo al abrir. En «Versiones y copias del proyecto», **Guardar versión** conserva un punto al que puedes volver. Puedes darle nombre. Generar, copiar y descargar el código guardan una versión automática si el documento cambió. Al copiar o descargar un resultado anterior, el editor actualiza el código con los cambios confirmados.
 
 - **Ver cambios** compara la versión con el documento actual. **Restaurar** guarda antes un respaldo. **Deshacer cambio de estructura** permite volver atrás en la sesión.
 - **Renombrar** y **Eliminar** actúan sobre la versión elegida. Las versiones manuales se conservan hasta que las elimines. Se guardan las últimas 30 automáticas de cada documento, u ocho si el navegador solo ofrece el almacenamiento alternativo.
@@ -549,7 +563,52 @@ En el teléfono, toca **Menú** en la barra del pulgar para elegir una acción d
 
 Toca **Selección** y pulsa **Siguiente** para ampliar desde el cursor. En prosa puedes pasar de palabra a oración, párrafo y bloque. En una fórmula puedes alcanzar un argumento, un término, un miembro o la fórmula completa. **Anterior** recupera exactamente la selección previa. Abre **Menú** y elige **Fracción** para usarla como numerador. El cursor queda en el denominador. Volver a tocar **Selección** desactiva el modo.
 
+### Tablas
+
+Elige «Tabla» o escribe `/tab`. En «Tamaño de la tabla», escoge una medida
+de la cuadrícula o escribe el número de filas y columnas. El tamaño inicial
+es 3 × 3. Usa «Crear tabla» para empezar.
+
+Toca una celda y edita en el campo debajo de la cuadrícula. Intro avanza a
+la siguiente celda y puede añadir una fila al llegar al final. Tab y
+Mayús+Tab recorren las celdas. Si el foco está en la cuadrícula, usa las
+flechas y luego Intro para editar. Puedes pegar un rango copiado de una
+hoja de cálculo desde la celda seleccionada.
+
+En teléfono, «Acciones de tabla» abre el anillo de filas y columnas. En
+portátil, las acciones están sobre la cuadrícula. Usa «Bordes» para cambiar
+el estilo y «Encabezado» para marcar la primera fila. El título del bloque
+se imprime como pie arriba de la tabla. Puedes referir la tabla desde otro
+bloque, igual que una figura.
+
+### Tablas de verdad
+
+Abre «Tabla de verdad» en el menú de tipos o escribe **/verdad** en el
+campo vacío. Escribe una fórmula por línea. Puedes usar letras como p y q,
+subíndices, paréntesis y conectivos como ∧ o el comando `\land`.
+
+Reordena las variables con las flechas y elige V/F o 1/0. La primera fila
+de valores tiene todas las variables verdaderas. Si activas «Incluir subfórmulas»,
+la tabla muestra sus resultados en orden de evaluación. Puedes usar hasta
+cinco variables.
+
+Pulsa «Crear tabla» para llevar el resultado al editor de celdas. Desde
+«Regenerar» puedes volver a editar las fórmulas y opciones. La app pide
+confirmación si cambiaste celdas a mano.
+
 ## Etiquetas y referencias cruzadas
+
+En el anillo de texto, **Referir** abre el selector de bloques. También puedes
+escribir `/ref` en el campo vacío. Busca por número, tipo, título o etiqueta y
+elige uno o varios destinos. Si un bloque todavía no tiene etiqueta, el selector
+se la asigna al insertar la referencia. Deshacer el cambio de estructura retira
+juntas la etiqueta nueva y la referencia.
+
+**Citar** abre la pestaña «Bibliografía». Elige varias entradas si quieres
+citarlas juntas. Usa «Entre paréntesis» para agruparlas o «En la frase» para
+integrar los autores en el texto. Escape cierra el selector y vuelve al
+cursor desde el que lo abriste.
+
 
 En un teorema, proposición, definición, ejemplo, nota, ecuación destacada o imagen, completa «Etiqueta» o pulsa «Proponer desde el título». El prefijo se muestra junto al campo. Identifica un único bloque y sigue siendo válido después de moverlo.
 
@@ -569,6 +628,10 @@ En un bloque «Bibliografía (IEEE)», abre «Acciones», entra en **Otras accio
 
 ### Barra del pulgar
 
+La barra muestra **Menú**, **Símbolos**, tu acción personal y **Añadir** o **Guardar**.
+Los controles del cursor y la selección aparecen al enfocar «Contenido». Si la
+barra no está disponible, puedes añadir un bloque desde el formulario.
+
 En el teléfono, Anterior y Siguiente recorren los huecos de un fragmento y después las unidades de LaTeX. El botón central muestra el modo. Toca ⌶ para activar la selección por alcance, ↔ para volver al cursor o ≡ para cerrar las sugerencias. Con la lista abierta, las dos flechas recorren las opciones. Por defecto, ★ Deshacer ejecuta **Deshacer texto**. El menú general ofrece «Deshacer cambio de estructura» y «Rehacer cambio de estructura». Si le asignas una acción, el botón se habilita en los contextos de esa acción.
 
 Puedes arrastrar horizontalmente en el grupo de las tres teclas para avanzar o retroceder un paso por cada 28 px. Cada toque en una flecha hace un paso. Mantener Siguiente activa la selección y la amplía una vez. La misma operación se hace tocando el modo y después Siguiente. Con el teclado, recorre la barra con flechas y activa el botón con Intro.
@@ -587,7 +650,7 @@ En el teléfono, ✎ edita, ↳ prepara un hijo en un contenedor y ⋯ abre las 
 
 ### Paneles del teléfono
 
-Usa Escribir para editar, Estructura para ordenar los bloques, Documento para los datos y el código, y Más para las versiones y preferencias. La barra superior permanece visible. Con el foco en sus pestañas, usa las flechas, Inicio o Fin. Cada panel recuerda dónde estabas al desplazarte. En Estructura, Documento y Más, ✥ abre el menú general. Ir a… cambia a la pestaña de destino. El botón Editar de una tarjeta vuelve a Escribir.
+Usa Escribir para editar, Estructura para ordenar los bloques, Documento para los datos y el código, y Más para las versiones y preferencias. La barra superior permanece visible. Con el foco en sus pestañas, usa las flechas, Inicio o Fin. Cada panel recuerda dónde estabas al desplazarte. En Estructura, usa «Menú general»; en Documento y Más, usa ✥. Ir a… cambia a la pestaña de destino. El botón Editar de una tarjeta vuelve a Escribir.
 
 La vista matemática empieza plegada en el teléfono. Toca su resumen para abrirla. La aplicación recuerda la elección en ese navegador. Al salir de Documento, los datos se pliegan si ya tienen título.
 
@@ -614,13 +677,14 @@ El primer error de la sesión muestra **Copiar informe**. También puedes abrir 
 Empieza a escribir en «Contenido». En el portátil, **Escribir** reúne el editor y la estructura. **Documento**
 lleva al título de la nota. Bajo **Más** están las preferencias, el informe de
 errores y los atajos. **Exportar** genera el código con los datos y bloques
-guardados. Allí puedes copiarlo, descargarlo, pulsar **Regenerar** o bajar a
-**Versiones**. Cada vista conserva su desplazamiento y puedes volver a la
+guardados. La descarga y Overleaf están a la vista. Abre «Código y opciones de exportación»
+para copiar, regenerar o gestionar paquetes, y «Versiones y copias del proyecto»
+para restaurar versiones o trasladar documentos. Cada vista conserva su desplazamiento y puedes volver a la
 edición en curso. Con el foco en una pestaña, las flechas recorren las pestañas. Pulsa Intro para abrir la vista.
 Abre «Etiqueta del bloque» para editar una etiqueta o proponerla desde el título.
-«Concentración» amplía el editor y oculta controles secundarios. En pantallas
-amplias, alterna el panel «Estructura» y abre «Vista previa» para ver las fórmulas
-del bloque con KaTeX. En ventanas estrechas, las pestañas se adaptan al ancho
+Abre **Vista** para activar «Concentración» o alternar «Estructura» en pantallas amplias.
+Abre «Vista previa» en el portátil, o «Vista previa de las matemáticas» debajo de
+«Contenido» en el teléfono, para ver las fórmulas del bloque con KaTeX. En ventanas estrechas, las pestañas se adaptan al ancho
 aunque se use un ratón.
 
 Desde 64 rem con puntero fino, la barra superior fija reúne el título, el
@@ -636,7 +700,7 @@ muestra el atajo junto a «Añadir bloque» o «Guardar cambios». Debajo está
 «Símbolos matemáticos». En «Concentración», «Contenido» ocupa al menos el 60 %
 de la altura de la ventana.
 
-En «Estructura actual», el selector «Vista» alterna entre «Esquema» y «Tarjetas».
+En «Estructura actual», abre «Buscar y organizar» para cambiar «Vista» entre «Esquema» y «Tarjetas», o deshacer y rehacer cambios de estructura.
 «Buscar bloques» filtra por tipo, título y contenido. Cada resultado conserva
 la ruta de sus antecesores. Usa los controles de plegado de las ramas para
 ocultar o mostrar sus descendientes. La vista y los estados de las ramas se
@@ -667,7 +731,7 @@ En el teléfono, ★ muestra la acción o el anillo asignado, inicialmente **Des
 
 ### Gestor de paquetes
 
-En Exportar, abre **Gestionar paquetes**. Busca `cleveref`, activa su interruptor
+En Exportar, abre «Código y opciones de exportación» y luego **Gestionar paquetes**. Busca `cleveref`, activa su interruptor
 y marca las opciones que quieras. Puedes escribir `\cref{teo:uno,teo:dos}`
 para agrupar destinos o `\crefrange{teo:uno}{teo:tres}` para indicar un rango.
 La sugerencia indica cuándo activará el paquete al aceptarla. La revisión del

@@ -26,5 +26,5 @@
   function downloadProject(project) {
     downloadFile(JSON.stringify(project, null, 2), sanitizeFilename(project.current.metadata.title).replace(/\.tex$/, ".json"), "application/json");
   }
-  Object.assign(TexNotes, { sanitizeFilename, downloadTex, downloadProject });
+  Object.assign(TexNotes, { sanitizeFilename, downloadFile, downloadTex, downloadProject });
 })(typeof globalThis !== "undefined" ? globalThis : this);

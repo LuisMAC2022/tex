@@ -1,6 +1,6 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
-import { abrir, cerrar, codigo, foco, omitir, sesionDePrueba } from "./navegador.mjs";
+import { desplegar, abrir, cerrar, codigo, foco, omitir, sesionDePrueba } from "./navegador.mjs";
 
 after(cerrar);
 const options = { skip: omitir };
@@ -9,6 +9,7 @@ async function abrirPaquetes(page) {
   const mobile = page.locator("#tab-document");
   if (await mobile.isVisible()) await mobile.click();
   else if (await page.locator("#workspace-export").isVisible()) await page.locator("#workspace-export").click();
+  await desplegar(page, "#export-options");
   await page.locator("#open-packages").click();
   return page.getByRole("dialog", { name: "Paquetes" });
 }
@@ -64,6 +65,7 @@ test("cleveref conserva las opciones en recarga, versiones y proyecto", options,
   await dialog.getByRole("button", { name: "Cerrar", exact: true }).click();
   const original = await codigo(p);
   assert.match(original, /\\usepackage\[spanish,capitalise\]\{cleveref\}/);
+  await desplegar(p, "#project-versions");
   await p.fill("#version-label", "Con cleveref");
   await p.click("#save-version");
   const version = p.locator("#version-list li").filter({ hasText: "Con cleveref" }).first();
@@ -78,15 +80,18 @@ test("cleveref conserva las opciones en recarga, versiones y proyecto", options,
   await dialog.getByRole("button", { name: "Cerrar", exact: true }).click();
   assert.doesNotMatch(await codigo(p), /\{cleveref\}/);
   p.once("dialog", event => event.accept());
+  await desplegar(p, "#project-versions");
   await version.getByRole("button", { name: /^Restaurar/ }).click();
   await p.getByRole("tab", { name: "Exportar", exact: true }).click();
   await p.getByText(/Versión restaurada\. Se guardó un respaldo/).waitFor();
   assert.equal(await codigo(p), original);
   const download = p.waitForEvent("download");
+  await desplegar(p, "#project-versions");
   await p.click("#export-project");
   const file = await (await download).path();
   const { pagina: other } = await sesionDePrueba(t);
   await other.getByRole("tab", { name: "Exportar", exact: true }).click();
+  await desplegar(other, "#project-versions");
   await other.setInputFiles("#import-project", file);
   await other.locator("#version-status").filter({ hasText: /Proyecto importado con respaldo/ }).waitFor({ state: "attached" });
   assert.equal(await codigo(other), original);

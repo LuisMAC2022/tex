@@ -270,7 +270,7 @@
       if (focusAction("edit", path)) return;
       if (position > 0 && focusAction("edit", [...parentPath, position - 1])) return;
       if (parentPath.length && (focusAction("child", parentPath) || focusAction("edit", parentPath))) return;
-      $("#add-block").focus();
+      (coarse.matches ? $("#global-menu") : $("#add-block")).focus();
     }
 
     coarse.addEventListener("change", renderBlocks);

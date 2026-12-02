@@ -1,6 +1,6 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
-import { cerrar, omitir, sesionDePrueba, foco, irAlPanel } from "./navegador.mjs";
+import { desplegar, cerrar, omitir, sesionDePrueba, foco, irAlPanel } from "./navegador.mjs";
 
 after(cerrar);
 const opciones = { skip: omitir };
@@ -114,6 +114,7 @@ test("eliminar un padre pide confirmación, mueve el foco y permite deshacer y r
   await accion(p, 0, /^Eliminar/);
   assert.ok(await p.locator("#empty-blocks").isVisible());
   assert.equal(await foco(p), "add-block");
+  await desplegar(p, "#structure-options");
   await p.click("#undo-structure");
   assert.match(await tarjeta(p, 1).innerText(), /Hijo/);
   await p.click("#redo-structure");
@@ -144,6 +145,7 @@ test("Datos renumera tarjetas y Esquema y recupera los ajustes del documento", o
   assert.equal(await heading(1), "Teorema 1.1");
 
   await irAlPanel(p, "Escribir");
+  await desplegar(p, "#structure-options");
   await p.selectOption("#structure-mode", "outline");
   assert.equal(await heading(0), "Subsección Método");
   assert.equal(await heading(1), "Teorema 1.1");

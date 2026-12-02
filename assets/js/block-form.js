@@ -86,7 +86,8 @@
         if (!editing) {
           resetBlockEditor();
           deps.reveal($("#add-block"));
-          $("#add-block").focus();
+          const touchAdd = $("#thumb-add");
+          (touchAdd.getClientRects().length && !touchAdd.inert ? touchAdd : $("#add-block")).focus();
           return " Se canceló la edición porque el bloque ya no existe.";
         }
         setEditorTarget({ editing });
@@ -123,6 +124,13 @@
       $("#block-error").textContent = ""; $("#block-content").removeAttribute("aria-invalid");
       setEditorTarget({ editing: path }); renderEditorPreview();
     }
-    return { followEdit, refresh, dispose: () => events.abort(), focusType, showTitle, pickType, loadBlockEditor, editorTarget, setEditorTarget, clearBlockFields, resetBlockEditor, selectBlockType };
+    function sessionDraft() {
+      const selected = type.value, target = editorTarget();
+      return Object.assign({ type: selected, title: title.value, content: $("#block-content").value,
+        label: $("#block-label").value, editingPath: target.editing, parentPath: target.parent,
+        image: blockFieldHooks.find(hook => hook.appliesTo?.("image"))?.read("image"),
+      }, ...blockFieldHooks.map(hook => hook.session?.(selected)));
+    }
+    return { followEdit, sessionDraft, refresh, dispose: () => events.abort(), focusType, showTitle, pickType, loadBlockEditor, editorTarget, setEditorTarget, clearBlockFields, resetBlockEditor, selectBlockType };
   };
 })(globalThis.TexNotes);

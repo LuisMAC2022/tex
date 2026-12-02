@@ -2,7 +2,7 @@
 (function (T) {
   "use strict";
   const MENU_DIRECTIONS = ["Arriba", "Arriba a la derecha", "Derecha", "Abajo a la derecha", "Abajo", "Abajo a la izquierda", "Izquierda", "Arriba a la izquierda"];
-  const MENU_CONTEXTS = { formula: "Fórmula", text: "Texto", image: "Imagen", card: "Bloque", global: "General" };
+  const MENU_CONTEXTS = { formula: "Fórmula", text: "Texto", image: "Imagen", table: "Tabla", card: "Bloque", global: "General" };
   const defaultMenus = () => ({ kind: "notas-latex-menus", version: 1, rings: [], button: "edit.undo" });
   const empty = () => ({ label: "Vacío", icon: "·", disabled: true });
   const segmenter = typeof Intl.Segmenter === "function" && new Intl.Segmenter("es", { granularity: "grapheme" });
