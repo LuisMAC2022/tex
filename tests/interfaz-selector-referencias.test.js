@@ -36,7 +36,12 @@ for (const device of [undefined, "Pixel 7"]) {
     await picker.getByRole("listbox").press("Space");
     await picker.getByRole("button", { name: "Insertar", exact: true }).click();
     assert.equal(await field.inputValue(), "Antes Definición~\\ref{def:limite-uniforme}después");
-    await p.locator("#undo-structure").press("Enter");
+    if (device) {
+      await irAlPanel(p, "Estructura");
+      await p.tap("#global-menu");
+      await p.getByRole("menuitem", { name: "Deshacer cambio de estructura", exact: true }).tap();
+      await irAlPanel(p, "Escribir");
+    } else await p.locator("#undo-structure").press("Enter");
     assert.equal(await field.inputValue(), "Antes después");
     assert.equal(await field.evaluate(input => input.selectionStart), 6);
     assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem("tex-notes:autosave:v1")).blocks[0].label), undefined);
