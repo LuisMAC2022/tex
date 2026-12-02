@@ -119,7 +119,7 @@
     return Object.fromEntries(T.METADATA_KEYS.map((name) => [name, form.elements[name].value]));
   }
   function state() {
-    return { documentId, packages, metadata: metadata(), blocks: T.cloneBlocks(blocks), macros: macros.map(m => ({ ...m })),
+    return { documentId, packages, overleaf: overleaf.get(), metadata: metadata(), blocks: T.cloneBlocks(blocks), macros: macros.map(m => ({ ...m })),
       references: T.normalizeReferences(references), bibliography: { ...bibliography }, numbering: numberingControls.get() };
   }
   function announce(message) { status.textContent = message; }
@@ -274,13 +274,9 @@
     event.preventDefault();
     if (generateOutput()) { announce("Documento generado."); saveExportVersion(generatedSnapshot); }
   });
-  $("#download-safe").addEventListener("click", () => {
-    const snapshot = exportSnapshot();
-    if (snapshot) T.downloadTex(T.generateLatex(snapshot, { safe: true }), snapshot.metadata.title + " - modo seguro");
-  });
-  $("#download-tex").addEventListener("click", () => {
-    const snapshot = exportSnapshot(); if (!snapshot) return;
-    T.downloadTex(output.value, snapshot.metadata.title); saveExportVersion(snapshot); announce("Descarga del archivo .tex iniciada.");
+  const overleaf = T.bindOverleafExports(document, {
+    prepare: exportSnapshot, source: () => output.value, revealTitle: () => panels.focusTarget($("#note-title")),
+    saveVersion: saveExportVersion, announce,
   });
   $("#copy-code").addEventListener("click", async () => {
     const snapshot = exportSnapshot(); if (!snapshot) return;
@@ -1471,7 +1467,7 @@
     cancelTemplateForStructuralChange();
     rememberChange();
     setDocumentMacros(draft.macros, false); loadReferences(draft); numberingControls.load(draft.numbering);
-    selectDocument(draft.documentId); setMetadata(draft.metadata); blocks = draft.blocks;
+    selectDocument(draft.documentId); overleaf.load(draft.overleaf); setMetadata(draft.metadata); blocks = draft.blocks;
     const editor = pendingSession.editor || {};
     $("#block-type").value = T.blockType(editor.type) ? editor.type : "text";
     $("#block-title").value = typeof editor.title === "string" ? editor.title : "";
@@ -1509,16 +1505,13 @@
     if (!data) { announce("La versión guardada es incompatible."); return; }
     form.inert=false;
     cancelTemplateForStructuralChange(); clearMacroForm();
-    selectDocument(id); setDocumentMacros(data.macros,false); loadReferences(data); numberingControls.load(data.numbering); setMetadata(data.metadata); blocks=data.blocks;
+    selectDocument(id); overleaf.load(data.overleaf); setDocumentMacros(data.macros,false); loadReferences(data); numberingControls.load(data.numbering); setMetadata(data.metadata); blocks=data.blocks;
     if (!follow) resetBlockEditor();
     renderBlocks(); renderEditorPreview(); output.value=""; generatedSnapshot=null;
     $("#version-diff").hidden=true;
     const message = follow ? follow(blocks) : "";
     if (!follow && !focusById("edit",targetId)) focusBlockContent();
-    // Se persiste también la restauración de un estado vacío.
-    if (!T.sessionHasContent(state())) {
-      try { T.session.discard(localStorage); } catch { /* almacenamiento no disponible */ }
-    }
+    saveSession({ discardEmpty: true });
     return message;
   }
   function travelStructure(direction) {

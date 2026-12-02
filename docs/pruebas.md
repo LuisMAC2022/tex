@@ -313,6 +313,11 @@
 - el arrastre desde Menú envuelve la selección en el primer argumento
 - un segundo dedo cancela el anillo antes de aplicar una acción
 
+## `tests/interfaz-overleaf.test.js` — 2 pruebas
+
+- el vínculo válido se desactiva sin conexión y la descarga utiliza el nombre vinculado
+- el proyecto JSON y la recuperación conservan el vínculo propio de cada documento
+
 ## `tests/interfaz-paneles.test.js` — 3 pruebas
 
 - las cuatro pestañas alternan con flechas, Inicio y Fin y recuerdan la vista matemática
@@ -446,6 +451,13 @@
 - el resumen indica cuándo un encabezado queda como párrafo sin número
 - el resumen detecta cambios de nivel entre dos encabezados sin número y usa la clave si no hay id
 - el resumen informa cuando un movimiento no cambia la numeración
+
+## `tests/overleaf.test.js` — 4 pruebas
+
+- usa pdfLaTeX sin aviso hasta que existan perfiles de motor
+- un borrador v8 migra a v9 sin vínculo de Overleaf
+- solo acepta URLs exactas de proyectos y normaliza el archivo sin duplicar la extensión
+- solo un clic en línea envía el código generado y el formulario siempre se retira
 
 ## `tests/packages.test.js` — 7 pruebas
 
@@ -582,8 +594,8 @@
 
 ## `tests/check-site.mjs` — comprobación estructural
 
-No usa `node:test`: es un script con 52 aserciones sobre `index.html` (doctype, un solo `main` y `h1`, enlace de salto, orden de los scripts clásicos, rutas relativas, etiquetas asociadas y ayudas visibles). Se ejecuta con `npm test`.
+No usa `node:test`: es un script con 54 aserciones sobre `index.html` (doctype, un solo `main` y `h1`, enlace de salto, orden de los scripts clásicos, rutas relativas, etiquetas asociadas y ayudas visibles). Se ejecuta con `npm test`.
 
 ---
 
-399 pruebas con `node:test` más la comprobación estructural.
+405 pruebas con `node:test` más la comprobación estructural.

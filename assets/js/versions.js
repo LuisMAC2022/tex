@@ -4,9 +4,9 @@
   const origins = ["manual", "exportación", "respaldo"];
   const isoDate = s => typeof s === "string" && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(s) && Number.isFinite(Date.parse(s));
   const validDocumentId = id => typeof id === "string" && /^d[a-z0-9]{8}$/.test(id);
-  function documentSnapshot({ metadata, blocks, macros, references, bibliography, numbering, packages }) {
+  function documentSnapshot({ metadata, blocks, macros, references, bibliography, numbering, packages, overleaf }) {
     return { version: T.DRAFT_VERSION, metadata: { ...metadata }, blocks: T.cloneBlocks(blocks), macros: T.normalizeMacros(macros),
-      packages: T.normalizePackages(packages), references: T.normalizeReferences(references), bibliography: T.normalizeBibliography(bibliography), numbering: T.normalizeNumbering(numbering) };
+      packages: T.normalizePackages(packages), references: T.normalizeReferences(references), bibliography: T.normalizeBibliography(bibliography), numbering: T.normalizeNumbering(numbering), overleaf: T.normalizeOverleaf(overleaf) };
   }
   function canonical(value) {
     if (Array.isArray(value)) return value.map(canonical);
@@ -56,6 +56,7 @@
       kind: change.before === undefined ? "added" : change.after === undefined ? "removed" : "modified" }));
     result.bibliography = changedKeys(T.normalizeBibliography(a.bibliography), T.normalizeBibliography(b.bibliography));
     result.packages = changedKeys(T.packageSettingsByName(a.packages), T.packageSettingsByName(b.packages));
+    result.overleaf = changedKeys(T.normalizeOverleaf(a.overleaf) || {}, T.normalizeOverleaf(b.overleaf) || {});
     result.numbering = changedKeys(T.normalizeNumbering(a.numbering), T.normalizeNumbering(b.numbering));
     const names = list => (list||[]).map(m=>m.name);
     if (!equal(names(a.macros),names(b.macros)) && equal([...names(a.macros)].sort(),[...names(b.macros)].sort())) {
@@ -90,7 +91,7 @@
       lines.push("Referencia " + action + " · " + change.key);
       if (change.kind === "modified") lines.push("  " + JSON.stringify(change.before) + " → " + JSON.stringify(change.after));
     }
-    for (const [key,label] of [["metadata","Metadato"],["macros","Macro"],["bibliography","Bibliografía"],["numbering","Numeración"],["packages","Paquetes"]]) for (const change of diff[key]) {
+    for (const [key,label] of [["metadata","Metadato"],["macros","Macro"],["bibliography","Bibliografía"],["numbering","Numeración"],["packages","Paquetes"],["overleaf","Overleaf"]]) for (const change of diff[key]) {
       lines.push(label+" "+change.key+": "+JSON.stringify(change.before??null)+" → "+JSON.stringify(change.after??null));
     }
     return lines.join("\n") || "Sin cambios respecto a esta versión.";
@@ -196,21 +197,36 @@
     bind(document, form, previous, snapshot, announce) {
       const win = document.defaultView;
       const status = document.querySelector("#session-status");
-      let timer, backedUp = false;
-      /* @decision DEC-019 ancla:5a616dc7 tramo:15
+      let timer, backedUp = false, linkedDocumentId = null;
+      function clearEmptySession(session, discardEmpty) {
+        if (!discardEmpty && session.documentId !== linkedDocumentId) return;
+        try {
+          const storage = win.localStorage;
+          if (discardEmpty || JSON.parse(storage.getItem(autosaveKey))?.documentId === linkedDocumentId) {
+            T.session.discard(storage);
+          }
+          linkedDocumentId = null;
+        } catch { /* almacenamiento no disponible */ }
+      }
+      /* @decision DEC-019 ancla:32443c5c tramo:19
        * El autoguardado omite sesiones vacías y conserva una copia de la
        * sesión anterior antes de escribir la primera vez.
        */
-      function save() {
+      function save({ discardEmpty = false } = {}) {
         win.clearTimeout(timer);
         const session = { ...snapshot(), savedAt: new Date().toISOString() };
-        if (!T.sessionHasContent(session)) { status.textContent = ""; return; }
+        if (!T.sessionHasContent(session)) {
+          clearEmptySession(session, discardEmpty);
+          status.textContent = "";
+          return;
+        }
         try {
           const storage = win.localStorage;
           if (!backedUp && T.sessionHasContent(previous())) {
             storage.setItem("tex-notes:autosave:previous", JSON.stringify(previous()));
           }
           storage.setItem(autosaveKey, JSON.stringify(session));
+          linkedDocumentId = session.overleaf ? session.documentId : null;
           backedUp = true;
           status.textContent = "Sesión guardada en este navegador";
         } catch {

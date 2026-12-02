@@ -110,17 +110,19 @@ El bloque aparece en la lista de abajo con sus botones propios. Repite para el r
 
 ### Generar y llevarlo a Overleaf
 
-En el teléfono, abre «Documento» y toca «Generar y descargar» en el borde inferior. El editor genera el archivo con los bloques confirmados. Si falta el título, el foco va al campo para que lo completes.
+En el teléfono, abre «Documento» y toca «Descargar .tex actualizado» en el borde inferior. El editor genera el archivo con los bloques confirmados. Si falta el título, el foco va al campo para que lo completes.
 
 1. Pulsa «Generar documento» para actualizar «Código LaTeX» y el resumen de
    «Comprobación previa a Overleaf» en «Resultado».
-2. Pulsa «Copiar código». Ya tienes el `.tex` entero en el portapapeles.
-   - También puedes pulsar «Descargar .tex» y guardarlo como archivo. El nombre
-     sale de tu título.
-   - Copiar y descargar generan el documento otra vez antes de exportarlo, así
-     que siempre llevan tus últimos cambios aunque no hayas vuelto a generar.
-3. En Overleaf: *New Project → Blank Project*. Borra todo lo que traiga el editor,
-   pega lo tuyo con `Ctrl+V` y pulsa *Recompile*.
+2. Pulsa «Crear proyecto en Overleaf» para enviar el código generado a un
+   proyecto nuevo. También puedes usar «Copiar código» para pegar el código
+   en Overleaf.
+3. Abre «Proyecto vinculado de Overleaf» y pega la dirección en
+   «URL del proyecto de Overleaf» para conservar el vínculo con el documento.
+   «Abrir proyecto vinculado» lo abre en otra pestaña cuando hay conexión.
+4. Usa «Descargar .tex actualizado» para generar el archivo con los últimos
+   cambios y subirlo al proyecto. Escribe el nombre en «Nombre del archivo .tex (opcional)»
+   para reutilizarlo en cada descarga. Si lo dejas vacío, el nombre sale del título.
 
 El ejemplo usa los paquetes incluidos en Overleaf. Para compilar un documento
 con imágenes, sube también los archivos de imagen a las rutas indicadas en el editor.
@@ -306,7 +308,7 @@ cierra cada fórmula dentro de un mismo elemento.
 Al pulsar «Generar documento», el resumen «Comprobación previa a Overleaf»
 agrupa los avisos. Usa el enlace **Ir al bloque** para enfocar su botón «Editar».
 Después de guardar cambios en un bloque o de modificar la estructura, vuelve a
-generar para actualizar el resumen; «Copiar código» y «Descargar .tex» también lo
+generar para actualizar el resumen; «Copiar código» y «Descargar .tex actualizado» también lo
 actualizan. Puedes copiar o descargar el contenido original aunque aparezcan avisos.
 
 ---

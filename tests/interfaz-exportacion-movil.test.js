@@ -9,7 +9,7 @@ test("Documento permite generar y descargar desde arriba con los cambios confirm
   await p.fill("#block-content", "Texto confirmado");
   await p.tap("#thumb-add");
   await p.tap("#tab-document");
-  const boton = p.getByRole("button",{name:"Generar y descargar",exact:true});
+  const boton = p.getByRole("button",{name:"Descargar .tex actualizado",exact:true});
   await boton.waitFor();
   const visible = () => boton.evaluate(b => {
     const r = b.getBoundingClientRect();

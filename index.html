@@ -318,8 +318,16 @@
           <menu class="button-row">
             <li><button id="copy-code" class="secondary" type="button">Copiar código</button></li>
             <li><button id="download-safe" class="secondary" type="button">Descargar .tex en modo seguro</button></li>
-            <li><button id="download-tex" class="secondary" type="button">Descargar .tex</button></li>
+            <li><button id="download-tex" class="secondary" type="button">Descargar .tex actualizado</button></li>
+            <li><button id="open-overleaf" class="secondary" type="button">Crear proyecto en Overleaf</button></li>
           </menu>
+          <details id="overleaf-project">
+            <summary>Proyecto vinculado de Overleaf</summary>
+            <p class="field"><label for="overleaf-url">URL del proyecto de Overleaf</label><input id="overleaf-url" type="text" inputmode="url" autocomplete="off" spellcheck="false" aria-describedby="overleaf-url-error"></p>
+            <p id="overleaf-url-error" role="status" hidden>Usa la URL completa de un proyecto de Overleaf.</p>
+            <p class="field"><label for="overleaf-file">Nombre del archivo .tex (opcional)</label><input id="overleaf-file" type="text" spellcheck="false"></p>
+            <p><a id="linked-overleaf" role="link" target="_blank" rel="noopener" aria-disabled="true">Abrir proyecto vinculado</a></p>
+          </details>
         </section>
         <section aria-labelledby="versions-heading">
           <h2 id="versions-heading" tabindex="-1">Versiones</h2>
@@ -508,6 +516,7 @@
     <script src="assets/js/build-document.js"></script>
     <script src="assets/js/latex-generator.js"></script>
     <script src="assets/js/file-download.js"></script>
+    <script src="assets/js/overleaf.js"></script>
     <script src="assets/js/math-symbols.js"></script>
     <script src="assets/js/text-insertion.js"></script>
     <script src="assets/js/math-preview.js"></script>

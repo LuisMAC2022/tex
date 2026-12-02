@@ -1,0 +1,82 @@
+import test, { after } from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { cerrar, irAlPanel, omitir, sesionDePrueba } from "./navegador.mjs";
+
+after(cerrar);
+const urlA = "https://www.overleaf.com/project/0123456789abcdef01234567";
+const urlB = "https://www.overleaf.com/project/fedcba9876543210fedcba98";
+
+test("el vínculo válido se desactiva sin conexión y la descarga utiliza el nombre vinculado", { skip: omitir }, async t => {
+  const { pagina: p } = await sesionDePrueba(t);
+  await irAlPanel(p, "Documento");
+  await p.fill("#note-title", "Mi documento");
+  await irAlPanel(p, "Exportar");
+  await p.click("#overleaf-project > summary");
+  const linked = p.getByRole("link", { name: "Abrir proyecto vinculado" });
+  const create = p.getByRole("button", { name: "Crear proyecto en Overleaf" });
+  await p.fill("#overleaf-url", urlA + "?editor=1");
+  await p.locator("#overleaf-url-error").waitFor();
+  assert.equal(await linked.getAttribute("href"), null);
+  await p.fill("#overleaf-url", urlA);
+  assert.equal(await linked.getAttribute("href"), urlA);
+  assert.equal(await linked.getAttribute("target"), "_blank");
+  assert.equal(await linked.getAttribute("rel"), "noopener");
+
+  const setOnline = online => p.evaluate(online => {
+    Object.defineProperty(navigator, "onLine", { configurable: true, value: online });
+    window.dispatchEvent(new Event(online ? "online" : "offline"));
+  }, online);
+  await setOnline(false);
+  assert.ok(await create.isDisabled());
+  assert.ok(await linked.isDisabled());
+  assert.equal(await linked.getAttribute("href"), null);
+  await p.fill("#overleaf-file", "Tema Álgebra.TEX");
+  const download = p.waitForEvent("download");
+  await p.getByRole("button", { name: "Descargar .tex actualizado", exact: true }).click();
+  assert.equal((await download).suggestedFilename(), "tema-algebra.tex");
+  await setOnline(true);
+  assert.ok(await create.isEnabled());
+  assert.equal(await linked.getAttribute("href"), urlA);
+});
+
+test("el proyecto JSON y la recuperación conservan el vínculo propio de cada documento", { skip: omitir }, async t => {
+  const { pagina: p } = await sesionDePrueba(t);
+  await irAlPanel(p, "Documento");
+  await p.fill("#note-title", "Documento A");
+  await irAlPanel(p, "Exportar");
+  await p.click("#overleaf-project > summary");
+  await p.fill("#overleaf-url", urlA);
+  await p.fill("#overleaf-file", "apuntes-a.tex");
+  const download = p.waitForEvent("download");
+  await p.click("#export-project");
+  const project = JSON.parse(await readFile(await (await download).path(), "utf8"));
+  assert.equal(project.kind, "notas-latex-proyecto");
+  assert.deepEqual(project.current.overleaf, { url: urlA, file: "apuntes-a.tex" });
+
+  const other = {
+    ...project, documentId: "d87654321", versions: [],
+    current: { ...project.current, metadata: { ...project.current.metadata, title: "Documento B" },
+      overleaf: { url: urlB, file: "apuntes-b.tex" } },
+  };
+  await p.setInputFiles("#import-project", {
+    name: "documento-b.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(other)),
+  });
+  await irAlPanel(p, "Exportar");
+  await p.getByText(/Proyecto importado con respaldo/).waitFor();
+  assert.equal(await p.inputValue("#overleaf-url"), urlB);
+  assert.equal(await p.inputValue("#overleaf-file"), "apuntes-b.tex");
+
+  p.once("dialog", dialog => dialog.accept());
+  await p.getByRole("button", { name: /^Restaurar .*Antes de importar.*Documento A/ }).click();
+  await irAlPanel(p, "Exportar");
+  await p.getByText(/Versión restaurada\. Se guardó un respaldo/).waitFor();
+  assert.equal(await p.inputValue("#overleaf-url"), urlA);
+  assert.equal(await p.inputValue("#overleaf-file"), "apuntes-a.tex");
+
+  await p.reload();
+  await p.click("#recover-session");
+  await irAlPanel(p, "Exportar");
+  assert.equal(await p.inputValue("#overleaf-url"), urlA);
+  assert.equal(await p.inputValue("#overleaf-file"), "apuntes-a.tex");
+});

@@ -42,7 +42,7 @@ test("las opciones admiten claves y llaves equilibradas y rechazan caracteres de
 test("v8 conserva el estado y los v1 a v7 sin paquetes mantienen la misma salida", () => {
   for (let version = 1; version < 8; version++) {
     const draft = T.normalizeDraft({ version, ...lesson });
-    assert.equal(draft.version, 8);
+    assert.equal(draft.version, T.DRAFT_VERSION);
     assert.equal(draft.packages.declared.length, 0);
     assert.equal(T.generateLatex(draft), T.generateLatex(lesson));
   }
@@ -55,7 +55,7 @@ test("v8 conserva el estado y los v1 a v7 sin paquetes mantienen la misma salida
   assert.equal(T.generateLatex(restored.project.current), T.generateLatex(state));
   assert.match(T.describeDiff(T.diffDocuments(T.documentSnapshot(lesson), current)), /Paquetes cleveref/);
   assert.ok(T.validateProject({ ...project, current: { ...current, packages: packages(declared("babel")) } }).error);
-  assert.equal(T.normalizeDraft({ ...current, version: 9 }), null);
+  assert.equal(T.normalizeDraft({ ...current, version: T.DRAFT_VERSION + 1 }), null);
 });
 
 test("el catálogo reproducible indexa nombres de estilo y respeta el presupuesto", async () => {

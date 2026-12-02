@@ -114,3 +114,7 @@ Guardián: `tests/interfaz-tarjetas.test.js` → "mover y deshacer conserva la e
 Guardián: `tests/interfaz-tarjetas.test.js` → "mover y deshacer conserva la edición por id y el foco en móvil"
 
 La prueba comprueba la ruta después de ambas operaciones. [DEC-037](decisiones/DEC-037-acciones-y-edicion-de-bloques.md)
+
+### INV-016 — La exportación incluye el botón para crear un proyecto en Overleaf y su script
+Guardián: `tests/check-site.mjs` → "Falta el botón Crear proyecto en Overleaf"
+Guardián: `tests/check-site.mjs` → "Falta el script overleaf.js"

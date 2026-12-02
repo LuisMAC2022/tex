@@ -177,7 +177,6 @@
       panels.clear(); active = null; navigation.hidden = true;
       if (mode === "mobile") {
         preview.open = desktopPreview;
-        download.textContent = "Descargar .tex";
       }
       if (mode === "desktop") {
         delete doc.body.dataset.workspaceView;
@@ -231,7 +230,6 @@
         footer.before(marker); original.push({ node: footer, marker }); panels.get("export").append(footer);
       } else {
         navigation.hidden = false;
-        download.textContent = "Generar y descargar";
         try { preview.open = win.localStorage.getItem(previewKey) === "open"; } catch { preview.open = false; }
       }
       const previous = focused.closest?.('[role="tabpanel"]');
