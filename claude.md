@@ -971,3 +971,30 @@ desplazamiento de la lista, la ruta de la tarjeta y el anuncio de numeración.
 Verificación del cambio completo con TEX_UI_TESTS=required npm test: 399 pruebas
 aprobadas, cero fallos y cero omisiones. Pasaron el recorrido táctil corregido,
 los dos recorridos del teorema, la comprobación estructural del HTML y check:js.
+
+## O1 · Duda sobre el orden de carga
+
+El encargo pide cargar `overleaf-sync.js` como script clásico. En la base
+`01b4d90`, [INV-004](INVARIANTES.md#inv-004--el-navegador-carga-scripts-clásicos-nunca-módulos-es)
+vigila una lista exacta de scripts en `tests/check-site.mjs`. Ejecuté esa misma
+aserción con la lista original y con `overleaf-sync.js` insertado antes de
+`app.js`, sin editar el HTML ni la prueba. La primera pasó y la segunda falló
+con «faltan scripts o el orden de carga es incorrecto».
+
+La sección 0.3 del encargo indica detenerse al encontrar esta contradicción.
+¿Se autoriza añadir los nuevos scripts a la lista esperada conforme entre cada
+paquete, conservando la comparación exacta y el orden de dependencias? Las
+aserciones que exigen el botón y `overleaf.js` seguirían vigentes.
+
+También queda una decisión para T1. [INV-009](INVARIANTES.md#inv-009--el-preámbulo-conserva-el-núcleo-y-carga-paquetes-autorizados-una-sola-vez)
+exige una declaración habilitada y validada para los paquetes distintos de
+`natbib` y `hyperref`. T1 pide activar `booktabs` por el contenido de la tabla.
+¿Se autoriza incorporar `booktabs` a las activaciones por contenido de INV-009?
+
+`app.js`: 88 923 bytes antes y después. O1, O2, O3, R1, T1 y T2 quedan
+pendientes. No se añadieron pruebas ni decisiones. En la base pasaron la
+comprobación estructural y las cuatro pruebas unitarias de Overleaf. La suite
+obligatoria de la base registró 313 pruebas aprobadas, 91 fallidas y una
+omitida. Playwright no encontró su Chromium y el lanzador del sistema tampoco
+pudo ejecutar su binario. `pdflatex` no encontró su formato. Overleaf real,
+Android físico y TalkBack quedan sin verificar.
