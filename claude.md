@@ -1053,7 +1053,7 @@ Se pueden copiar fragmentos y marcar grupos revisados durante la sesión.
 La aplicación no incorpora las ediciones del LaTeX. El ancla de DEC-038
 registra esa regla.
 
-`app.js`: 87 702 → 87 619 bytes. Añadidas tres pruebas de Node y un recorrido
+`app.js`: 87 702 → 87 608 bytes. Añadidas tres pruebas de Node y un recorrido
 de Chromium. Pasaron 322 pruebas locales de Node sin interfaz ni PDF, la
 comprobación estructural y la sintaxis. La suite completa local quedó
 pendiente por Chromium y pdfLaTeX. Overleaf real, Android físico y TalkBack
@@ -1068,7 +1068,7 @@ previsualiza matemáticas y admite selección múltiple con teclado. La
 asignación de etiquetas y la inserción se guardan como un solo cambio
 estructural. Se comparte la lógica de referencia con el autocompletado.
 
-`app.js`: 87 608 → 87 457 bytes. Tres pruebas de Node cubren destinos,
+`app.js`: 87 608 → 87 447 bytes. Tres pruebas de Node cubren destinos,
 búsqueda, etiquetas, comandos y citas. Dos recorridos de Chromium ejercitan
 el cursor y el deshacer en portátil y Pixel 7. Pasaron las 325 pruebas
 locales de Node sin interfaz ni PDF, estructura y sintaxis. La suite
@@ -1112,3 +1112,12 @@ recorridos de interfaz y una compilación de tres variables. Pasaron las
 local no dispone de los ejecutables configurados de Chromium y pdfLaTeX.
 No se añadieron decisiones ni invariantes. Overleaf real, Android físico
 y TalkBack siguen pendientes en la revisión manual.
+
+O3 y R1 pasaron la suite completa en las ejecuciones
+[46792759141](https://github.com/LuisMAC2022/tex/actions/runs/46792759141) y
+[46794323581](https://github.com/LuisMAC2022/tex/actions/runs/46794323581).
+En T2 se repitieron con Chromium local los siete recorridos de referencias,
+tablas y tablas de verdad. La primera ejecución de T2 encontró que la acción
+nueva empujaba el campo Contenido a 215 px. Al moverla a la fila de acciones,
+las dos pruebas de geometría en portátil volvieron a pasar con el campo a
+139 px. El menú de tipos del teléfono mantiene la acción y pasa su recorrido.

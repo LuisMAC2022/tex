@@ -1005,8 +1005,9 @@ body.writing-focus #workspace-export { display: none; }
   #table-toolbar { display: none; }
 }
 
-.type-picker-controls { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.type-picker-controls select { flex: 1; }
+@media (pointer: coarse) {
+  .block-editor .truth-desktop-entry { display: none; }
+}
 #truth-dialog {
   width: min(100% - 2rem, 34rem);
   max-block-size: calc(100dvh - 2rem);

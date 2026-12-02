@@ -64,7 +64,7 @@
             <p id="tray-summary" class="block-target" hidden></p>
             <p class="field" id="native-type-field">
               <label for="block-type">Tipo de bloque</label>
-              <span class="type-picker-controls"><select id="block-type" name="blockType">
+              <select id="block-type" name="blockType">
                 <option value="text">Texto</option>
                 <option value="equation">Ecuación destacada</option>
                 <option value="math-inline">Expresión matemática en línea</option>
@@ -80,8 +80,6 @@
                 <option value="image">Imagen</option>
                 <option value="table">Tabla</option>
               </select>
-                <button id="open-truth-table" class="secondary" type="button" data-action-id="truth.open" aria-haspopup="dialog">Tabla de verdad</button>
-              </span>
             </p>
             <p class="field" id="native-title-field"><label for="block-title">Título del bloque (opcional)</label><input id="block-title" name="blockTitle" type="text"></p>
             <details id="label-fields" hidden>
@@ -196,6 +194,7 @@
               <li><button id="add-block" disabled type="button"><span id="add-block-label">Añadir bloque</span><kbd id="add-block-key" aria-hidden="true" hidden></kbd></button></li>
               <li><button id="paste-block" class="secondary" type="button" hidden>Pegar bloque</button></li>
               <li><button id="cancel-edit" class="secondary" type="button" hidden>Cancelar edición</button></li>
+              <li class="truth-desktop-entry"><button id="open-truth-table" class="secondary" type="button" data-action-id="truth.open" aria-haspopup="dialog">Tabla de verdad</button></li>
             </menu>
             <button type="button" class="secondary" id="return-card" hidden>Volver a la estructura</button>
             <p id="session-status" role="status"></p>
