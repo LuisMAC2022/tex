@@ -51,7 +51,7 @@
   function renderBlockPreview(container, block, context) {
     const cacheable = context.structure && T.blockType(block.type)?.kind !== "image";
     const depthKey = listDepthForPath(context.parentPath);
-    const key = JSON.stringify([block.type, block.listFormat, block.content, block.table, depthKey, previewVersion]);
+    const key = JSON.stringify([block.type, block.listFormat, block.content, block.table, block.graphic, depthKey, previewVersion]);
     const cached = cacheable && structurePreviewCache.get(key);
     if (cached) { container.replaceChildren(cached.node.cloneNode(true)); return cached.analysis; }
     const renderer = previewRenderers.get(T.blockType(block.type)?.kind);
@@ -1382,6 +1382,7 @@
     remember: table => rememberChange(focusId(), state(), { ...T.fieldSnapshot(blockContent), stamp: referenceStamp(),
       label: blockLabelField.value, table }),
   });
+  T.bindGraphicEditor(document, blockFieldHooks, previewRenderers, scheduleEditorPreview);
   blockFieldHooks.push(tableEditor);
   previewRenderers.set("table", tableEditor.renderPreview);
   const openTruth = T.createTruthDialog(document, { announce, apply(table, original) {
@@ -1458,7 +1459,7 @@
     blockContent.value = typeof editor.content === "string" ? editor.content : "";
     const paths = { editing: Array.isArray(editor.editingPath) ? editor.editingPath : [], parent: Array.isArray(editor.parentPath) ? editor.parentPath : [] };
     if (paths.parent.length && !T.acceptsChildren(T.blockAtPath(blocks, paths.parent)?.type)) paths.parent = [];
-    for (const hook of blockFieldHooks) hook.fill?.({ ...(editor.image || {}), table: editor.table?.table, cell: editor.table, label: editor.label, type: $("#block-type").value });
+    blockForm.restoreFields(editor);
     renderBlocks(); setEditorTarget(paths); saveSession(); renderEditorPreview(); focusBlockContent();
     $("#autosave-banner").hidden = true;
     paintVersions(knownVersions); $("#session-status").textContent = "Sesión recuperada"; announce(T.session.recovered(editor));

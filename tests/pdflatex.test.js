@@ -181,3 +181,17 @@ test("pdflatex compila una tabla de verdad de tres variables", optionalPdfText, 
   assert.match(text, /Tabla de verdad/);
   assert.match(text, /V\s+V\s+V\s+V\s+V/);
 });
+
+test("pdfLaTeX compila TikZ literal en raíz y anidado con dos etiquetas de figura", {
+  skip: optional.skip || (spawnSync("kpsewhich", ["tikz.sty"]).status !== 0 && "tikz.sty no está instalado"),
+}, async () => {
+  const draw = String.raw`\begin{tikzpicture}\draw (0,0) -- (1,1);\end{tikzpicture}`;
+  const fig = {type:"graphic", graphic:{schema:1}, content:draw};
+  const aux = await compileTwice({ metadata:{title:"Gráficos"}, blocks:[
+    {...fig, title:"Diagonal", label:"fig:primera"},
+    {type:"theorem", content:"Una figura dentro del teorema.", children:[{...fig, label:"fig:segunda"}]},
+    {type:"text", content:String.raw`Véanse \ref{fig:primera} y \ref{fig:segunda}.`},
+  ], packages:{rules:1, engine:"pdflatex", native:{}, files:[], declared:[{id:"tikz", source:"ctan", enabled:true, options:[]}]} });
+  assert.match(aux, /\\newlabel\{fig:primera\}\{\{1\}/);
+  assert.match(aux, /\\newlabel\{fig:segunda\}\{\{2\}/);
+});

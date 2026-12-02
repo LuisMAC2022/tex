@@ -203,6 +203,13 @@
 - el preámbulo emite la profundidad y el contador padre solo cuando se configuran
 - buildDocument ensambla partes y conserva el cuerpo literal
 
+## `tests/graphics.test.js` — 4 pruebas
+
+- el bloque TikZ conserva código, bibliotecas, etiqueta y posición en el mapa
+- un gráfico no flota dentro de un teorema y comparte numeración con imágenes
+- migrar un documento v10 no altera su TeX; las copias del gráfico son profundas
+- los paquetes faltantes y bibliotecas inválidas bloquean exportación desde el editor
+
 ## `tests/identificadores.test.js` — 3 pruebas
 
 - los identificadores de bloque son únicos en todo el árbol
@@ -289,6 +296,10 @@
 ## `tests/interfaz-foco-movil.test.js` — 1 pruebas
 
 - editar permite guardar y volver a la misma tarjeta, y el menú táctil recibe el foco
+
+## `tests/interfaz-graficos.test.js` — 1 pruebas
+
+- TikZ libre: alta, advertencia y descarga con autorización
 
 ## `tests/interfaz-informe.test.js` — 2 pruebas
 
@@ -496,7 +507,7 @@
 - los avisos respetan comentarios y detectan referencias múltiples y rangos
 - el registro local reconoce diagnósticos y el mapa conserva la salida original
 
-## `tests/pdflatex.test.js` — 10 pruebas
+## `tests/pdflatex.test.js` — 11 pruebas
 
 - pdflatex compila los fragmentos radiales y el enlace en un documento
 - pdflatex confirma los números de cada destino tras dos compilaciones
@@ -508,6 +519,7 @@
 - pdflatex incluye un estilo incrustado y compila su comando
 - pdflatex compila tablas booktabs y de rejilla y cleveref imprime tabla 1
 - pdflatex compila una tabla de verdad de tres variables
+- pdfLaTeX compila TikZ literal en raíz y anidado con dos etiquetas de figura
 
 ## `tests/radial.test.js` — 6 pruebas
 
@@ -668,4 +680,4 @@ No usa `node:test`: es un script con 54 aserciones sobre `index.html` (doctype, 
 
 ---
 
-442 pruebas con `node:test` más la comprobación estructural.
+448 pruebas con `node:test` más la comprobación estructural.

@@ -23,7 +23,7 @@
   }
 
   function blockIsEmitted(block) {
-    return Boolean(block && (block.type === "table" || String(block.content === undefined ? "" : block.content).trim() ||
+    return Boolean(block && (block.type === "table" || block.type === "graphic" && block.graphic?.mode === "structured" || String(block.content === undefined ? "" : block.content).trim() ||
       (Array.isArray(block.children) && block.children.some(blockIsEmitted))));
   }
 

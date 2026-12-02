@@ -1146,3 +1146,8 @@ body.writing-focus #workspace-export { display: none; }
   #thumb-add { border-radius: var(--radius-control); }
   #thumb-prev, #thumb-next { font-variant-emoji: text; }
 }
+
+.graphic-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .65rem; }
+.graphic-fields label { min-inline-size: 0; }
+#graphic-editor > details { padding: .5rem; border: 1px solid var(--border-soft); border-radius: var(--radius-panel); }
+#graphic-editor p { margin-block: .5rem; }

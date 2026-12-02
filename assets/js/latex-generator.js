@@ -118,6 +118,7 @@
       }
       return withChildren(lines.filter(Boolean).join("\n"));
     }
+    if (type.kind === "graphic") return withChildren(TexNotes.graphicToLatex(block, floatingImage(context)));
     if (type.kind === "table") return withChildren(TexNotes.tableToLatex(block, floatingImage(context)));
     if (type.kind === "list") {
       return TexNotes.outlineToLatex(outline, depthContext, withChildren);
@@ -185,6 +186,7 @@
       macrosToPreamble(macros),
       hasTables ? "\\addto\\captionsspanish{\\renewcommand{\\tablename}{Tabla}}" : "",
       tableNames,
+      ...TexNotes.graphicPreamble(blocks, plan.packages.map(pkg => pkg.id)),
       levels === TexNotes.DEFAULT_NUMBERED_LEVELS ? "" : `\\setcounter{secnumdepth}{${levels}}`,
       "% Los entornos siguientes se derivan de la tabla de tipos de bloque.",
       buildTheoremDefs(theoremsBySection),
@@ -214,6 +216,7 @@
   }
 
   function generateLatex(state = {}, options = {}) {
+    if (options.safe && TexNotes.graphicExportProblem(state, true)) throw new Error(TexNotes.graphicExportProblem(state, true));
     const { macros, blocks, references, bibliography, numbering, packages } = state;
     const info = TexNotes.citationInfo(state);
     return TexNotes.buildDocument({

@@ -206,6 +206,11 @@
       }
       siblings = parent.children || [];
     }
+    if (block.type === "graphic") {
+      const active = options.activePackages || new Set(TexNotes.normalizePackages(options.packages).declared
+        .filter(pkg => pkg.enabled && pkg.source === "ctan").map(pkg => pkg.id));
+      return TexNotes.graphicIssues(block, active);
+    }
     if (block.type === "table") {
       const table = TexNotes.normalizeTable(block.table);
       return [...TexNotes.tableCellWarnings(table), ...table.rows.flatMap((row, r) => row.flatMap((cell, c) =>

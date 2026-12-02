@@ -29,7 +29,7 @@ test("el nombre descargable es portable y tiene alternativa", () => { assert.equ
 
 test("la tabla declara los tipos del temario en el orden de la interfaz", () => {
   assert.deepEqual(BLOCK_TYPES.map((type) => type.id),
-    ["text", "equation", "math-inline", "definition", "theorem", "proposition", "proof", "example", "note", "itemize", "enumerate", "bibliography", "image", "table"]);
+    ["text", "equation", "math-inline", "definition", "theorem", "proposition", "proof", "example", "note", "itemize", "enumerate", "bibliography", "image", "table", "graphic"]);
 });
 test("un tipo desconocido no rompe la generación y cae en texto", () => {
   assert.equal(blockToLatex({ type: "inexistente", content: "Hola & adiós" }), "Hola & adiós");

@@ -84,6 +84,7 @@
                 <option value="bibliography">Bibliografía (IEEE)</option>
                 <option value="image">Imagen</option>
                 <option value="table">Tabla</option>
+                <option value="graphic">Gráfico TikZ</option>
               </select>
             </p>
             <p class="field" id="native-title-field"><label for="block-title">Título del bloque (opcional)</label><input id="block-title" name="blockTitle" type="text"></p>
@@ -98,6 +99,21 @@
               </div>
             </details>
             <small id="proof-help" hidden>En Demostración, el título opcional sustituye al encabezado Demostración en el PDF.</small>
+            <div id="graphic-editor" hidden>
+              <p id="graphic-instructions">En Contenido, escribe un entorno <code>tikzpicture</code> completo. Overleaf lo compila; el navegador no ejecuta el código.</p>
+              <details>
+                <summary>Disposición y bibliotecas TikZ</summary>
+                <div class="graphic-fields">
+                  <label>Ancho del contenedor (%) <input id="graphic-width" type="number" min="20" max="100" step="1" value="80"></label>
+                  <label>Alineación <select id="graphic-align"><option value="left">Izquierda</option><option value="center" selected>Centro</option><option value="right">Derecha</option></select></label>
+                  <label>Posición flotante <input id="graphic-placement" value="htbp" pattern="[htbp!]{1,5}" title="Usa letras h, t, b, p o el signo !"></label>
+                  <label class="check-field"><input id="graphic-use-pgfplots" type="checkbox"> Usa PGFPlots</label>
+                  <label>Bibliotecas de TikZ <input id="graphic-tikz-libraries" aria-describedby="graphic-library-help" spellcheck="false"></label>
+                  <label>Bibliotecas de PGFPlots <input id="graphic-pgfplots-libraries" aria-describedby="graphic-library-help" spellcheck="false"></label>
+                </div>
+                <small id="graphic-library-help"></small>
+              </details>
+            </div>
             <section id="table-editor" aria-label="Editor de tabla" hidden>
               <div class="table-options">
                 <label for="table-rules">Bordes</label>
@@ -656,6 +672,7 @@
     <script src="assets/js/packages/search.js"></script>
     <script src="assets/js/packages/log.js"></script>
     <script src="assets/js/table-model.js"></script>
+    <script src="assets/js/graphics/model.js"></script>
     <script src="assets/js/block-tree.js"></script>
     <script src="assets/js/outline.js"></script>
     <script src="assets/js/build-document.js"></script>
@@ -704,6 +721,7 @@
   <script src="assets/js/suggestion-list.js"></script>
   <script src="assets/js/move-dialog.js"></script>
     <script src="assets/js/packages/manager.js"></script>
+  <script src="assets/js/graphics/editor.js"></script>
   <script src="assets/js/table-editor.js"></script>
   <script src="assets/js/truth-table.js"></script>
   <script src="assets/js/app.js"></script>

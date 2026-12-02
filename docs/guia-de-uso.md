@@ -746,3 +746,17 @@ En **Problemas de compilación**, pega el registro desde Overleaf. Los diagnóst
 reconocidos ofrecen acceso al paquete y, cuando la línea coincide con el código
 generado, al bloque. **Descargar .tex en modo seguro** conserva los paquetes
 básicos y los condicionales.
+
+
+## Gráficos TikZ
+
+Elige «Gráfico TikZ» o escribe `/tikz` en un campo vacío. Escribe el entorno
+`tikzpicture` completo en «Contenido». El título del bloque es el pie y puedes
+añadir una etiqueta `fig:`. En «Disposición y bibliotecas TikZ» configura la
+caja, el flotante y las bibliotecas. Una caja angosta no reduce la escala del
+código libre; ajusta sus unidades dentro del entorno.
+
+Autoriza **tikz** en «Gestionar paquetes». Autoriza también **pgfplots**
+si usas un eje o declaras una de sus bibliotecas. La comprobación previa
+indica lo que falta. El archivo normal y el proyecto de Overleaf conservan
+la figura; la descarga en modo seguro queda bloqueada.

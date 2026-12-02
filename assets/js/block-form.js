@@ -131,6 +131,10 @@
         image: blockFieldHooks.find(hook => hook.appliesTo?.("image"))?.read("image"),
       }, ...blockFieldHooks.map(hook => hook.session?.(selected)));
     }
-    return { followEdit, sessionDraft, refresh, dispose: () => events.abort(), focusType, showTitle, pickType, loadBlockEditor, editorTarget, setEditorTarget, clearBlockFields, resetBlockEditor, selectBlockType };
+    function restoreFields(editor) {
+      for (const hook of blockFieldHooks) hook.fill?.({ ...(editor.image || {}), table: editor.table?.table,
+        cell: editor.table, graphic: editor.graphic, label: editor.label, type: type.value });
+    }
+    return { restoreFields, followEdit, sessionDraft, refresh, dispose: () => events.abort(), focusType, showTitle, pickType, loadBlockEditor, editorTarget, setEditorTarget, clearBlockFields, resetBlockEditor, selectBlockType };
   };
 })(globalThis.TexNotes);

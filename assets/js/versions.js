@@ -70,7 +70,7 @@
       if (!old) { result.added.push(info); continue; }
       if (old.parent!==entry.parent || old.position!==entry.position) result.moved.push({...info,
         from:{parent:old.parent,position:old.position},to:{parent:entry.parent,position:entry.position}});
-      const fields=["type","title","content","options","listFormat","label","table"].filter(k=>!equal(old.block[k],block[k]));
+      const fields=["type","title","content","options","listFormat","label","table","graphic"].filter(k=>!equal(old.block[k],block[k]));
       if (fields.length) result.modified.push({...info,fields,
         ...(fields.includes("content") ? {lines:diffLines(old.block.content,block.content)} : {}),
         ...(fields.includes("table") ? {table:tableDifferences(old.block.table, block.table)} : {})});
@@ -100,7 +100,7 @@
       for (const item of diff[key]) {
         lines.push(label+" · "+(item.title || T.blockLabel(item.type))+" ("+item.id+")");
         if (item.from) lines.push("  "+(item.from.parent||"Raíz")+" · "+(item.from.position+1)+" → "+(item.to.parent||"Raíz")+" · "+(item.to.position+1));
-        if (item.fields) lines.push("  "+item.fields.map(k=>({title:"título",type:"tipo",content:"contenido",options:"opciones",listFormat:"formato de lista",label:"etiqueta",table:"tabla"})[k]).join(", "));
+        if (item.fields) lines.push("  "+item.fields.map(k=>({title:"título",type:"tipo",content:"contenido",options:"opciones",listFormat:"formato de lista",label:"etiqueta",table:"tabla",graphic:"gráfico"})[k]).join(", "));
         for (const change of item.table || []) lines.push("  " + change);
         if (item.lines?.truncated) lines.push("  Diferencia por líneas omitida por tamaño.");
         for (const line of item.lines?.changes||[]) lines.push("  "+(line.kind==="added"?"+ ":"− ")+line.line+" "+line.text);

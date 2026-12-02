@@ -360,7 +360,7 @@ También siguen pendientes el **modelo de documento de tres niveles** (Unidad �
 
 La interfaz para el teléfono incluye barra del pulgar, menús contextuales, selección por alcance y versiones con archivo de proyecto. La revisión con Android real sigue en `docs/revision-manual.md`.
 
-Quedan expresamente fuera por ahora: TeX en WASM, TikZ/PGFPlots, paleta de comandos, buscar y reemplazar, infraestructura de sincronización y reimportación del estado desde el `.tex`. La ejecución de Python está sin decidir y no forma parte de ese encargo.
+Quedan expresamente fuera por ahora: TeX en WASM, paleta de comandos, buscar y reemplazar, infraestructura de sincronización y reimportación del estado desde el `.tex`. La ejecución de Python está sin decidir y no forma parte de ese encargo.
 
 ### Sistema de documentación
 
@@ -453,3 +453,12 @@ El esquema v6 guarda `references` y `bibliography` en el documento, las instant�
 | `includeUncited` | Al activarlo se imprimen también los libros sin citas. En IEEE se añaden al final en el orden del panel. |
 
 `\citep` inserta una cita entre paréntesis y `\citet` integra el autor en la frase. La lista generada ocupa el final del cuerpo y se omite cuando está vacía. Dos compilaciones con pdfLaTeX resuelven las referencias.
+
+
+### Gráficos TikZ
+
+`graphic` (esquema de borrador v11) conserva el código libre de un entorno
+`tikzpicture` y sus requisitos en `graphic`. El título actúa como pie y las
+etiquetas `fig:` comparten el contador de las imágenes. Autoriza TikZ y, si
+se usa, PGFPlots en el gestor. El navegador no compila código libre y el modo
+seguro no exporta documentos con gráficos.

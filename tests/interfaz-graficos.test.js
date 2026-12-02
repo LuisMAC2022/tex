@@ -1,0 +1,31 @@
+import assert from "node:assert/strict";
+import test, { after } from "node:test";
+import { cerrar, omitir, desplegar, sesionDePrueba } from "./navegador.mjs";
+
+after(cerrar);
+for (const device of [undefined, "Pixel 7"]) test("TikZ libre: alta, advertencia y descarga con autorización" + " · " + (device || "portátil"), {skip: omitir}, async t => {
+  const {pagina:p} = await sesionDePrueba(t, device);
+  await p.click(device ? "#tab-document" : "#workspace-document");
+  await p.fill("#note-title", "Una figura");
+  await p.click(device ? "#tab-write" : "#workspace-write");
+  await p.selectOption("#block-type", "graphic");
+  const raw = String.raw`\begin{tikzpicture}\draw (0,0) -- (1,1);\end{tikzpicture}`;
+  await p.fill("#block-content", raw);
+  await p.click(device ? "#thumb-add" : "#add-block");
+  assert.equal(await p.locator("#block-list article").count(), 1);
+  await p.click(device ? "#tab-document" : "#workspace-export");
+  await p.click("#download-tex");
+  assert.match(await p.locator("#app-status").textContent(), /autorizar.*tikz/i);
+  await desplegar(p, "#export-options");
+  await p.click("#open-packages");
+  await p.fill("#package-query", "tikz");
+  await p.locator('[role="option"]').filter({hasText:/^tikz ·/}).click();
+  await p.getByRole("switch", {name:"Activar tikz", exact:true}).check();
+  await p.getByRole("dialog", {name:"Paquetes"}).getByRole("button", {name:"Cerrar", exact:true}).click();
+  const download = p.waitForEvent("download");
+  await p.click("#download-tex");
+  assert.match((await download).suggestedFilename(), /\.tex$/);
+  assert.ok((await p.locator("#latex-output").inputValue()).includes(raw));
+  await p.click("#download-safe");
+  assert.match(await p.locator("#app-status").textContent(), /modo seguro desactiva TikZ/);
+});

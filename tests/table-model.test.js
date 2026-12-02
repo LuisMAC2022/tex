@@ -50,7 +50,7 @@ test("el borrador v9 migra a v10 y la tabla se sanea y se conserva en el histori
     } }] };
   const normalized = T.normalizeDraft(raw);
   const table = normalized.blocks[0].table;
-  assert.equal(normalized.version, 10);
+  assert.equal(normalized.version, T.DRAFT_VERSION);
   assert.equal(normalized.migratedFrom, 9);
   assert.equal(table.columns[0].ruleBefore, true);
   assert.equal(table.columns[1].align, "l");

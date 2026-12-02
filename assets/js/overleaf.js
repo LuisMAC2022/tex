@@ -107,6 +107,8 @@
     }
 
     doc.querySelector("#download-safe").addEventListener("click", () => {
+      const problem = T.graphicExportProblem(state(), true);
+      if (problem) { announce(problem); return; }
       const snapshot = prepare();
       if (snapshot) T.downloadTex(T.generateLatex(snapshot, { safe: true }), snapshot.metadata.title + " - modo seguro");
     });

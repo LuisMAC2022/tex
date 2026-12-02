@@ -18,12 +18,16 @@
         reason: declaration ? "declarado" : pkg.tier === "core" ? "núcleo" : "contenido" });
     }
     const custom = active.filter(entry => entry.source !== "native").map(entry => ({ ...entry, reason: "declarado" }));
+    const graphics = T.flattenBlocks(state.blocks).some(({block}) => block.type === "graphic" && T.blockIsEmitted(block))
+      ? ["tikz", "pgfplots"].flatMap(id => custom.filter(pkg => pkg.id === id && pkg.source === "ctan")) : [];
+    const remainder = custom.filter(pkg => !graphics.includes(pkg));
     return {
       packages: [
         ...plan.filter(pkg => ["core", "bibliography", "tables"].includes(pkg.slot)),
-        ...custom.filter(pkg => pkg.slot === "beforeLinks"),
+        ...graphics,
+        ...remainder.filter(pkg => pkg.slot === "beforeLinks"),
         ...plan.filter(pkg => pkg.slot === "links"),
-        ...custom.filter(pkg => pkg.slot === "afterLinks"),
+        ...remainder.filter(pkg => pkg.slot === "afterLinks"),
         ...plan.filter(pkg => pkg.slot === "afterLinks"),
       ],
       files: settings.files.filter(file => custom.some(pkg => pkg.file === file.id)),

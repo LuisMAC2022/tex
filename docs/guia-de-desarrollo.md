@@ -671,3 +671,9 @@ campos en todos los paneles. Para llevar el foco por código a un campo dentro
 de una sección plegada, usa `focusTarget` del controlador de paneles: abre sus
 divulgaciones antes de enfocar. En móvil, conserva el botón del formulario como
 respaldo si la acción equivalente de la barra del pulgar no está disponible.
+
+
+`graphics/model.js` normaliza el campo `graphic`, valida la envoltura de TikZ
+libre y declara sus requisitos al generador. `graphics/editor.js` monta los
+controles a través de los hooks de bloque y vista previa. Las figuras son hojas,
+se guardan desde v11 y comparten el contador con las imágenes.

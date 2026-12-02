@@ -41,6 +41,7 @@
   function counterForEnvironment(name) {
     if (numberedMath.has(name)) return "equation";
     if (name === "table") return "table";
+    if (name === "figure") return "image";
     return T.BLOCK_TYPES.find(type => type.labelPrefix && type.environment === name)?.id;
   }
 
@@ -59,12 +60,16 @@
       if (type.kind === "equation" && ((!label && !includeUnlabeled) || !block.content?.trim())) continue;
       if (type.kind === "image" && (!block.content?.trim() || !(includeUnlabeled || label || (T.floatingImage(context) && block.title?.trim())))) continue;
       if (type.kind === "table" && !(includeUnlabeled || label || (T.floatingImage(context) && block.title?.trim()))) continue;
-      const count = (counters.get(type.id) || 0) + 1;
-      counters.set(type.id, count);
+      if (type.kind === "graphic" && !(includeUnlabeled || label || block.title?.trim())) continue;
+      const counter = type.kind === "graphic" ? "image" : type.id;
+      const count = (counters.get(counter) || 0) + 1;
+      // Una figura sin etiqueta ni pie puede aparecer en el selector,
+      // pero no consume un número hasta recibir uno de los dos.
+      if (type.kind !== "graphic" || label || block.title?.trim()) counters.set(counter, count);
       const number = outline?.get(T.pathToKey(path)) ?? count;
       if (label || includeUnlabeled) targets.push({ label, typeId: type.id, word: type.heading, number, path, title: block.title || "" });
     }
-    for (const target of targets) if (uncertain.has(target.typeId)) target.number = null;
+    for (const target of targets) if (uncertain.has(target.typeId === "graphic" ? "image" : target.typeId)) target.number = null;
     return targets;
   }
 
@@ -81,7 +86,7 @@
     }
     for (const { block, path, type } of emittedBlocks(state)) {
       const label = T.labelOf(block);
-      if (label && (type.kind === "theorem" || type.kind === "table" || block.content?.trim())) define(label, type.id, block, path, 0);
+      if (label && (type.kind === "theorem" || type.kind === "table" || type.kind === "graphic" || block.content?.trim())) define(label, type.id, block, path, 0);
       const environments = [];
       for (const { name, arg, second, index } of documentCommands(block)) {
         if (name === "begin" && arg) environments.push(arg);

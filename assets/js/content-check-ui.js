@@ -17,6 +17,12 @@
       title.removeAttribute("aria-invalid");
       const snapshot = state();
       for (const hook of beforeGenerateHooks) hook(snapshot);
+      const graphicProblem = T.graphicExportProblem(snapshot);
+      if (graphicProblem) {
+        output.value = "";
+        announce("No se generó el documento: " + graphicProblem);
+        return null;
+      }
       output.value = T.generateLatex(snapshot);
       return snapshot;
     }
@@ -131,7 +137,7 @@
       }
       files.render(documentState);
       resultContentCheck.hidden = false;
-      if (total) document.defaultView.queueMicrotask(() => deps.announce(`Documento generado. ${found}.`));
+      if (total && !T.graphicExportProblem(documentState)) document.defaultView.queueMicrotask(() => deps.announce(`Documento generado. ${found}.`));
     });
 
     // Las rutas del resumen solo identifican el árbol con el que se generó.
