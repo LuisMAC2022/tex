@@ -179,3 +179,11 @@ En Android real, comprobar un aviso con TalkBack y copiar el informe con el tecl
    originales y confirma el reemplazo de cada uno. Compila y comprueba que se
    ve el cambio. Verifica también que el `notas.json` actualizado se puede
    importar con Importar proyecto.
+5. En Overleaf, vuelve a descargar la fuente como ZIP. En otro dispositivo,
+   abre el panel del proyecto vinculado en la app, pulsa Traer de Overleaf y
+   selecciona el ZIP. Comprueba que se ofrece importar la copia editable.
+   Importa y comprueba el contenido y el respaldo anterior en Versiones.
+6. En el primer dispositivo, pulsa Comprobar Overleaf dentro de Actualizar
+   en Overleaf y elige el mismo ZIP. Comprueba que la app muestra el archivo
+   principal y enumera las imágenes o archivos bibliográficos adicionales
+   que tenga el proyecto.

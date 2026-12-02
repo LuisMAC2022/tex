@@ -1017,3 +1017,25 @@ además de la revisión estructural y de sintaxis. La suite obligatoria local
 registró 315 aprobadas, 91 fallidas y una omitida. Faltan el binario de
 Chromium y la configuración del formato de pdfLaTeX. Overleaf real, Android
 físico y TalkBack quedan pendientes en la revisión manual.
+
+### O2 · Traer la fuente de Overleaf
+
+O1 quedó validado en GitHub Actions con Chromium y pdfLaTeX en la
+[ejecución 46790329026](https://github.com/LuisMAC2022/tex/actions/runs/46790329026).
+Mover el botón al panel de vínculo resolvió el fallo de altura del editor
+sin modificar la prueba.
+
+O2 lee ZIP o el par de archivos, selecciona el LaTeX principal, enumera
+archivos adicionales y compara estados separados de las ediciones LaTeX.
+El ingreso reutiliza el respaldo de importación. Cuando se conservan cambios
+locales, guarda el estado de Overleaf como versión de respaldo. Si se toma
+la copia de Overleaf, registra ese estado y su recibo para la comparación
+siguiente.
+
+`app.js`: 88 263 → 87 702 bytes. Cuatro pruebas de Node cubren ZIP, entrada
+y comparación. Dos recorridos de interfaz, en portátil y Pixel 7, conservan
+la copia descartada en el historial. Pasaron 319 pruebas locales de Node
+sin interfaz ni PDF, la revisión estructural y de sintaxis. La suite
+obligatoria local conserva los bloqueos de Chromium y pdfLaTeX. No se
+crearon decisiones ni invariantes en O2. El ZIP descargado desde Overleaf
+real, Android físico y TalkBack siguen pendientes de revisión manual.

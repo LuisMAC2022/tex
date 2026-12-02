@@ -235,6 +235,11 @@ ISO del envío, `archivo` identifica el documento principal y `tex` conserva
 el texto exacto enviado. Cada envío guarda una versión local y un recibo
 por documento fuera del estado editable.
 
+Traer de Overleaf lee el ZIP de fuentes o el par de archivos. El panel
+compara la copia editable y detecta ediciones del LaTeX por separado. Si
+hay dos copias con cambios, se conserva la elegida y se respalda la otra.
+El panel lista los archivos adicionales presentes en el ZIP.
+
 ## Comprobación previa a Overleaf
 
 El editor señala posibles errores de LaTeX bajo «Contenido» después de la misma

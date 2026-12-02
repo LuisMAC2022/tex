@@ -194,8 +194,56 @@
     }));
     if (!visible.length) { const li=document.createElement("li"); li.textContent="Todavía no hay versiones."; list.append(li); }
   }
+  function versionStorageStatus(element) {
+    const win = element.ownerDocument.defaultView;
+    let persistenceRequest = null;
+    return async function reportStorage(store, request=false) {
+      if (request && !persistenceRequest) {
+        persistenceRequest = Promise.resolve().then(()=>win.navigator.storage?.persist?.()).catch(()=>false);
+      }
+      let persistent=false, estimate={};
+      try { persistent=Boolean(persistenceRequest ? await persistenceRequest : await win.navigator.storage?.persisted?.()); } catch {}
+      try { estimate=(await win.navigator.storage?.estimate?.()) || {}; } catch {}
+      const usage = Number.isFinite(estimate.usage) ? " Uso: " + (estimate.usage/1048576).toFixed(1) + " MiB" +
+        (Number.isFinite(estimate.quota) ? " de " + (estimate.quota/1048576).toFixed(1) : "") + "." : "";
+      const storageNotice = store.notice ? store.notice + " " : "";
+      const localLimit = store.kind === "localStorage"
+        ? `IndexedDB no disponible. Se usa localStorage (${store.limit} versiones automáticas por documento). `
+        : "";
+      const persistenceStatus = persistent
+        ? "Almacenamiento persistente concedido."
+        : "Sin almacenamiento persistente confirmado. Exporta el proyecto con regularidad.";
+      element.textContent = storageNotice + localLimit + persistenceStatus + usage;
+    }
+  }
+
+  function bindProjectImport(field, apply, status) {
+    field.addEventListener("change", async () => {
+      const file = field.files[0];
+      if (!file) return;
+      field.value = "";
+      let checked;
+      try { checked = validateProject(await file.text()); }
+      catch { checked = { error: "No se pudo leer el archivo." }; }
+      if (checked.error) status(checked.error);
+      else await apply(checked.project, checked.skipped);
+    });
+  }
+
+  function confirmProjectStyles(project, win) {
+    const snapshots = [project.current, ...project.versions.map(row => row.state)];
+    const library = (project.config && T.validateConfig(project.config).values.packages?.library) || [];
+    const styles = T.describeStyles(snapshots.flatMap(snapshot => snapshot.packages.files).concat(library));
+    return !styles.length || win.confirm(["¿Importar este proyecto con archivos .sty?", ...styles].join("\n"));
+  }
+
+  function projectImportMessage(keepLocal, skipped, warnings) {
+    const message = keepLocal ? "Se conservó la copia local y se respaldó la de Overleaf." : "Proyecto importado con respaldo previo.";
+    return message + (skipped.length ? " Versiones omitidas: " + skipped.join(", ") + "." : "") +
+      (warnings.length ? " " + warnings.join(" ") : "");
+  }
   Object.assign(T,{validDocumentId,documentSnapshot,sameDocument,historyEntry,rememberHistory,travelHistory,diffLines,diffDocuments,describeDiff,
-    newestFirst,pruneVersions,mergeVersions,addVersion,migrateSingleDraft,upgradeStoredVersions,validateProject,renderVersionList});
+    newestFirst,pruneVersions,mergeVersions,addVersion,migrateSingleDraft,upgradeStoredVersions,validateProject,renderVersionList,versionStorageStatus,bindProjectImport,confirmProjectStyles,projectImportMessage});
   const autosaveKey = "tex-notes:autosave:v1";
   T.session = {
     // Recibe la ventana: leer `localStorage` lanza si el sitio no tiene almacenamiento.

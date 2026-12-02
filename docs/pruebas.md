@@ -313,10 +313,11 @@
 - el arrastre desde Menú envuelve la selección en el primer argumento
 - un segundo dedo cancela el anillo antes de aplicar una acción
 
-## `tests/interfaz-overleaf.test.js` — 2 pruebas
+## `tests/interfaz-overleaf.test.js` — 3 pruebas
 
 - el vínculo válido se desactiva sin conexión y la descarga utiliza el nombre vinculado
 - el proyecto JSON y la recuperación conservan el vínculo propio de cada documento
+- resolver el conflicto de Overleaf conserva la otra copia como respaldo
 
 ## `tests/interfaz-paneles.test.js` — 3 pruebas
 
@@ -594,10 +595,17 @@
 - leer una sesión antigua normaliza el borrador y conserva el editor y la fecha
 - leer una sesión ausente, ilegible o bloqueada devuelve null sin restaurar el respaldo previo
 
+## `tests/zip-reader.test.js` — 4 pruebas
+
+- el ZIP lee contenido almacenado y deflate con rutas UTF-8 e ignora carpetas
+- el ZIP rechaza cifrado, ZIP64, exceso de tamaño o entradas y datos corruptos
+- al traer archivos, se prioriza el nombre del recibo, después main.tex y luego documentclass
+- traer de Overleaf identifica las copias y detecta las ediciones LaTeX por separado
+
 ## `tests/check-site.mjs` — comprobación estructural
 
 No usa `node:test`: es un script con 54 aserciones sobre `index.html` (doctype, un solo `main` y `h1`, enlace de salto, orden de los scripts clásicos, rutas relativas, etiquetas asociadas y ayudas visibles). Se ejecuta con `npm test`.
 
 ---
 
-407 pruebas con `node:test` más la comprobación estructural.
+412 pruebas con `node:test` más la comprobación estructural.

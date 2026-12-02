@@ -80,3 +80,30 @@ test("el proyecto JSON y la recuperación conservan el vínculo propio de cada d
   assert.equal(await p.inputValue("#overleaf-url"), urlA);
   assert.equal(await p.inputValue("#overleaf-file"), "apuntes-a.tex");
 });
+
+for (const [device, keepLocal] of [[undefined, false], ["Pixel 7", true]]) {
+  test("resolver el conflicto de Overleaf conserva la otra copia como respaldo" + " · " + (device || "portátil"), { skip: omitir }, async t => {
+    const { pagina: p } = await sesionDePrueba(t, device);
+    await irAlPanel(p, "Documento");
+    await p.fill("#note-title", "Copia local");
+    await irAlPanel(p, "Exportar");
+    const download = p.waitForEvent("download");
+    await p.click("#export-project");
+    const project = JSON.parse(await readFile(await (await download).path(), "utf8"));
+    project.current.metadata.title = "Copia de Overleaf";
+    const latex = "\\documentclass{article}\n";
+    project.envio = { enviadoEn: "2026-12-01T20:00:00.000Z", archivo: "main.tex", tex: latex };
+    await p.setInputFiles("#overleaf-intake-files", [
+      { name: "main.tex", mimeType: "application/x-tex", buffer: Buffer.from(latex) },
+      { name: "notas.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(project)) },
+    ]);
+    await p.getByText("Hay cambios en los dos lados").waitFor();
+    assert.equal(await p.inputValue("#note-title"), "Copia local");
+    const chosen = keepLocal ? "Conservar la copia local" : "Conservar la copia de Overleaf";
+    await p.getByRole("button", { name: chosen }).click();
+    await p.locator("#overleaf-intake").waitFor({ state: "hidden" });
+    assert.equal(await p.inputValue("#note-title"), keepLocal ? "Copia local" : "Copia de Overleaf");
+    const backup = keepLocal ? /^Restaurar .*Copia de Overleaf.*respaldo/ : /^Restaurar .*Antes de importar.*Copia local/;
+    await p.getByRole("button", { name: backup }).waitFor({ state: "attached" });
+  });
+}

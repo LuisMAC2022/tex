@@ -58,7 +58,7 @@
     return syncOnline;
   }
 
-  function bindOverleafExports(doc, { prepare, source, revealTitle, saveVersion, announce }) {
+  function bindOverleafExports(doc, { prepare, source, revealTitle, saveVersion, announce, state, versions, importProject }) {
     const button = doc.querySelector("#open-overleaf");
     const url = doc.querySelector("#overleaf-url");
     const file = doc.querySelector("#overleaf-file");
@@ -74,6 +74,7 @@
     }
     const sent = bundle => saveVersion(bundle.snapshot, bundle.envio);
     const update = T.bindOverleafUpdate(doc, { get, prepare: preparePackage, revealTitle, sent, announce });
+    T.bindOverleafIntake(doc, { state, versions, importProject, announce, onCheck: update.checked });
 
     const syncOnline = bindOverleaf(button, preparePackage, announce, (online, offlineMessage) => {
       const project = get();

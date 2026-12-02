@@ -329,13 +329,14 @@
             <p><a id="linked-overleaf" role="link" target="_blank" rel="noopener" aria-disabled="true">Abrir proyecto vinculado</a></p>
             <div class="button-row">
               <button id="update-overleaf" class="secondary" type="button" aria-haspopup="dialog" disabled>Actualizar en Overleaf</button>
+              <button id="bring-overleaf" class="secondary" type="button">Traer de Overleaf</button>
             </div>
           </details>
           <dialog id="overleaf-update" aria-labelledby="overleaf-update-heading">
             <h3 id="overleaf-update-heading">Actualizar en Overleaf</h3>
             <ol>
               <li>
-                <button id="overleaf-check" type="button" disabled>Comprobar Overleaf</button>
+                <button id="overleaf-check" type="button">Comprobar Overleaf</button>
                 <span data-overleaf-step>Pendiente</span>
                 <label><input id="overleaf-skip-check" type="checkbox"> Omitir comprobación</label>
                 <p id="overleaf-unchecked" role="status" hidden>Los archivos se reemplazarán sin comprobar si Overleaf tiene cambios.</p>
@@ -347,6 +348,21 @@
                 <p>Sube ambos archivos al proyecto y confirma su reemplazo.</p>
               </li>
             </ol>
+            <button type="button" data-close>Cerrar</button>
+          </dialog>
+          <input id="overleaf-intake-files" type="file" accept=".zip,.tex,.json" multiple hidden aria-label="Archivos de Overleaf">
+          <dialog id="overleaf-intake" aria-labelledby="overleaf-intake-heading">
+            <h3 id="overleaf-intake-heading">Traer de Overleaf</h3>
+            <p id="overleaf-intake-status" role="status"></p>
+            <div id="overleaf-intake-details" hidden>
+              <p id="overleaf-intake-target"></p>
+              <p id="overleaf-intake-edits" hidden>Overleaf tiene ediciones</p>
+              <div id="overleaf-intake-extra" hidden>
+                <h4>Otros archivos del proyecto de Overleaf</h4>
+                <ul></ul>
+              </div>
+            </div>
+            <div id="overleaf-intake-actions" class="button-row"></div>
             <button type="button" data-close>Cerrar</button>
           </dialog>
         </section>
@@ -557,6 +573,7 @@
   <script src="assets/js/menus.js"></script>
     <script src="assets/js/radial.js"></script>
     <script src="assets/js/versions.js"></script>
+    <script src="assets/js/zip-reader.js"></script>
     <script src="assets/js/overleaf-sync.js"></script>
     <script src="assets/js/version-storage.js"></script>
     <script src="assets/js/selection-scope.js"></script>

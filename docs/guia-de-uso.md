@@ -121,8 +121,16 @@ En el teléfono, abre «Documento» y toca «Descargar .tex actualizado» en el 
 4. Para publicar cambios en ese proyecto, pulsa «Actualizar en Overleaf».
    Si omites la comprobación, descarga antes una copia desde Overleaf.
    Pulsa «Descargar paquete» y luego «Abrir proyecto». En Overleaf, sube ambos
-   archivos y confirma el reemplazo. Para retomar el trabajo a partir de la
-   copia editable, usa «Importar proyecto» en el otro dispositivo.
+   archivos y confirma el reemplazo.
+5. Para traer la copia de Overleaf, usa «Traer de Overleaf». Puedes elegir
+   el ZIP descargado en Overleaf o seleccionar juntos el archivo LaTeX
+   y la copia editable. Desde «Actualizar en Overleaf» puedes llevar a
+   cabo el mismo paso con «Comprobar Overleaf».
+6. Si el documento está al día, puedes seguir con la copia local.
+   Continuar desde Overleaf carga una revisión posterior y guarda un respaldo.
+   Si hay cambios en los dos lados, elige la copia que quieres usar.
+   La otra queda en «Versiones». Puedes importar un documento distinto en el
+   mismo panel.
 
 El ejemplo usa los paquetes incluidos en Overleaf. Para compilar un documento
 con imágenes, sube también los archivos de imagen a las rutas indicadas en el editor.

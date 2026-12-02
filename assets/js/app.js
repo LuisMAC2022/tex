@@ -276,7 +276,7 @@
   });
   const overleaf = T.bindOverleafExports(document, {
     prepare: exportSnapshot, source: () => output.value, revealTitle: () => panels.focusTarget($("#note-title")),
-    saveVersion: saveExportVersion, announce,
+    saveVersion: saveExportVersion, announce, state, versions: () => versionQueue.then(() => knownVersions), importProject,
   });
   $("#copy-code").addEventListener("click", async () => {
     const snapshot = exportSnapshot(); if (!snapshot) return;
@@ -1536,27 +1536,10 @@
   $("#undo-structure").addEventListener("click",()=>T.runAction("structure.undo"));
   $("#redo-structure").addEventListener("click",()=>T.runAction("structure.redo"));
 
-  let knownVersions = [], persistenceRequest = null;
+  let knownVersions = [];
   const storageReady = T.openVersionStore(global);
   const versionStatus = message => { $("#version-status").textContent=message; };
-  async function reportStorage(store, request=false) {
-    if (request && !persistenceRequest) {
-      persistenceRequest = Promise.resolve().then(()=>navigator.storage?.persist?.()).catch(()=>false);
-    }
-    let persistent=false, estimate={};
-    try { persistent=Boolean(persistenceRequest ? await persistenceRequest : await navigator.storage?.persisted?.()); } catch {}
-    try { estimate=(await navigator.storage?.estimate?.()) || {}; } catch {}
-    const usage = Number.isFinite(estimate.usage) ? " Uso: " + (estimate.usage/1048576).toFixed(1) + " MiB" +
-      (Number.isFinite(estimate.quota) ? " de " + (estimate.quota/1048576).toFixed(1) : "") + "." : "";
-    const storageNotice = store.notice ? store.notice + " " : "";
-    const localLimit = store.kind === "localStorage"
-      ? `IndexedDB no disponible. Se usa localStorage (${store.limit} versiones automáticas por documento). `
-      : "";
-    const persistenceStatus = persistent
-      ? "Almacenamiento persistente concedido."
-      : "Sin almacenamiento persistente confirmado. Exporta el proyecto con regularidad.";
-    $("#storage-status").textContent = storageNotice + localLimit + persistenceStatus + usage;
-  }
+  const reportStorage = T.versionStorageStatus($("#storage-status"));
   const optionsFor=(origin,label="")=>({origin,label,createdAt:new Date().toISOString(),id:T.newId("v")+T.newId("")});
   function paintVersions(rows) {
     knownVersions=rows;
@@ -1634,25 +1617,38 @@
       versionStatus("Proyecto exportado."+warning); void reportStorage(store,true);
     });
   });
-  $("#import-project").addEventListener("change",async event=>{
-    const field=event.target, file=field.files[0]; if (!file) return;
-    let checked;
-    try { checked=T.validateProject(await file.text()); } catch { checked={error:"No se pudo leer el archivo."}; }
-    field.value="";
-    if (checked.error) { versionStatus(checked.error); return; }
-    const {project,skipped}=checked;
-    const styles = T.describeStyles([project.current, ...project.versions.map(row => row.state)]
-      .flatMap(snapshot => snapshot.packages.files).concat((project.config && T.validateConfig(project.config).values.packages?.library) || []));
-    if (styles.length && !global.confirm(["¿Importar este proyecto con archivos .sty?", ...styles].join("\n"))) return;
-    withVersions(async store=>{
+  T.bindProjectImport($("#import-project"), importProject, versionStatus);
+  async function importProject(project, skipped, { expected, keepLocal = false } = {}) {
+    if (!T.confirmProjectStyles(project, global)) return false;
+    let imported = false;
+    await withVersions(async store=>{
       const snapshot=state(), currentFocus=focusId();
-      const rows=await store.update(all=>T.addVersion(T.mergeVersions(all,project.versions),snapshot,optionsFor("respaldo","Antes de importar"),store.limit));
-      rememberChange(currentFocus,snapshot); loadVersionState(project.current,project.documentId,null);
-      const warnings = project.config ? applyPortableConfig(project.config,false) : [];
+      if (expected && (expected.documentId !== snapshot.documentId || !T.sameDocument(expected, snapshot))) return;
+      const current = { ...project.current, documentId: project.documentId };
+      if (expected && snapshot.documentId === project.documentId && snapshot.overleaf) current.overleaf = snapshot.overleaf;
+      const backup = optionsFor("respaldo", keepLocal ? "Copia de Overleaf" : "Antes de importar");
+      const received = project.envio && optionsFor("exportación", "Recibido de Overleaf");
+      const rows=await store.update(all=>{
+        const history=T.mergeVersions(all,project.versions);
+        const backedUp=T.addVersion(history, keepLocal ? current : snapshot, backup, store.limit);
+        return keepLocal || !received ? backedUp : T.addVersion(backedUp,current,{ ...received, deduplicate: false },store.limit);
+      });
+      let warnings = [];
+      if (!keepLocal) {
+        rememberChange(currentFocus,snapshot); loadVersionState(current,project.documentId,null);
+        if (project.config) warnings = applyPortableConfig(project.config,false);
+        if (received) {
+          const version = T.newestFirst(rows.filter(row=>row.documentId===project.documentId))[0];
+          try { T.saveOverleafReceipt(global.localStorage, project.documentId, version.id, project.envio); }
+          catch { warnings.push("No se pudo guardar el recibo de Overleaf."); }
+        }
+      }
       paintVersions(rows); void reportStorage(store,true);
-      versionStatus("Proyecto importado con respaldo previo."+(skipped.length?" Versiones omitidas: "+skipped.join(", ")+".":"") + (warnings.length ? " " + warnings.join(" ") : ""));
+      versionStatus(T.projectImportMessage(keepLocal, skipped, warnings));
+      imported = true;
     },true);
-  });
+    return imported;
+  }
   withVersions(async store=>{
     const legacy=readWritingStorage(STORAGE_KEY,null) || readWritingStorage(LEGACY_STORAGE_KEY,null);
     let rows;
