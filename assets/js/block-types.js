@@ -8,7 +8,7 @@
   "use strict";
   const TexNotes = global.TexNotes || (global.TexNotes = {});
 
-  /** @decision DEC-005 ancla:fbad5ca2 tramo:16
+  /** @decision DEC-005 ancla:02096091 tramo:17
    * kind: "text" | "equation" | "theorem" | "list" | "bibliography" | "image" | "table".
    * Los tipos "theorem" declaran un entorno amsthm; buildTheoremDefs() agrupa
    * sus \newtheorem por style para no repetir \theoremstyle.

@@ -178,8 +178,13 @@
     const { levels, theoremsBySection } = TexNotes.normalizeNumbering(numbering);
     const plan = TexNotes.planPackages({ packages, blocks, references, bibliography }, info,
       { ...options, hasLinks: hasDocumentLinks(blocks) });
+    const hasTables = TexNotes.flattenBlocks(blocks).some(({ block }) => block.type === "table");
+    const tableNames = hasTables && plan.packages.some(pkg => pkg.id === "cleveref")
+      ? "\\crefname{table}{tabla}{tablas}\n\\Crefname{table}{Tabla}{Tablas}" : "";
     const declarations = [
       macrosToPreamble(macros),
+      hasTables ? "\\addto\\captionsspanish{\\renewcommand{\\tablename}{Tabla}}" : "",
+      tableNames,
       levels === TexNotes.DEFAULT_NUMBERED_LEVELS ? "" : `\\setcounter{secnumdepth}{${levels}}`,
       "% Los entornos siguientes se derivan de la tabla de tipos de bloque.",
       buildTheoremDefs(theoremsBySection),

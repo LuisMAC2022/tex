@@ -230,7 +230,8 @@ El editor modifica una celda a la vez y puede pegar rangos de hojas de cálculo.
 El generador usa `booktabs` cuando se eligen reglas horizontales. La rejilla y
 el estilo sin bordes se generan sin paquetes adicionales. Las tablas en la
 raíz o dentro de texto pueden flotar. Dentro de listas o teoremas se centran
-en su posición y avanzan el contador cuando tienen etiqueta.
+en su posición y avanzan el contador cuando tienen etiqueta. Los pies y las
+referencias inteligentes emplean el nombre «Tabla».
 
 ## Paquete de Overleaf
 
