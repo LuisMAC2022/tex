@@ -10,9 +10,11 @@ for (const device of [undefined, "Pixel 7"]) {
     await irAlPanel(p, "Escribir");
     const field = p.locator("#block-content");
     await p.selectOption("#block-type", "definition");
+    if (device) await p.tap("#title-chip");
     await p.fill("#block-title", "Límite uniforme");
     await field.fill("Sea $x$ un valor.");
-    await p.click("#add-block");
+    if (device) await p.tap("#thumb-add");
+    else await p.click("#add-block");
     await p.selectOption("#block-type", "text");
     await field.fill("Antes después");
     await field.evaluate(input => input.setSelectionRange(6, 6));
