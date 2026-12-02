@@ -143,3 +143,19 @@ test("cada envío crea una versión y el recibo local vive fuera del estado del 
   });
   assert.ok(!Object.hasOwn(T.documentSnapshot({ ...snapshot, envio }), "envio"));
 });
+
+test("Overleaf recibe los bytes del gráfico y un modelo 2D editable en notas.json", async () => {
+  const generator = await loadTexNotes();
+  const graphic = {schema:1,mode:"structured",preset:"area",input:"sin(x)",interval:{min:0,max:2}};
+  const snapshot = {...exampleState,documentId:"d00000001",blocks:[{id:"b12345678",type:"graphic",content:"",graphic}],
+    packages:{rules:1,engine:"pdflatex",native:{},files:[],declared:
+      ["tikz","pgfplots"].map(id=>({id,source:"ctan",enabled:true,options:[]}))}};
+  const tex = generator.generateLatex(snapshot);
+  const {files} = T.overleafPackage(snapshot,tex,"2026-12-02T18:00:00.000Z");
+  assert.equal(files[0].text,tex);
+  const {project,error} = T.validateProject(files[1].text);
+  assert.equal(error,null);
+  assert.equal(project.current.blocks[0].graphic.input,"sin(x)");
+  assert.equal(project.current.blocks[0].content,"");
+  assert.equal(project.envio.tex,tex);
+});

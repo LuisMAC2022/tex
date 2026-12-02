@@ -760,3 +760,20 @@ Autoriza **tikz** en «Gestionar paquetes». Autoriza también **pgfplots**
 si usas un eje o declaras una de sus bibliotecas. La comprobación previa
 indica lo que falta. El archivo normal y el proyecto de Overleaf conservan
 la figura; la descarga en modo seguro queda bloqueada.
+
+En «Modo de gráfico», también puedes elegir «Plantilla 2D». El selector
+«Plantilla de gráfico» ofrece funciones (una por línea, hasta cuatro), región
+hasta el eje x, tangente con pendiente explícita, vectores entre dos puntos
+y polígono. En «Límites y parámetros del gráfico» ajusta el encuadre y, según
+la plantilla, el intervalo o la tangente.
+
+Escribe multiplicaciones con `*`; `^` se agrupa de derecha a izquierda y
+`-x^2` significa `-(x^2)`. `sin`, `cos` y `tan` usan radianes; `log` es
+natural. También se admiten `sqrt`, `abs`, `exp`, `pi` y `e`. El muestreo
+separa tramos no finitos y discontinuidades detectadas, pero no demuestra
+continuidad. Con «Ver gráfico» saltas a la vista SVG orientativa. Revisa el PDF.
+
+En «Código TikZ generado», usa «Copiar TikZ» para llevar el entorno a otro
+documento o «Convertir a TikZ libre» para editarlo directamente aquí. El
+cambio pide confirmación y se puede revertir con el historial de estructura.
+Pegar código libre no reconstruye los parámetros.

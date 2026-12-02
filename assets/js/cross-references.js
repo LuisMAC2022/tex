@@ -22,6 +22,7 @@
   // un comando y su argumento. Una barra escapada no inicia otro comando.
   function documentCommands(block) {
     if (block.type === "image") return [];
+    if (block.type === "graphic" && block.graphic?.mode === "structured") return [];
     const source = block.type === "table" ? T.normalizeTable(block.table).rows.flat().join("\n") : block.content;
     const content = T.normalizeLineBreaks(source);
     const visible = content.replace(/\\[^\n]|%[^\n]*/g, token => token[0] === "%" ? " ".repeat(token.length) : token);
@@ -65,7 +66,7 @@
       const count = (counters.get(counter) || 0) + 1;
       // Una figura sin etiqueta ni pie puede aparecer en el selector,
       // pero no consume un número hasta recibir uno de los dos.
-      if (type.kind !== "graphic" || label || block.title?.trim()) counters.set(counter, count);
+      if (type.kind === "image" ? label || T.floatingImage(context) && block.title?.trim() : type.kind !== "graphic" || label || block.title?.trim()) counters.set(counter, count);
       const number = outline?.get(T.pathToKey(path)) ?? count;
       if (label || includeUnlabeled) targets.push({ label, typeId: type.id, word: type.heading, number, path, title: block.title || "" });
     }

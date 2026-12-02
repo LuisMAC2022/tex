@@ -19,7 +19,7 @@ test("el bloque TikZ conserva código, bibliotecas, etiqueta y posición en el m
   assert.ok(result.includes(body));
   assert.ok(result.includes(String.raw`\caption{A \& B}`));
   assert.ok(result.includes(String.raw`\label{fig:diagonal}`));
-  assert.equal(result.match(/\\usetikzlibrary\{arrows\.meta,calc\}/g)?.length, 1);
+  assert.equal(result.match(/\\usetikzlibrary\{arrows\.meta,babel,calc\}/g)?.length, 1);
   const {lines} = T.latexWithLineMap(snapshot);
   const row = result.split("\n").findIndex(line => line.includes("% conserva")) + 1;
   assert.equal(String(lines.get(row)), "0");
@@ -56,4 +56,45 @@ test("los paquetes faltantes y bibliotecas inválidas bloquean exportación desd
   const code = T.generateLatex(state([plots], ["pgfplots", "tikz"]));
   assert.ok(code.indexOf(String.raw`\usepackage{tikz}`) < code.indexOf(String.raw`\usepackage{pgfplots}`));
   assert.match(code, /\\usepgfplotslibrary\{fillbetween\}/);
+});
+
+test("el parser respeta precedencia, potencia asociativa, radianes y logaritmo natural", () => {
+  const value = exp => T.sampleGraphicExpression(T.parseGraphicExpression(exp), 2).value;
+  assert.equal(value("-x^2 + 2^3^2"), 508);
+  assert.equal(value("2^-2"), .25);
+  assert.equal(value("log(e)+sin(pi/2)"), 2);
+  assert.equal(Number.isNaN(value("sqrt(-1)")), true);
+  for (const bad of ["2x","x.toString()", "window", "constructor(x)", "(".repeat(40)+"x"+")".repeat(40)]) {
+    assert.throws(() => T.parseGraphicExpression(bad));
+  }
+});
+
+test("la geometría corta polos y no interpola al otro lado del dominio", () => {
+  const viewport={xmin:-2,xmax:2,ymin:-15,ymax:15};
+  for (const [input,pole] of [["1/(x-.11)",.11],["tan(x)",Math.PI/2],["1/(x-.11)^2",.11]]) {
+    const {shapes,error}=T.resolveGraphicGeometry({input,viewport});
+    assert.equal(error, "");
+    assert.ok(shapes.length > 1);
+    assert.ok(shapes.every(({points}) => !(points[0][0] < pole && points.at(-1)[0] > pole)));
+  }
+  const root = T.resolveGraphicGeometry({input:"sqrt(x)",viewport});
+  assert.ok(root.shapes.every(s => s.points.every(([x,y]) => x>=0 && y>=0)));
+});
+
+test("las cinco plantillas producen geometría finita y TeX sin copiar la expresión", () => {
+  for (const preset of Object.keys(T.GRAPHIC_PRESETS)) {
+    const graph={schema:1,mode:"structured",preset};
+    const {shapes,error}=T.resolveGraphicGeometry(graph);
+    assert.equal(error,"",preset);
+    assert.ok(shapes.length>0);
+    assert.ok(shapes.every(s=>s.points.every(p=>p.every(Number.isFinite))));
+    const block=T.normalizeBlock({type:"graphic",content:"NO PERSISTIR",graphic:graph});
+    assert.equal(block.content,"");
+    const tex=T.generateLatex(state([block],["tikz","pgfplots"]));
+    assert.match(tex,/\\begin\{axis\}/);
+    assert.doesNotMatch(tex,/NO PERSISTIR|x\^2/);
+  }
+  assert.match(T.resolveGraphicGeometry({preset:"tangent",input:"x",slope:1001}).error,/pendiente/i);
+  assert.match(T.resolveGraphicGeometry({preset:"area",interval:{min:-7,max:2}}).error,/intervalo/i);
+  assert.match(T.resolveGraphicGeometry({preset:"vectors",input:"0,0;0,0"}).error,/distintos/);
 });

@@ -34,3 +34,10 @@ El SVG asistido y PGFPlots usan la misma geometría numérica acotada; no hay
 evaluación de código de usuario. Indicamos que la vista previa es aproximada.
 La conversión a libre es explícita, con confirmación y una entrada del
 historial. Los formatos de recibo y transporte se conservan.
+
+
+Al compilar las flechas de PGFPlots con Babel español, el signo activo
+`>` rompe el eje. El plan de gráficos añade la
+[biblioteca integrada babel de TikZ](https://tikz.dev/library-babel) al
+usar un gráfico y después de autorizar TikZ. No altera las abreviaturas
+fuera del dibujo ni los documentos sin gráficos.

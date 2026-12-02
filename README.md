@@ -457,8 +457,10 @@ El esquema v6 guarda `references` y `bibliography` en el documento, las instant�
 
 ### Gráficos TikZ
 
-`graphic` (esquema de borrador v11) conserva el código libre de un entorno
-`tikzpicture` y sus requisitos en `graphic`. El título actúa como pie y las
-etiquetas `fig:` comparten el contador de las imágenes. Autoriza TikZ y, si
-se usa, PGFPlots en el gestor. El navegador no compila código libre y el modo
-seguro no exporta documentos con gráficos.
+`graphic` (esquema de borrador v11) guarda un entorno `tikzpicture` libre
+o parámetros editables de una figura 2D: funciones, área, tangente, vectores
+o polígono. La vista previa SVG local y la salida PGFPlots se construyen con
+las mismas coordenadas. El título es el pie y las etiquetas `fig:` comparten
+el contador de las imágenes. Autoriza TikZ y, cuando se usa, PGFPlots en el
+gestor. El navegador no compila código libre y el modo seguro no exporta
+documentos con gráficos.

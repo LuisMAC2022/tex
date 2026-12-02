@@ -195,3 +195,14 @@ test("pdfLaTeX compila TikZ literal en raíz y anidado con dos etiquetas de figu
   assert.match(aux, /\\newlabel\{fig:primera\}\{\{1\}/);
   assert.match(aux, /\\newlabel\{fig:segunda\}\{\{2\}/);
 });
+
+test("pdfLaTeX compila funciones, área, tangente, vectores y polígono con PGFPlots", {
+  skip: optional.skip || (spawnSync("kpsewhich", ["pgfplots.sty"]).status !== 0 && "pgfplots.sty no está instalado"),
+}, async () => {
+  const blocks = Object.keys(T.GRAPHIC_PRESETS).map(preset=>({type:"graphic",title:preset,
+    content:"",label:"fig:"+preset,graphic:{schema:1,mode:"structured",preset}}));
+  const packages = {rules:1,engine:"pdflatex",native:{},files:[],declared:
+    ["tikz","pgfplots"].map(id=>({id,source:"ctan",enabled:true,options:[]}))};
+  const aux = await compileTwice({metadata:{title:"Plantillas 2D"},blocks,packages});
+  for (const [i,block] of blocks.entries()) assert.ok(aux.includes("\\newlabel{"+block.label+"}{{"+(i+1)+"}"), aux);
+});

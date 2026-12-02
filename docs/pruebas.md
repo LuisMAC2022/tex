@@ -203,12 +203,15 @@
 - el preámbulo emite la profundidad y el contador padre solo cuando se configuran
 - buildDocument ensambla partes y conserva el cuerpo literal
 
-## `tests/graphics.test.js` — 4 pruebas
+## `tests/graphics.test.js` — 7 pruebas
 
 - el bloque TikZ conserva código, bibliotecas, etiqueta y posición en el mapa
 - un gráfico no flota dentro de un teorema y comparte numeración con imágenes
 - migrar un documento v10 no altera su TeX; las copias del gráfico son profundas
 - los paquetes faltantes y bibliotecas inválidas bloquean exportación desde el editor
+- el parser respeta precedencia, potencia asociativa, radianes y logaritmo natural
+- la geometría corta polos y no interpola al otro lado del dominio
+- las cinco plantillas producen geometría finita y TeX sin copiar la expresión
 
 ## `tests/identificadores.test.js` — 3 pruebas
 
@@ -297,9 +300,11 @@
 
 - editar permite guardar y volver a la misma tarjeta, y el menú táctil recibe el foco
 
-## `tests/interfaz-graficos.test.js` — 1 pruebas
+## `tests/interfaz-graficos.test.js` — 3 pruebas
 
 - TikZ libre: alta, advertencia y descarga con autorización
+- plantillas: SVG local, conversión confirmada y deshacer recuperan parámetros
+- plantillas en teléfono: un error no borra el borrador y una figura se puede reeditar
 
 ## `tests/interfaz-informe.test.js` — 2 pruebas
 
@@ -488,7 +493,7 @@
 - el resumen detecta cambios de nivel entre dos encabezados sin número y usa la clave si no hay id
 - el resumen informa cuando un movimiento no cambia la numeración
 
-## `tests/overleaf.test.js` — 6 pruebas
+## `tests/overleaf.test.js` — 7 pruebas
 
 - usa pdfLaTeX sin aviso hasta que existan perfiles de motor
 - un borrador v8 migra sin vínculo de Overleaf
@@ -496,6 +501,7 @@
 - solo un clic en línea envía el código generado y el formulario siempre se retira
 - el archivo LaTeX del paquete es byte a byte igual al documento generado
 - cada envío crea una versión y el recibo local vive fuera del estado del documento
+- Overleaf recibe los bytes del gráfico y un modelo 2D editable en notas.json
 
 ## `tests/packages.test.js` — 7 pruebas
 
@@ -507,7 +513,7 @@
 - los avisos respetan comentarios y detectan referencias múltiples y rangos
 - el registro local reconoce diagnósticos y el mapa conserva la salida original
 
-## `tests/pdflatex.test.js` — 11 pruebas
+## `tests/pdflatex.test.js` — 12 pruebas
 
 - pdflatex compila los fragmentos radiales y el enlace en un documento
 - pdflatex confirma los números de cada destino tras dos compilaciones
@@ -520,6 +526,7 @@
 - pdflatex compila tablas booktabs y de rejilla y cleveref imprime tabla 1
 - pdflatex compila una tabla de verdad de tres variables
 - pdfLaTeX compila TikZ literal en raíz y anidado con dos etiquetas de figura
+- pdfLaTeX compila funciones, área, tangente, vectores y polígono con PGFPlots
 
 ## `tests/radial.test.js` — 6 pruebas
 
@@ -680,4 +687,4 @@ No usa `node:test`: es un script con 54 aserciones sobre `index.html` (doctype, 
 
 ---
 
-448 pruebas con `node:test` más la comprobación estructural.
+455 pruebas con `node:test` más la comprobación estructural.

@@ -27,7 +27,9 @@
       const { valid, unknown } = graphicLibraries(data.libraries?.[engine], engine);
       return [engine, [...new Set([...valid, ...unknown.map(name => name.slice(0, 48)).slice(0, 12)])].sort()];
     }));
-    return { schema: 1, mode: "raw", layout, libraries, usePgfplots: data.usePgfplots === true };
+    const structured = data.mode === "structured";
+    return { schema: 1, mode: structured ? "structured" : "raw", layout, libraries,
+      usePgfplots: structured || data.usePgfplots === true, ...(structured ? T.normalizeGraphicParams(data) : {}) };
   }
   const uncomment = text => T.normalizeLineBreaks(text).replace(/\\[^\n]|%[^\n]*/g, token => token.startsWith("%") ? " " : token);
   function graphicBodyStatus(body) {
@@ -43,8 +45,13 @@
   }
   function graphicPreamble(blocks, packages) {
     const libraries = { tikz: new Set(), pgfplots: new Set() };
+    let usesPgfplots = false;
     for (const { block } of T.flattenBlocks(blocks)) if (block.type === "graphic" && T.blockIsEmitted(block)) {
       const requirements = graphicRequirements(block);
+      // La biblioteca integrada corrige las abreviaturas activas de Babel
+      // español dentro de TikZ (por ejemplo el signo > de las flechas).
+      libraries.tikz.add("babel");
+      usesPgfplots ||= requirements.packages.includes("pgfplots");
       for (const engine of Object.keys(libraries)) {
         for (const name of graphicLibraries(requirements.libraries[engine], engine).valid) libraries[engine].add(name);
       }
@@ -52,8 +59,7 @@
     const lines = [];
     if (packages.includes("tikz") && libraries.tikz.size) lines.push("\\usetikzlibrary{" + [...libraries.tikz].sort() + "}");
     if (packages.includes("pgfplots")) {
-      if (T.flattenBlocks(blocks).some(({block}) => block.type === "graphic" && T.blockIsEmitted(block) &&
-          graphicRequirements(block).packages.includes("pgfplots"))) lines.push("\\pgfplotsset{compat=1.18}");
+      if (usesPgfplots) lines.push("\\pgfplotsset{compat=1.18}");
       if (libraries.pgfplots.size) lines.push("\\usepgfplotslibrary{" + [...libraries.pgfplots].sort() + "}");
     }
     return lines;
@@ -61,7 +67,11 @@
   function graphicIssues(block, active = new Set()) {
     const requirements = graphicRequirements(block), issues = [];
     const add = (code, message, pkg) => issues.push({ code, message, pkg, severity: "error", line: 1, column: 1 });
-    if (!graphicBodyStatus(block.content)) add("graphic-body", "Escribe un entorno tikzpicture completo, sin preámbulo.");
+    const graph = normalizeGraphic(block.graphic);
+    if (graph.mode === "structured") {
+      const geometry = T.resolveGraphicGeometry(graph);
+      if (geometry.error) add("graphic-parameters", geometry.error);
+    } else if (!graphicBodyStatus(block.content)) add("graphic-body", "Escribe un entorno tikzpicture completo, sin preámbulo.");
     for (const [engine, names] of Object.entries(requirements.libraries)) {
       const { unknown } = graphicLibraries(names, engine);
       if (unknown.length) add("graphic-library", "Bibliotecas no admitidas de " + engine + ": " + unknown.join(", ") + ".");
@@ -79,8 +89,10 @@
     return figures.flatMap(({block}) => graphicIssues(block, active))[0]?.message || "";
   }
   function graphicToLatex(block, floating) {
-    const { layout } = normalizeGraphic(block.graphic);
-    const body = T.normalizeLineBreaks(block.content);
+    const graph = normalizeGraphic(block.graphic), { layout } = graph;
+    const body = graph.mode === "structured"
+      ? T.graphicGeometryToLatex(T.resolveGraphicGeometry(graph)) : T.normalizeLineBreaks(block.content);
+    if (!body.trim()) return "";
     const title = T.escapeMetadata(block.title).trim(), label = T.labelOf(block);
     const anchor = label ? "\\label{" + label + "}" : "";
     const counter = title || label ? "\\refstepcounter{figure}" : "";
@@ -92,5 +104,7 @@
       .filter(Boolean).join("\n");
   }
   Object.assign(T, { GRAPHIC_LIBRARIES: catalog, normalizeGraphic, graphicLibraries, graphicRequirements, graphicPreamble,
-    graphicBodyStatus, graphicIssues, graphicExportProblem, graphicToLatex });
+    graphicBodyStatus, graphicIssues, graphicExportProblem, graphicToLatex,
+    graphicEditorText: block => block.type === "graphic" && block.graphic?.mode === "structured"
+      ? T.normalizeGraphic(block.graphic).input : block.content });
 })(globalThis.TexNotes);

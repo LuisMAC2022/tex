@@ -132,8 +132,14 @@
       }, ...blockFieldHooks.map(hook => hook.session?.(selected)));
     }
     function restoreFields(editor) {
+      type.value = T.blockType(editor.type) ? editor.type : "text";
+      title.value = typeof editor.title === "string" ? editor.title : "";
+      $("#block-content").value = typeof editor.content === "string" ? editor.content : "";
       for (const hook of blockFieldHooks) hook.fill?.({ ...(editor.image || {}), table: editor.table?.table,
         cell: editor.table, graphic: editor.graphic, label: editor.label, type: type.value });
+      const editing = Array.isArray(editor.editingPath) ? editor.editingPath : [];
+      const parent = Array.isArray(editor.parentPath) ? editor.parentPath : [];
+      return { editing, parent: T.acceptsChildren(getBlock(parent)?.type) ? parent : [] };
     }
     return { restoreFields, followEdit, sessionDraft, refresh, dispose: () => events.abort(), focusType, showTitle, pickType, loadBlockEditor, editorTarget, setEditorTarget, clearBlockFields, resetBlockEditor, selectBlockType };
   };

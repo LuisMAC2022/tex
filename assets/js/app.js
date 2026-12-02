@@ -1095,7 +1095,7 @@
     setEditorTarget({ parent }); selectBlockType(block.type);
     $("#block-title").value = block.title;
     for (const hook of blockFieldHooks) hook.fill?.(block);
-    insertWritingSnippet(block.content, 0, blockContent.value.length, false);
+    insertWritingSnippet(T.graphicEditorText(block), 0, blockContent.value.length, false);
     renderEditorPreview(); renderTemplateProgress(); focusBlockContent(); saveSession();
     announce($("#template-progress-text").textContent);
   }
@@ -1382,7 +1382,9 @@
     remember: table => rememberChange(focusId(), state(), { ...T.fieldSnapshot(blockContent), stamp: referenceStamp(),
       label: blockLabelField.value, table }),
   });
-  T.bindGraphicEditor(document, blockFieldHooks, previewRenderers, scheduleEditorPreview);
+  const graphicEditor = T.bindGraphicEditor(document, blockFieldHooks, previewRenderers, scheduleEditorPreview,
+    graphic => rememberChange(focusId(), state(), { ...fieldState(), stamp: referenceStamp(), label: blockLabelField.value, graphic }),
+    copyToClipboard);
   blockFieldHooks.push(tableEditor);
   previewRenderers.set("table", tableEditor.renderPreview);
   const openTruth = T.createTruthDialog(document, { announce, apply(table, original) {
@@ -1454,12 +1456,7 @@
     setDocumentMacros(draft.macros, false); loadReferences(draft); numberingControls.load(draft.numbering);
     selectDocument(draft.documentId); overleaf.load(draft.overleaf); setMetadata(draft.metadata); blocks = draft.blocks;
     const editor = pendingSession.editor || {};
-    $("#block-type").value = T.blockType(editor.type) ? editor.type : "text";
-    $("#block-title").value = typeof editor.title === "string" ? editor.title : "";
-    blockContent.value = typeof editor.content === "string" ? editor.content : "";
-    const paths = { editing: Array.isArray(editor.editingPath) ? editor.editingPath : [], parent: Array.isArray(editor.parentPath) ? editor.parentPath : [] };
-    if (paths.parent.length && !T.acceptsChildren(T.blockAtPath(blocks, paths.parent)?.type)) paths.parent = [];
-    blockForm.restoreFields(editor);
+    const paths = blockForm.restoreFields(editor);
     renderBlocks(); setEditorTarget(paths); saveSession(); renderEditorPreview(); focusBlockContent();
     $("#autosave-banner").hidden = true;
     paintVersions(knownVersions); $("#session-status").textContent = "Sesión recuperada"; announce(T.session.recovered(editor));
@@ -1506,7 +1503,8 @@
   function travelStructure(direction) {
     const field = referenceHistory(direction);
     const inverse = field && { ...tableEditor.captureField(field.cell), stamp: field.stamp, expected: field.value,
-      label: blockLabelField.value, table: field.table && tableEditor.snapshot(), cell: field.cell };
+      label: blockLabelField.value, table: field.table && tableEditor.snapshot(), cell: field.cell,
+      graphic: field.graphic && graphicEditor.snapshot() };
     const next=T.travelHistory(history,T.historyEntry(state(),focusId() || lastChangedId,inverse),direction);
     if (!next) { announce("No hay más cambios en esa dirección."); return; }
     history=next.history; syncHistoryButtons();
@@ -1514,6 +1512,7 @@
       next.entry.documentId === documentId ? blockForm.followEdit() || (field ? () => "" : null) : null);
     if (field) {
       panels.reveal(blockContent);
+      if (field.graphic) graphicEditor.restore(field.graphic);
       if (field.table) tableEditor.restore(field.table);
       else if (field.cell) tableEditor.focus(field.cell.row, field.cell.column);
       blockLabelField.value = field.label;

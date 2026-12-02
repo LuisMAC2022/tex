@@ -677,3 +677,10 @@ respaldo si la acción equivalente de la barra del pulgar no está disponible.
 libre y declara sus requisitos al generador. `graphics/editor.js` monta los
 controles a través de los hooks de bloque y vista previa. Las figuras son hojas,
 se guardan desde v11 y comparten el contador con las imágenes.
+
+`graphics/expression.js` produce un AST acotado; `graphics/geometry.js`
+muestra a cada consumidor la misma geometría de la plantilla. Al exportar,
+PGFPlots recibe coordenadas numéricas; el texto de la expresión nunca se
+interpola en TeX. `graphics/svg.js` usa elementos SVG y atributos numéricos.
+El historial conserva por separado el texto y los parámetros del editor
+cuando se cambia de modo o se convierte a libre.

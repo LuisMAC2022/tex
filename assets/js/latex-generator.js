@@ -216,7 +216,8 @@
   }
 
   function generateLatex(state = {}, options = {}) {
-    if (options.safe && TexNotes.graphicExportProblem(state, true)) throw new Error(TexNotes.graphicExportProblem(state, true));
+    const problem = options.safe && TexNotes.graphicExportProblem(state, true);
+    if (problem) throw new Error(problem);
     const { macros, blocks, references, bibliography, numbering, packages } = state;
     const info = TexNotes.citationInfo(state);
     return TexNotes.buildDocument({

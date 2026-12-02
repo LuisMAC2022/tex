@@ -1151,3 +1151,8 @@ body.writing-focus #workspace-export { display: none; }
 .graphic-fields label { min-inline-size: 0; }
 #graphic-editor > details { padding: .5rem; border: 1px solid var(--border-soft); border-radius: var(--radius-panel); }
 #graphic-editor p { margin-block: .5rem; }
+.graphic-mode { margin-block: .35rem; }
+#graphic-source { margin-block: .5rem; }
+#graphic-source textarea { font-family: var(--editor-font); }
+.graphic-svg { display: block; inline-size: 100%; max-inline-size: 38rem; }
+.block-list .graphic-svg { max-block-size: 9rem; }
