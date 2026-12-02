@@ -346,6 +346,10 @@
 
 - la carga móvil encuentra el icono y precarga las dos fuentes locales de KaTeX
 
+## `tests/interfaz-selector-referencias.test.js` — 1 pruebas
+
+- el selector vuelve al cursor e inserta y deshace la etiqueta con la referencia
+
 ## `tests/interfaz-tarjetas.test.js` — 6 pruebas
 
 - la tarjeta de una línea cabe en 140 px y presenta ocho acciones en posiciones fijas
@@ -493,6 +497,12 @@
 - todos los fragmentos radiales pasan KaTeX en su contexto y la comprobación previa
 - el clic táctil posterior a soltar la barra se reconoce aun con detail cero y el teclado conserva el foco
 
+## `tests/reference-picker.test.js` — 3 pruebas
+
+- el selector encuentra destinos emitidos por número, palabras, título o etiqueta sin acentos
+- la selección crea etiquetas únicas y comparte las reglas de referencia y de rango
+- el selector combina claves bibliográficas en ambos formatos y aparece en /ref
+
 ## `tests/references.test.js` — 8 pruebas
 
 - cada error bibliográfico identifica su campo y la clave se propone sin colisiones
@@ -615,4 +625,4 @@ No usa `node:test`: es un script con 54 aserciones sobre `index.html` (doctype, 
 
 ---
 
-416 pruebas con `node:test` más la comprobación estructural.
+420 pruebas con `node:test` más la comprobación estructural.

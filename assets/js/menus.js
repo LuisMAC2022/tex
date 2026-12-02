@@ -33,10 +33,10 @@
       command("title", "Título", "T", "write.title"),
       insert("link", "Enlace", "↗", "\\href{#1}{#2}#0"),
       insert("inline", "Fórmula en línea", "ƒ", "$#1$#0"),
-      insert("reference", "Referir", "↪", "\\ref{#1}#0"),
+      command("reference", "Referir", "↪", "reference.open", "blocks"),
       submenu("cite", "Citar", "❞", [
-        insert("cite-parentheses", "Entre paréntesis", "( )", "\\citep{#1}#0"),
-        insert("cite-narrative", "En la frase", "Aa", "\\citet{#1}#0"),
+        command("cite-parentheses", "Entre paréntesis", "( )", "reference.open", "bibliography"),
+        command("cite-narrative", "En la frase", "Aa", "reference.open", "bibliography-narrative"),
       ]),
     ] },
     { context: "image", slices: [

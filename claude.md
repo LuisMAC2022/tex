@@ -1058,3 +1058,20 @@ de Chromium. Pasaron 322 pruebas locales de Node sin interfaz ni PDF, la
 comprobación estructural y la sintaxis. La suite completa local quedó
 pendiente por Chromium y pdfLaTeX. Overleaf real, Android físico y TalkBack
 siguen en la revisión manual.
+
+### R1 · Selector de bloques y bibliografía
+
+Referir conserva su sector y abre el selector. Las dos opciones de Citar
+abren la pestaña Bibliografía con el formato inicial elegido. /ref abre
+el mismo diálogo. El selector busca por número, tipo, título y etiqueta,
+previsualiza matemáticas y admite selección múltiple con teclado. La
+asignación de etiquetas y la inserción se guardan como un solo cambio
+estructural. Se comparte la lógica de referencia con el autocompletado.
+
+`app.js`: 87 608 → 87 457 bytes. Tres pruebas de Node cubren destinos,
+búsqueda, etiquetas, comandos y citas. Dos recorridos de Chromium ejercitan
+el cursor y el deshacer en portátil y Pixel 7. Pasaron las 325 pruebas
+locales de Node sin interfaz ni PDF, estructura y sintaxis. La suite
+obligatoria local mantiene los bloqueos de Chromium y pdfLaTeX. No se
+añadieron decisiones ni invariantes. Android físico y TalkBack quedan en
+la revisión manual.

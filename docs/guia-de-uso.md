@@ -563,6 +563,18 @@ Toca **Selección** y pulsa **Siguiente** para ampliar desde el cursor. En prosa
 
 ## Etiquetas y referencias cruzadas
 
+En el anillo de texto, **Referir** abre el selector de bloques. También puedes
+escribir `/ref` en el campo vacío. Busca por número, tipo, título o etiqueta y
+elige uno o varios destinos. Si un bloque todavía no tiene etiqueta, el selector
+se la asigna al insertar la referencia. Deshacer el cambio de estructura retira
+juntas la etiqueta nueva y la referencia.
+
+**Citar** abre la pestaña «Bibliografía». Elige varias entradas si quieres
+citarlas juntas. Usa «Entre paréntesis» para agruparlas o «En la frase» para
+integrar los autores en el texto. Escape cierra el selector y vuelve al
+cursor desde el que lo abriste.
+
+
 En un teorema, proposición, definición, ejemplo, nota, ecuación destacada o imagen, completa «Etiqueta» o pulsa «Proponer desde el título». El prefijo se muestra junto al campo. Identifica un único bloque y sigue siendo válido después de moverlo.
 
 En «Contenido», escribe `\ref{` o `\eqref{` y elige el destino con un toque, Intro o Tab. **Referir** abre la misma lista desde el menú de texto. En prosa se añade el nombre del tipo cuando hace falta. Las ecuaciones se citan con `\eqref`. Si el menú omite el número, comprueba el PDF. En «Resultado», cada error se puede seguir hasta el bloque.

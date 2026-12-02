@@ -1,5 +1,21 @@
 (function (T) {
   "use strict";
+  function renderShortcutPanel(document) {
+    const $ = selector => document.querySelector(selector);
+    const isMac = T.isMacPlatform(document.defaultView.navigator);
+    const commitShortcut = T.SHORTCUTS.find(s => s.id === "block.commit");
+    $("#commit-key-label").textContent = T.shortcutLabel(commitShortcut, isMac);
+    $("#add-block").setAttribute("aria-keyshortcuts", T.ariaKeyshortcuts(commitShortcut, isMac));
+    const items = T.SHORTCUTS.map((shortcut) => {
+      const item = document.createElement("li");
+      const keys = document.createElement("kbd");
+      keys.textContent = T.shortcutLabel(shortcut, isMac);
+      item.append(keys, ` · ${shortcut.label}`);
+      return item;
+    });
+    $("#keyboard-shortcuts").replaceChildren(...items);
+  }
+  T.renderShortcutPanel = renderShortcutPanel;
   T.createActionBindings = function (doc, d) {
     const $ = selector => doc.querySelector(selector);
     function cardAction(id, args) {
@@ -35,6 +51,7 @@
       "write.scope": d.toggleScope,
       "write.symbols": args => d.toggleSymbols(args.keyboard),
       "write.list": () => T.blockType($("#block-type").value)?.kind === "list" ? d.shiftListSelection(1) : d.putSnippet("\\begin{itemize}\n\\item #1\n\\end{itemize}#0"),
+      "reference.open": ({ value }) => d.openReferencePicker(value),
       "write.title": d.blockForm.showTitle,
       "edit.undo": () => textHistory("undo", "Cambio de texto deshecho."),
       "edit.redo": () => textHistory("redo", "Cambio de texto rehecho."),

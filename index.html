@@ -543,6 +543,29 @@
       <p id="app-status" class="status toast-visible" aria-live="polite" aria-atomic="true">Cargando editor…</p>
     </main>
     <footer><p>La vista previa orienta sobre modo matemático; la validación y compilación del documento se realizan en Overleaf.</p></footer>
+    <dialog id="reference-picker" aria-labelledby="reference-picker-heading">
+      <h2 id="reference-picker-heading">Insertar referencia o cita</h2>
+      <div class="reference-picker-tabs" role="tablist" aria-label="Destinos">
+        <button id="reference-tab-blocks" type="button" role="tab" aria-selected="true" aria-controls="reference-picker-panel" data-scope="blocks">Bloques</button>
+        <button id="reference-tab-bibliography" type="button" role="tab" aria-selected="false" aria-controls="reference-picker-panel" data-scope="bibliography" tabindex="-1">Bibliografía</button>
+      </div>
+      <div id="reference-picker-panel" role="tabpanel" aria-labelledby="reference-tab-blocks">
+        <p class="field"><label for="reference-search">Buscar destino</label><input id="reference-search" type="search" autocomplete="off"></p>
+        <div id="reference-picker-filters" class="reference-picker-filters"></div>
+        <fieldset id="reference-citation-style" hidden>
+          <legend>Formato de cita</legend>
+          <label><input id="reference-parenthetical" type="radio" name="reference-style" checked> Entre paréntesis</label>
+          <label><input id="reference-narrative" type="radio" name="reference-style"> En la frase</label>
+        </fieldset>
+        <p id="reference-picker-empty" role="status" hidden></p>
+        <button id="reference-open-bibliography" type="button" hidden>Editar referencias del documento</button>
+        <div id="reference-picker-list" role="listbox" aria-multiselectable="true" aria-labelledby="reference-tab-blocks" tabindex="0"></div>
+      </div>
+      <div class="reference-picker-actions">
+        <button id="reference-insert" type="button" disabled>Insertar</button>
+        <button type="button" data-close>Cerrar</button>
+      </div>
+    </dialog>
     <script src="assets/js/clipboard.js"></script>
     <script src="assets/js/error-report.js"></script>
     <script src="assets/js/local-errors.js"></script>
@@ -576,6 +599,7 @@
     <script src="assets/js/content-check-ui.js"></script>
     <script src="assets/js/editing-assist.js"></script>
     <script src="assets/js/completion.js"></script>
+    <script src="assets/js/reference-picker.js"></script>
     <script src="assets/js/templates.js"></script>
     <script src="assets/js/macros.js"></script>
     <script src="assets/js/config-parts.js"></script>

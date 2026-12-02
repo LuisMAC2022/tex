@@ -39,36 +39,8 @@
   let previewTimer = null;
   let announcedPreviewFailures = null;
 
-  function katexRender(math, displayMode, macroList = macros) {
-    try {
-      return { ok: true, html: global.katex.renderToString(T.macroPreviewDefinitions(macroList) + math, {
-        macros: T.katexMacros(macroList),
-        displayMode, throwOnError: true, strict: false, trust: false, output: "htmlAndMathml",
-      }) };
-    } catch (error) {
-      return { ok: false, message: error instanceof Error ? error.message : String(error) };
-    }
-  }
-
-  function fillMathPreview(container, content, blockTypeId, showLiteral = false) {
-    const normalized = T.normalizeLineBreaks(content || "");
-    const analysis = T.analyzeContent(normalized, blockTypeId, katexRender);
-    if (!analysis.segments.length) { container.textContent = showLiteral ? normalized : normalized.trim() ? "No hay tramos matemáticos delimitados para previsualizar." : "Escribe contenido para ver aquí sus matemáticas."; return analysis; }
-    const fragment = document.createDocumentFragment();
-    let cursor = 0;
-    for (const segment of analysis.segments) {
-      fragment.append(document.createTextNode(normalized.slice(cursor, segment.start)));
-      const rendered = document.createElement(segment.displayMode ? "div" : "span");
-      rendered.className = segment.ok ? "math-rendered" : "math-preview-failure";
-      if (segment.ok) rendered.innerHTML = segment.html;
-      else rendered.textContent = `No se pudo previsualizar: ${segment.math || "(tramo vacío)"}. ${segment.message}`;
-      fragment.append(rendered);
-      cursor = segment.end;
-    }
-    fragment.append(document.createTextNode(normalized.slice(cursor)));
-    container.replaceChildren(fragment);
-    return analysis;
-  }
+  const katexRender = T.createKatexRender(global, () => macros);
+  const fillMathPreview = T.createMathPreview(document, katexRender);
 
   function blockDraft() {
     const type = $("#block-type").value;
@@ -1115,6 +1087,7 @@
     if (!T.isApplyingFieldEdit() && !event.isComposing && event.inputType === "insertText" && event.data === "/" && !blockContent.value) slashSession = true;
   });
   function applySlashChoice(entry) {
+    if (entry.kind === "picker") { referencePicker.open("blocks", entry.start, entry.end); return; }
     if (entry.kind === "template") {
       const target = editorTarget();
       templateSession = { template: entry.template, index: 0, basePath: target.editing.length ? target.editing.slice(0, -1) : target.parent, paths: [] };
@@ -1419,8 +1392,35 @@
     resolveMenu: menuEditor.resolve, cardState: path => T.blockActionState(blocks, path, Boolean(tray)), getScopeMode: thumb.getScopeMode, captureSymbolOrigin, applyRadialAction, announce, vibration: () => prefs.vibration,
   });
 
+  const referenceStamp = () => JSON.stringify([documentId, editorTarget(), $("#block-type").value]);
+  const referencePicker = T.createReferencePicker(document, {
+    state, field: blockContent, stamp: referenceStamp, blockType: () => $("#block-type").value,
+    preview: fillMathPreview, announce,
+    openBibliography() { $("#document-references").open = true; panels.focusTarget($("#ref-key")); },
+    commit(next, edit, before, labeled) {
+      if (labeled) {
+        const origin = { ...before, label: blockLabelField.value, stamp: referenceStamp(), expected: edit.value };
+        rememberChange(focusId(), state(), origin);
+        const path = editorTarget().editing;
+        const oldLabel = T.labelOf(T.blockAtPath(blocks, path) || {}), newLabel = T.labelOf(T.blockAtPath(next, path) || {});
+        blocks = next;
+        if (oldLabel !== newLabel) fillBlockLabel(T.blockAtPath(blocks, path));
+        renderBlocks();
+      }
+      applyAssist({ edit, pending: [] });
+    },
+  });
+  blockContent.addEventListener("beforeinput", event => {
+    const direction = { historyUndo: "undo", historyRedo: "redo" }[event.inputType];
+    if (!direction || !event.cancelable) return;
+    const field = referenceHistory(direction);
+    if (field?.expected !== blockContent.value) return;
+    event.preventDefault();
+    travelStructure(direction);
+  });
+
   T.registerActionHandlers(T.createActionBindings(document, {
-    radial, openPackages: from => packageManager.open("", from), openMove, saveBlockTemplate, pasteBlock, handleBlockAction, editorTarget, getBlock: path => T.blockAtPath(blocks, path), announce, describeBlock,
+    radial, openReferencePicker: referencePicker.open, openPackages: from => packageManager.open("", from), openMove, saveBlockTemplate, pasteBlock, handleBlockAction, editorTarget, getBlock: path => T.blockAtPath(blocks, path), announce, describeBlock,
     closeAssistMenu, closeSymbolSheet, commitBlock, thumbStep, toggleScope, toggleSymbols,
     shiftListSelection, putSnippet: putRadialSnippet, travelStructure, resetBlockEditor, selectBlockType,
     focusBlockContent, blockForm, goTo, openSymbolSearch, selectSymbolCategory,
@@ -1431,20 +1431,6 @@
     },
   }));
 
-  function renderShortcutPanel() {
-    const isMac = T.isMacPlatform(global.navigator);
-    const commitShortcut = T.SHORTCUTS.find(s => s.id === "block.commit");
-    $("#commit-key-label").textContent = T.shortcutLabel(commitShortcut, isMac);
-    $("#add-block").setAttribute("aria-keyshortcuts", T.ariaKeyshortcuts(commitShortcut, isMac));
-    const items = T.SHORTCUTS.map((shortcut) => {
-      const item = document.createElement("li");
-      const keys = document.createElement("kbd");
-      keys.textContent = T.shortcutLabel(shortcut, isMac);
-      item.append(keys, ` · ${shortcut.label}`);
-      return item;
-    });
-    $("#keyboard-shortcuts").replaceChildren(...items);
-  }
 
   $("#block-content").addEventListener("input", scheduleEditorPreview);
   $("#block-type").addEventListener("change", renderEditorPreview);
@@ -1496,8 +1482,8 @@
   function syncHistoryButtons() {
     $("#undo-structure").disabled = !history.past.length; $("#redo-structure").disabled = !history.future.length;
   }
-  function rememberChange(id = focusId(), previous = state()) {
-    history = T.rememberHistory(history,T.historyEntry(previous,id));
+  function rememberChange(id = focusId(), previous = state(), referenceField) {
+    history = T.rememberHistory(history,T.historyEntry(previous,id,referenceField));
     syncHistoryButtons();
   }
   function changeTree(next, id) { rememberChange(id); lastChangedId=id; blocks = next; }
@@ -1515,12 +1501,22 @@
     saveSession({ discardEmpty: true });
     return message;
   }
+  function referenceHistory(direction) {
+    const field = (direction === "undo" ? history.past : history.future).at(-1)?.referenceField;
+    return field?.stamp === referenceStamp() ? field : null;
+  }
   function travelStructure(direction) {
-    const next=T.travelHistory(history,T.historyEntry(state(),focusId() || lastChangedId),direction);
+    const field = referenceHistory(direction);
+    const inverse = field && { ...T.fieldSnapshot(blockContent), stamp: field.stamp, expected: field.value, label: blockLabelField.value };
+    const next=T.travelHistory(history,T.historyEntry(state(),focusId() || lastChangedId,inverse),direction);
     if (!next) { announce("No hay más cambios en esa dirección."); return; }
     history=next.history; syncHistoryButtons();
     const message = loadVersionState(next.entry.state,next.entry.documentId,next.entry.focusId,
-      next.entry.documentId === documentId ? blockForm.followEdit() : null);
+      next.entry.documentId === documentId ? blockForm.followEdit() || (field ? () => "" : null) : null);
+    if (field) {
+      blockLabelField.value = field.label;
+      applyAssist({ edit: field, pending: [] });
+    }
     if (knownVersions) paintVersions(knownVersions);
     announce((direction==="undo" ? "Cambio de estructura deshecho." : "Cambio de estructura rehecho.") + message);
   }
@@ -1666,7 +1662,7 @@
   });
   selectDocument(documentId);
 
-  renderShortcutPanel();
+  T.renderShortcutPanel(document);
   renderSymbolBoard();
   renderBlocks();
   setEditorTarget({});

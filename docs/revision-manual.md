@@ -193,3 +193,16 @@ En Android real, comprobar un aviso con TalkBack y copiar el informe con el tecl
    añadida con +. Usa Ir al bloque y comprueba que el texto en la app se
    conserva. Abre de nuevo el informe, marca Revisado y verifica que el aviso
    del paso Descargar paquete desaparece.
+
+## Selector de referencias en Android
+
+1. Crea un bloque de definición con título y algo de matemáticas. Desde otro
+   bloque, coloca el cursor en medio de una frase y abre Referir en el anillo.
+2. Busca el título sin acentos. Con TalkBack, recorre las opciones, selecciona
+   dos bloques y verifica el anuncio de selección. Cierra con Atrás y comprueba
+   que se recuperan el campo y el cursor.
+3. Abre el selector otra vez, inserta una referencia al bloque sin etiqueta
+   y usa Deshacer en la estructura. Comprueba que desaparecen la referencia
+   y la etiqueta que acababa de crear.
+4. Abre Citar, selecciona dos fichas bibliográficas y comprueba el resultado
+   con Entre paréntesis y con En la frase.

@@ -16,6 +16,7 @@
     action("write.scope", "Selección por alcance", "↔", editor),
     action("write.symbols", "Símbolos", "Ω", editor),
     action("write.list", "Lista", "•", ["text"]),
+    action("reference.open", "Selector de referencias", "↪", ["text", "formula"]),
     action("write.title", "Título", "T", editor),
     action("edit.undo", "Deshacer texto", "↶", editor, { shortLabel: "Deshacer" }),
     action("edit.redo", "Rehacer texto", "↷", editor, { shortLabel: "Rehacer" }),

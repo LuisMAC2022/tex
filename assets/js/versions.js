@@ -15,7 +15,8 @@
   }
   const equal = (a,b) => JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
   const sameDocument = (a,b) => equal(documentSnapshot(a), documentSnapshot(b));
-  const historyEntry = (data,focusId) => ({ documentId: data.documentId, state: documentSnapshot(data), focusId });
+  const historyEntry = (data, focusId, referenceField) => ({ documentId: data.documentId,
+    state: documentSnapshot(data), focusId, ...(referenceField ? { referenceField } : {}) });
   function rememberHistory(history, entry) { return { past: [...history.past,entry].slice(-100), future: [] }; }
   function travelHistory(history,current,direction) {
     const back = direction === "undo", source = back ? history.past : history.future;
