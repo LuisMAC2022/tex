@@ -1,6 +1,6 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
-import { abrir, cerrar, omitir } from "./navegador.mjs";
+import { desplegar, abrir, cerrar, omitir } from "./navegador.mjs";
 
 after(cerrar);
 
@@ -160,6 +160,7 @@ test("Revisión pasa al editor por debajo de 80 rem y conserva su estado al redi
     const revision = await integrada.boundingBox();
     assert.ok(revision.y >= contenido.y + contenido.height);
     assert.equal(revision.x, contenido.x);
+    await desplegar(pagina, "#workspace-view-options");
     await pagina.click("#toggle-structure");
     assert.equal(await pagina.locator("#structure-panel").isVisible(), false);
 
@@ -202,11 +203,13 @@ test("Contenido y Añadir bloque caben a 1366 × 768 sin desplazar el editor", {
     assert.ok(inicio.campoArriba <= 140, `Contenido empieza en ${inicio.campoArriba} px`);
     assert.equal(await pagina.locator("#add-block-key").innerText(), await pagina.locator("#commit-key-label").textContent());
 
+    await desplegar(pagina, "#workspace-view-options");
     await pagina.click("#focus-writing");
     const concentracion = await medir();
     assert.ok(concentracion.campoAlto >= 0.6 * concentracion.altoVentana, "Contenido ocupa al menos el 60 % de la ventana");
     assert.ok(concentracion.visible, "Añadir bloque se ve entero en Concentración");
 
+    await desplegar(pagina, "#workspace-view-options");
     await pagina.click("#focus-writing");
     await pagina.selectOption("#block-type", { label: "Lista con viñetas" });
     const ayuda = pagina.locator(".content-heading details", { hasText: "Ayuda de la lista" });
@@ -222,6 +225,7 @@ test("Contenido y Añadir bloque caben a 1366 × 768 sin desplazar el editor", {
     assert.deepEqual((await medir()).desplazamiento, [0, 0]);
     assert.ok((await medir()).visible, "Añadir bloque se ve entero después de elegir Lista con viñetas");
 
+    await desplegar(pagina, "#workspace-view-options");
     await pagina.click("#focus-writing");
     await ayuda.locator("summary").click();
     assert.ok((await medir()).visible, "La fila de acciones sigue visible con la ayuda abierta");
@@ -248,6 +252,7 @@ test("las tarjetas compactas permiten editar con ratón y teclado sin desplazar 
     assert.equal(await acciones.evaluate(fila => getComputedStyle(fila).opacity), "0");
     await primera.hover();
     assert.equal(await acciones.evaluate(fila => getComputedStyle(fila).opacity), "1");
+    await desplegar(pagina, "#structure-options");
     await pagina.locator("#structure-search").hover();
 
     await pagina.focus("#structure-search");
@@ -318,6 +323,7 @@ test("Ver todo aparece con el recorte de dos líneas y Esquema conserva la edici
     assert.equal((await vista.boundingBox()).height, altoRecortado);
 
     const altoTarjeta = (await segunda.boundingBox()).height;
+    await desplegar(pagina, "#structure-options");
     await pagina.selectOption("#structure-mode", "outline");
     assert.equal(await vista.isVisible(), false);
     assert.ok((await segunda.boundingBox()).height < altoTarjeta);
@@ -353,6 +359,7 @@ test("las vistas generan el documento y conservan la edición, Deshacer y el des
     await pagina.keyboard.type("!");
 
     await tab("Exportar").click();
+    await desplegar(pagina, "#export-options");
     const salida = pagina.locator("#latex-output");
     assert.match(await salida.inputValue(), /Párrafo guardado/);
     assert.match(await salida.inputValue(), /\\begin\{document\}/);

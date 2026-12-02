@@ -654,3 +654,10 @@ en `tex-notes:structure:v1`. `math-symbols.js` administra los favoritos en
 Los avisos del editor y de exportación se conectan con `content-check-ui.js`.
 El gestor vive en `assets/js/packages/`. Regenera su catálogo desde el archivo
 `texlive.tlpdb` descomprimido con `node bin/catalogo-paquetes.mjs texlive.tlpdb URL FECHA`.
+
+Las opciones de vista, estructura, código y versiones usan `details` nativos.
+Los controladores conservan sus identificadores y trabajan con los mismos
+campos en todos los paneles. Para llevar el foco por código a un campo dentro
+de una sección plegada, usa `focusTarget` del controlador de paneles: abre sus
+divulgaciones antes de enfocar. En móvil, conserva el botón del formulario como
+respaldo si la acción equivalente de la barra del pulgar no está disponible.

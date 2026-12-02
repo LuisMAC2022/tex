@@ -1,6 +1,6 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
-import { cerrar, irAlPanel, omitir, sesionDePrueba } from "./navegador.mjs";
+import { desplegar, cerrar, irAlPanel, omitir, sesionDePrueba } from "./navegador.mjs";
 
 after(cerrar);
 const opciones = { skip: omitir };
@@ -12,7 +12,9 @@ test("el esquema localiza y edita un bloque entre cincuenta y recuerda su vista"
     await campo.fill(i === 47 ? "Cálculo de una integral doble" : "Apunte " + i);
     await campo.press("Control+Enter");
   }
+  await desplegar(pagina, "#structure-options");
   await pagina.selectOption("#structure-mode", "outline");
+  await desplegar(pagina, "#structure-options");
   await pagina.fill("#structure-search", "calculo doble");
   assert.equal(await pagina.locator("#structure-results").innerText(), "1 bloque encontrado");
   const editar = pagina.getByRole("button", { name: /^Editar Texto,/ });
@@ -35,8 +37,10 @@ test("plegar una rama conserva su estado y buscar un hijo muestra su ruta", opci
   await pagina.getByRole("button", { name: /^Plegar rama/ }).click();
   const prueba = pagina.locator(".block-children article");
   assert.equal(await prueba.isVisible(), false);
+  await desplegar(pagina, "#structure-options");
   await pagina.fill("#structure-search", "consecuencia");
   assert.equal(await prueba.isVisible(), true);
+  await desplegar(pagina, "#structure-options");
   await pagina.fill("#structure-search", "");
   assert.equal(await prueba.isVisible(), false);
   await pagina.reload();
@@ -54,6 +58,7 @@ test("el modo de concentración y los paneles estrechos conservan borrador y sel
   const campo = pagina.locator("#block-content");
   await campo.fill("Borrador");
   await campo.evaluate(el => el.setSelectionRange(1, 4));
+  await desplegar(pagina, "#workspace-view-options");
   await pagina.click("#focus-writing");
   assert.equal(await pagina.locator("#focus-writing").getAttribute("aria-pressed"), "true");
   await irAlPanel(pagina, "Estructura");

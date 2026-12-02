@@ -74,7 +74,7 @@
     }, true);
     listen(thumbBar, "pointerdown", event => { if (event.target.closest("button")) event.preventDefault(); });
     listen(thumbBar, "keydown", event => {
-      const buttons = [...thumbBar.querySelectorAll("button:enabled")];
+      const buttons = [...thumbBar.querySelectorAll("button:enabled")].filter(button => button.getClientRects().length);
       const index = buttons.indexOf(event.target);
       if (index < 0 || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
       event.preventDefault();

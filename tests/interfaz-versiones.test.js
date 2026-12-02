@@ -1,6 +1,6 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
-import { cerrar, omitir, sesionDePrueba, codigo, foco } from "./navegador.mjs";
+import { desplegar, cerrar, omitir, sesionDePrueba, codigo, foco } from "./navegador.mjs";
 
 after(cerrar);
 const opciones = { skip: omitir };
@@ -17,6 +17,7 @@ test("guardar, comparar y restaurar una versión conserva el respaldo", opciones
   const { pagina: p } = await sesionDePrueba(t);
   await documento(p);
   await p.getByRole("tab", { name: "Exportar", exact: true }).click();
+  await desplegar(p, "#project-versions");
   await p.fill("#version-label", "Antes");
   await p.click("#save-version");
   const version = p.locator("#version-list li").filter({ hasText: "Antes" }).first();
@@ -41,10 +42,12 @@ test("un proyecto exportado se importa en un navegador con almacenamiento vacío
   await documento(p);
   await p.getByRole("tab", { name: "Exportar", exact: true }).click();
   const descarga = p.waitForEvent("download");
+  await desplegar(p, "#project-versions");
   await p.click("#export-project");
   const archivo = await (await descarga).path();
   const { pagina: otra } = await sesionDePrueba(t);
   await otra.getByRole("tab", { name: "Exportar", exact: true }).click();
+  await desplegar(otra, "#project-versions");
   await otra.setInputFiles("#import-project", archivo);
   await otra.getByRole("tab", { name: "Exportar", exact: true }).click();
   await otra.getByText(/Proyecto importado con respaldo/).waitFor();

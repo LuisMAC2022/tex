@@ -44,8 +44,13 @@
         <section aria-labelledby="contenido-heading">
           <h2 id="contenido-heading">Contenido</h2>
           <div class="workspace-tools">
-            <button id="focus-writing" class="secondary" type="button" aria-pressed="false">Concentración</button>
-            <button id="toggle-structure" class="secondary" type="button" aria-controls="structure-panel" aria-expanded="true">Estructura</button>
+            <details id="workspace-view-options" class="workspace-view-options">
+              <summary>Vista</summary>
+              <div class="workspace-view-actions">
+                <button id="focus-writing" class="secondary" type="button" aria-pressed="false">Concentración</button>
+                <button id="toggle-structure" class="secondary" type="button" aria-controls="structure-panel" aria-expanded="true">Estructura</button>
+              </div>
+            </details>
             <button id="review-writing" class="secondary" type="button" aria-controls="math-preview-panel" aria-expanded="false">Vista previa</button>
             <button id="workspace-write" class="secondary" type="button" hidden>Escribir</button>
             <button id="workspace-document" class="secondary" type="button">Documento</button>
@@ -207,19 +212,24 @@
           </fieldset>
 
           <div class="structure-panel" id="structure-panel">
-          <h3>Estructura actual</h3>
-          <details class="structure-help"><summary>Cómo funciona la estructura</summary><p>Cada bloque indica su nivel y su bloque padre. «Subir» y «Bajar» mueven el bloque solo entre sus hermanos, sin sacarlo de su nivel. Para repetir una estructura hay tres acciones distintas: <strong>«Duplicar»</strong> deja una copia justo después del original; <strong>«Copiar bloque»</strong> lo guarda en una bandeja y luego eliges el destino con «Pegar bloque», las veces que haga falta; <strong>«Copiar texto»</strong> lleva su contenido al portapapeles del sistema para pegarlo donde quieras, dentro o fuera de la aplicación.</p></details>
-          <div class="structure-tools">
-          <button type="button" id="global-menu" data-action-id="radial.global" class="secondary" aria-haspopup="menu">Menú general</button>
-          <button type="button" id="undo-structure" class="secondary" disabled>Deshacer cambio de estructura</button>
-          <button type="button" id="redo-structure" class="secondary" disabled>Rehacer cambio de estructura</button>
+          <div class="structure-primary">
+            <h3>Estructura actual</h3>
+            <button type="button" id="global-menu" data-action-id="radial.global" class="secondary" aria-haspopup="menu">Menú general</button>
           </div>
-          <div class="structure-filters">
-            <label for="structure-mode">Vista</label>
-            <select id="structure-mode"><option value="cards">Tarjetas</option><option value="outline">Esquema</option></select>
-            <label for="structure-search">Buscar bloques</label>
-            <input id="structure-search" type="search" autocomplete="off" aria-controls="block-list">
-          </div>
+          <details id="structure-options" class="context-disclosure">
+            <summary>Buscar y organizar</summary>
+            <details class="structure-help"><summary>Cómo funciona la estructura</summary><p>Cada bloque indica su nivel y su bloque padre. «Subir» y «Bajar» mueven el bloque solo entre sus hermanos, sin sacarlo de su nivel. Para repetir una estructura hay tres acciones distintas: <strong>«Duplicar»</strong> deja una copia justo después del original; <strong>«Copiar bloque»</strong> lo guarda en una bandeja y luego eliges el destino con «Pegar bloque», las veces que haga falta; <strong>«Copiar texto»</strong> lleva su contenido al portapapeles del sistema para pegarlo donde quieras, dentro o fuera de la aplicación.</p></details>
+            <div class="structure-tools">
+              <button type="button" id="undo-structure" class="secondary" disabled>Deshacer cambio de estructura</button>
+              <button type="button" id="redo-structure" class="secondary" disabled>Rehacer cambio de estructura</button>
+            </div>
+            <div class="structure-filters">
+              <label for="structure-mode">Vista</label>
+              <select id="structure-mode"><option value="cards">Tarjetas</option><option value="outline">Esquema</option></select>
+              <label for="structure-search">Buscar bloques</label>
+              <input id="structure-search" type="search" autocomplete="off" aria-controls="block-list">
+            </div>
+          </details>
           <p id="structure-results" role="status" hidden></p>
           <p id="structure-move-status" class="status" hidden></p>
           <p id="empty-blocks">Todavía no hay bloques. <a href="#block-content" id="empty-write">Escribir</a></p>
@@ -306,21 +316,26 @@
 
         <section aria-labelledby="resultado-heading">
           <h2 id="resultado-heading">Resultado</h2>
-          <p>Genera el documento después de modificar sus datos o bloques.</p>
-          <button id="generate" type="submit">Generar documento</button>
-          <button id="open-packages" class="secondary" type="button" aria-haspopup="dialog">Gestionar paquetes</button>
+          <p>Descarga los bloques guardados o llévalos a Overleaf.</p>
+          <div class="export-actions">
+            <button id="download-tex" type="button">Descargar .tex actualizado</button>
+            <button id="open-overleaf" class="secondary" type="button">Crear proyecto en Overleaf</button>
+          </div>
           <section id="result-content-check" class="result-content-check" aria-labelledby="content-check-heading" hidden>
             <h3 id="content-check-heading">Comprobación previa a Overleaf</h3>
             <p id="content-check-summary"></p>
             <ul id="content-check-blocks" hidden></ul>
           </section>
-          <p class="field output-field"><label for="latex-output">Código LaTeX</label><textarea id="latex-output" rows="22" readonly spellcheck="false"></textarea></p>
-          <menu class="button-row">
-            <li><button id="copy-code" class="secondary" type="button">Copiar código</button></li>
-            <li><button id="download-safe" class="secondary" type="button">Descargar .tex en modo seguro</button></li>
-            <li><button id="download-tex" class="secondary" type="button">Descargar .tex actualizado</button></li>
-            <li><button id="open-overleaf" class="secondary" type="button">Crear proyecto en Overleaf</button></li>
-          </menu>
+          <details id="export-options" class="context-disclosure">
+            <summary>Código y opciones de exportación</summary>
+            <div class="export-actions">
+              <button id="generate" class="secondary" type="submit">Generar documento</button>
+              <button id="copy-code" class="secondary" type="button">Copiar código</button>
+              <button id="download-safe" class="secondary" type="button">Descargar .tex en modo seguro</button>
+              <button id="open-packages" class="secondary" type="button" aria-haspopup="dialog">Gestionar paquetes</button>
+            </div>
+            <p class="field output-field"><label for="latex-output">Código LaTeX</label><textarea id="latex-output" rows="22" readonly spellcheck="false"></textarea></p>
+          </details>
           <details id="overleaf-project">
             <summary>Proyecto vinculado de Overleaf</summary>
             <p class="field"><label for="overleaf-url">URL del proyecto de Overleaf</label><input id="overleaf-url" type="text" inputmode="url" autocomplete="off" spellcheck="false" aria-describedby="overleaf-url-error"></p>
@@ -330,16 +345,18 @@
           </details>
         </section>
         <section aria-labelledby="versions-heading">
-          <h2 id="versions-heading" tabindex="-1">Versiones</h2>
-          <p class="field"><label for="version-label">Nombre de la versión (opcional)</label><input id="version-label" type="text"></p>
-          <button id="save-version" type="button">Guardar versión</button>
-          <ul id="version-list"></ul>
-          <pre id="version-diff" hidden tabindex="-1" aria-label="Cambios con el documento actual"></pre>
+          <details id="project-versions" class="context-disclosure">
+            <summary><h2 id="versions-heading">Versiones y copias del proyecto</h2></summary>
+            <p class="field"><label for="version-label">Nombre de la versión (opcional)</label><input id="version-label" type="text"></p>
+            <button id="save-version" type="button">Guardar versión</button>
+            <ul id="version-list"></ul>
+            <pre id="version-diff" hidden tabindex="-1" aria-label="Cambios con el documento actual"></pre>
+            <p id="storage-status"></p>
+            <label class="check-field"><input id="project-config" type="checkbox"> Incluir la configuración portátil</label>
+            <button id="export-project" class="secondary" type="button">Exportar proyecto</button>
+            <p class="field"><label for="import-project">Importar proyecto</label><input id="import-project" type="file" accept="application/json,.json"></p>
+          </details>
           <p id="version-status" role="status"></p>
-          <p id="storage-status"></p>
-          <label class="check-field"><input id="project-config" type="checkbox"> Incluir la configuración portátil</label>
-          <button id="export-project" class="secondary" type="button">Exportar proyecto</button>
-          <p class="field"><label for="import-project">Importar proyecto</label><input id="import-project" type="file" accept="application/json,.json"></p>
         </section>
         <section aria-labelledby="writing-heading">
           <h2 id="writing-heading">Preferencias de escritura</h2>

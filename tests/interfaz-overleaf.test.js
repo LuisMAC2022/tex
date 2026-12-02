@@ -1,7 +1,7 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { cerrar, irAlPanel, omitir, sesionDePrueba } from "./navegador.mjs";
+import { desplegar, cerrar, irAlPanel, omitir, sesionDePrueba } from "./navegador.mjs";
 
 after(cerrar);
 const urlA = "https://www.overleaf.com/project/0123456789abcdef01234567";
@@ -49,6 +49,7 @@ test("el proyecto JSON y la recuperación conservan el vínculo propio de cada d
   await p.fill("#overleaf-url", urlA);
   await p.fill("#overleaf-file", "apuntes-a.tex");
   const download = p.waitForEvent("download");
+  await desplegar(p, "#project-versions");
   await p.click("#export-project");
   const project = JSON.parse(await readFile(await (await download).path(), "utf8"));
   assert.equal(project.kind, "notas-latex-proyecto");

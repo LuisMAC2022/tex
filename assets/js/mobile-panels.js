@@ -16,7 +16,6 @@
     const media = win.matchMedia("(max-width: 47.99rem)");
     const events = new AbortController(), options = { signal: events.signal };
     const navigation = $("#mobile-navigation"), mobileTabs = Array.from(navigation.querySelectorAll('[role="tab"]'));
-    const resultHelp = $("#resultado-heading + p"), originalHelp = resultHelp.textContent;
     const download = $("#download-tex");
     const downloadSize = new win.ResizeObserver(() => {
       doc.documentElement.style.setProperty("--download-height", download.offsetHeight + "px");
@@ -114,8 +113,8 @@
           tab.setAttribute("aria-selected", String(selected)); tab.tabIndex = selected ? 0 : -1;
         }
         if (mode === "mobile") {
-          $("#panel-menu").hidden = key === "write";
-          mobileTabs.find(t => t.dataset.panel === key).scrollIntoView({ inline: "nearest", block: "nearest" });
+          $("#panel-menu").hidden = key === "write" || key === "tree";
+          mobileTabs.find(t => t.dataset.panel === key).scrollIntoView({ inline: "center", block: "nearest" });
           win.scrollTo({ top: positions.get(key) || 0, behavior: "instant" });
         } else {
           doc.body.dataset.workspaceView = key;
@@ -154,7 +153,13 @@
         paintLayout(); saveLayout();
       }
     }
-    function focusTarget(target) { reveal(target); target.focus(); target.scrollIntoView({ block: "nearest" }); }
+    function focusTarget(target) {
+      reveal(target);
+      for (let parent = target.parentElement; parent; parent = parent.parentElement) {
+        if (parent.tagName === "DETAILS" && !parent.firstElementChild?.contains(target)) parent.open = true;
+      }
+      target.focus(); target.scrollIntoView({ block: "nearest" });
+    }
     $("#empty-write").addEventListener("click", event => {
       event.preventDefault();
       goTo("content");
@@ -162,7 +167,7 @@
     function goTo(destination) {
       if (destination === "preferences") $("#writing-preferences").open = true;
       const selector = { content: deps.imageType($("#block-type").value) ? "#image-path" : "#block-content",
-        tree: "#global-menu", result: "#generate", versions: "#versions-heading", preferences: "#writing-preferences > summary" }[destination];
+        tree: "#global-menu", result: "#generate", versions: "#project-versions > summary", preferences: "#writing-preferences > summary" }[destination];
       if (selector) focusTarget($(selector));
     }
     $("#generate").addEventListener("click", event => {
@@ -183,7 +188,6 @@
         $("#workspace-write").hidden = true;
         $("#workspace-export").textContent = "Exportación";
         $("#generate").textContent = "Generar documento";
-        resultHelp.textContent = originalHelp;
         for (const tab of desktopTabs) {
           for (const name of ["role", "aria-selected", "aria-controls", "tabindex", "data-panel"]) tab.removeAttribute(name);
         }
@@ -202,7 +206,6 @@
         $("#workspace-write").hidden = false;
         $("#workspace-export").textContent = "Exportar";
         $("#generate").textContent = "Regenerar";
-        resultHelp.textContent = "El código se genera al abrir esta vista si el documento tiene título.";
         for (const tab of tabs) {
           tab.dataset.panel = tab.id.slice("workspace-".length);
           tab.setAttribute("role", "tab");

@@ -77,8 +77,14 @@ export async function arrastrar(sesion, puntos) {
   await sesion.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
 }
 
+export async function desplegar(pagina, id) {
+  const detalle = pagina.locator(id);
+  if (!(await detalle.evaluate(el => el.open))) await detalle.locator(":scope > summary").click();
+}
+
 export async function codigo(pagina) {
   await pagina.getByRole("tab", { name: "Exportar", exact: true }).click();
+  await desplegar(pagina, "#export-options");
   await pagina.getByRole("button", { name: "Regenerar" }).click();
   return pagina.locator("#latex-output").inputValue();
 }

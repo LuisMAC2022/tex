@@ -242,6 +242,12 @@
 
 - importar una parte conserva los alias y avisa de una parte desconocida
 
+## `tests/interfaz-contextual.test.js` — 3 pruebas
+
+- escribir deja las opciones de vista y de estructura cerradas pero alcanzables con el teclado
+- Exportar muestra la descarga antes que el código y las copias de proyecto
+- la barra táctil muestra el cursor al escribir y devuelve Añadir al formulario si queda inactiva
+
 ## `tests/interfaz-editor.test.js` — 3 pruebas
 
 - Añadir bloque y Ctrl+Intro conservan el orden, el LaTeX y el foco de captura
@@ -294,7 +300,7 @@
 
 ## `tests/interfaz-medicion-movil.test.js` — 3 pruebas
 
-- el diagnóstico mide los cinco controles visibles de Estructura
+- el diagnóstico mide las cuatro pestañas sin duplicar el menú de Estructura
 - la navegación cabe a tamaño normal y permite alcanzar cada destino con texto grande
 - la hoja táctil presenta dos filas completas y conserva la selección al insertar
 
@@ -598,4 +604,4 @@ No usa `node:test`: es un script con 54 aserciones sobre `index.html` (doctype, 
 
 ---
 
-405 pruebas con `node:test` más la comprobación estructural.
+408 pruebas con `node:test` más la comprobación estructural.

@@ -86,7 +86,8 @@
         if (!editing) {
           resetBlockEditor();
           deps.reveal($("#add-block"));
-          $("#add-block").focus();
+          const touchAdd = $("#thumb-add");
+          (touchAdd.getClientRects().length && !touchAdd.inert ? touchAdd : $("#add-block")).focus();
           return " Se canceló la edición porque el bloque ya no existe.";
         }
         setEditorTarget({ editing });
