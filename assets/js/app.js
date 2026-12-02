@@ -277,7 +277,7 @@
   const overleaf = T.bindOverleafExports(document, {
     prepare: exportSnapshot, source: () => output.value, revealTitle: () => panels.focusTarget($("#note-title")),
     saveVersion: saveExportVersion, announce, state, versions: () => versionQueue.then(() => knownVersions), importProject,
-    goToBlock: id => focusById("edit", id), focusTarget: panels.focusTarget, copy: copyToClipboard,
+    goToBlock: id => focusById("edit", id), panels: () => panels, copy: copyToClipboard,
   });
   $("#copy-code").addEventListener("click", async () => {
     const snapshot = exportSnapshot(); if (!snapshot) return;

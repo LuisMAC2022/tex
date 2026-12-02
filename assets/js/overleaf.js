@@ -58,7 +58,7 @@
     return syncOnline;
   }
 
-  function bindOverleafExports(doc, { prepare, source, revealTitle, saveVersion, announce, state, versions, importProject, goToBlock, focusTarget, copy }) {
+  function bindOverleafExports(doc, { prepare, source, revealTitle, saveVersion, announce, state, versions, importProject, goToBlock, panels, copy }) {
     const button = doc.querySelector("#open-overleaf");
     const url = doc.querySelector("#overleaf-url");
     const file = doc.querySelector("#overleaf-file");
@@ -77,7 +77,7 @@
       state, goToBlock, copy, announce, changed: () => update.paint(),
       goToMacros() {
         doc.querySelector("#document-macros").open = true;
-        focusTarget(doc.querySelector("#macro-name"));
+        panels().focusTarget(doc.querySelector("#macro-name"));
       },
     });
     const update = T.bindOverleafUpdate(doc, { get, prepare: preparePackage, revealTitle, sent, announce, pendingReview: review.pending });
