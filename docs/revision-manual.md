@@ -163,3 +163,19 @@ En Android real, comprobar un aviso con TalkBack y copiar el informe con el tecl
 - **TalkBack.** Abre Menú por toque y comprueba que el siguiente deslizamiento cae en un sector. Cierra el menú y comprueba el retorno al origen.
 - **Carga lenta.** Abre la página con red lenta y toca Añadir antes de Editor listo. Comprueba el estado de carga y, tras la inicialización, que un toque añade un solo bloque.
 - **iOS.** Repite escritura, edición y exportación en Safari con el teclado del dispositivo. Anota modelo, versión, tamaño del texto y resultado.
+
+## Paquete de Overleaf en Android
+
+1. En Chrome para Android, abre un documento con título. Configura un nombre
+   distinto de `main.tex` en Proyecto vinculado de Overleaf y pulsa Crear proyecto
+   en Overleaf. Comprueba que aparecen el `.tex` y `notas.json`, que el primero
+   es el documento principal y que se puede compilar.
+2. Copia la URL del proyecto en la app. En Overleaf, usa *Descargar como
+   fuente (.zip)* para conservar una copia antes de reemplazar los archivos.
+3. Cambia un bloque en la app. Pulsa Actualizar en Overleaf, omite la
+   comprobación y pulsa Descargar paquete. Comprueba que Android guarda ambos
+   archivos y que en Versiones aparece Enviado a Overleaf.
+4. Pulsa Abrir proyecto. En Overleaf, sube los dos archivos con sus nombres
+   originales y confirma el reemplazo de cada uno. Compila y comprueba que se
+   ve el cambio. Verifica también que el `notas.json` actualizado se puede
+   importar con Importar proyecto.

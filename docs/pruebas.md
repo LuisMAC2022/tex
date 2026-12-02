@@ -452,12 +452,14 @@
 - el resumen detecta cambios de nivel entre dos encabezados sin número y usa la clave si no hay id
 - el resumen informa cuando un movimiento no cambia la numeración
 
-## `tests/overleaf.test.js` — 4 pruebas
+## `tests/overleaf.test.js` — 6 pruebas
 
 - usa pdfLaTeX sin aviso hasta que existan perfiles de motor
 - un borrador v8 migra a v9 sin vínculo de Overleaf
 - solo acepta URLs exactas de proyectos y normaliza el archivo sin duplicar la extensión
 - solo un clic en línea envía el código generado y el formulario siempre se retira
+- el archivo LaTeX del paquete es byte a byte igual al documento generado
+- cada envío crea una versión y el recibo local vive fuera del estado del documento
 
 ## `tests/packages.test.js` — 7 pruebas
 
@@ -598,4 +600,4 @@ No usa `node:test`: es un script con 54 aserciones sobre `index.html` (doctype, 
 
 ---
 
-405 pruebas con `node:test` más la comprobación estructural.
+407 pruebas con `node:test` más la comprobación estructural.

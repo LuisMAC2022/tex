@@ -118,3 +118,9 @@ La prueba comprueba la ruta después de ambas operaciones. [DEC-037](decisiones/
 ### INV-016 — La exportación incluye el botón para crear un proyecto en Overleaf y su script
 Guardián: `tests/check-site.mjs` → "Falta el botón Crear proyecto en Overleaf"
 Guardián: `tests/check-site.mjs` → "Falta el script overleaf.js"
+
+### INV-017 — El paquete de Overleaf lleva el LaTeX generado byte a byte
+Guardián: `tests/overleaf.test.js` → "el archivo LaTeX del paquete es byte a byte igual al documento generado"
+
+El recibo de `notas.json` conserva esa salida para comparar las ediciones.
+[DEC-038](decisiones/DEC-038-overleaf-como-transporte.md)

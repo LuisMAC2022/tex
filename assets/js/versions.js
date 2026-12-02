@@ -124,7 +124,7 @@
   }
   function addVersion(rows, data, options, limit=30) {
     const latest=newestFirst(rows.filter(v=>v.documentId===data.documentId))[0];
-    if (options.origin==="exportación" && latest && sameDocument(latest.state,data)) return rows;
+    if (options.origin==="exportación" && options.deduplicate !== false && latest && sameDocument(latest.state,data)) return rows;
     const time=Math.max(Date.parse(options.createdAt),latest ? Date.parse(latest.createdAt)+1 : 0);
     const used=new Set(rows.map(v=>v.id));
     let id=options.id, suffix=0;
@@ -159,6 +159,11 @@
       const current=readState(raw.current);
       if (!current) return fail("El estado actual del proyecto es inválido.");
       if (raw.config && T.validateConfiguration(raw.config).length) return fail("La configuración incluida es inválida.");
+      const envio = raw.envio;
+      if (envio !== undefined && (!isoDate(envio?.enviadoEn) || typeof envio.tex !== "string" ||
+        typeof envio.archivo !== "string" || !/^[a-z0-9][a-z0-9-]{0,79}\.tex$/.test(envio.archivo))) {
+        return fail("El recibo de Overleaf del proyecto es inválido.");
+      }
       const skipped=[], versions=[], ids=new Set();
       raw.versions.forEach((v,index)=>{
         const state=readState(v?.state);
@@ -169,11 +174,28 @@
         ids.add(v.id); versions.push(versionRecord(v.id,v.documentId,new Date(v.createdAt).toISOString(),v.label,v.origin,state));
       });
       return {error:null,skipped,project:{kind:raw.kind,version:1,exportedAt:raw.exportedAt,documentId:raw.documentId,current,versions,
-        ...(raw.config?{config:raw.config}:{})}};
+        ...(raw.config?{config:raw.config}:{}),
+        ...(envio ? { envio: { enviadoEn: envio.enviadoEn, archivo: envio.archivo, tex: envio.tex } } : {})}};
     } catch { return fail("No se pudo leer el proyecto JSON."); }
   }
+  function renderVersionList(list, rows, documentId) {
+    const document = list.ownerDocument;
+    const visible=T.newestFirst(rows.filter(v=>v.documentId===documentId || v.origin==="respaldo" || v.id==="borrador-guardado-migrado"));
+    list.replaceChildren(...visible.map(v=>{
+      const li=document.createElement("li"), title=document.createElement("p");
+      title.textContent=[new Date(v.createdAt).toLocaleString("es-MX"), v.label || "Sin nombre", v.origin,
+        v.summary.title || "Sin título", v.summary.blocks+" bloques"].join(" · ");
+      li.append(title);
+      for (const [key,label] of [["diff","Ver cambios"],["restore","Restaurar"],["rename","Renombrar"],["delete","Eliminar"]]) {
+        const b=document.createElement("button"); b.type="button"; b.className="secondary";
+        b.dataset.versionId=v.id; b.dataset.operation=key; b.textContent=label; b.setAttribute("aria-label",label+" · "+title.textContent); li.append(b);
+      }
+      return li;
+    }));
+    if (!visible.length) { const li=document.createElement("li"); li.textContent="Todavía no hay versiones."; list.append(li); }
+  }
   Object.assign(T,{validDocumentId,documentSnapshot,sameDocument,historyEntry,rememberHistory,travelHistory,diffLines,diffDocuments,describeDiff,
-    newestFirst,pruneVersions,mergeVersions,addVersion,migrateSingleDraft,upgradeStoredVersions,validateProject});
+    newestFirst,pruneVersions,mergeVersions,addVersion,migrateSingleDraft,upgradeStoredVersions,validateProject,renderVersionList});
   const autosaveKey = "tex-notes:autosave:v1";
   T.session = {
     // Recibe la ventana: leer `localStorage` lanza si el sitio no tiene almacenamiento.

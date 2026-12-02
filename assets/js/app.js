@@ -1560,20 +1560,7 @@
   const optionsFor=(origin,label="")=>({origin,label,createdAt:new Date().toISOString(),id:T.newId("v")+T.newId("")});
   function paintVersions(rows) {
     knownVersions=rows;
-    const list=$("#version-list");
-    const visible=T.newestFirst(rows.filter(v=>v.documentId===documentId || v.origin==="respaldo" || v.id==="borrador-guardado-migrado"));
-    list.replaceChildren(...visible.map(v=>{
-      const li=document.createElement("li"), title=document.createElement("p");
-      title.textContent=[new Date(v.createdAt).toLocaleString("es-MX"), v.label || "Sin nombre", v.origin,
-        v.summary.title || "Sin título", v.summary.blocks+" bloques"].join(" · ");
-      li.append(title);
-      for (const [key,label] of [["diff","Ver cambios"],["restore","Restaurar"],["rename","Renombrar"],["delete","Eliminar"]]) {
-        const b=document.createElement("button"); b.type="button"; b.className="secondary";
-        b.dataset.versionId=v.id; b.dataset.operation=key; b.textContent=label; b.setAttribute("aria-label",label+" · "+title.textContent); li.append(b);
-      }
-      return li;
-    }));
-    if (!visible.length) { const li=document.createElement("li"); li.textContent="Todavía no hay versiones."; list.append(li); }
+    T.renderVersionList($("#version-list"), rows, documentId);
   }
   let versionQueue=Promise.resolve();
   function withVersions(operation, exclusive=false) {
@@ -1587,10 +1574,16 @@
     });
     return versionQueue;
   }
-  function saveExportVersion(snapshot) {
+  function saveExportVersion(snapshot, envio) {
+    const options = optionsFor("exportación", envio ? "Enviado a Overleaf" : "");
+    if (envio) options.deduplicate = false;
     withVersions(async store=>{
-      const rows=await store.update(all=>T.addVersion(all,snapshot,optionsFor("exportación"),store.limit));
+      const rows=await store.update(all=>T.addVersion(all,snapshot,options,store.limit));
       paintVersions(rows); void reportStorage(store,true);
+      if (envio) {
+        const version = T.newestFirst(rows.filter(row=>row.documentId===snapshot.documentId))[0];
+        T.saveOverleafReceipt(global.localStorage, snapshot.documentId, version.id, envio);
+      }
     });
   }
   $("#save-version").addEventListener("click",()=>{

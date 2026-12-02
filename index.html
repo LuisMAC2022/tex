@@ -320,6 +320,7 @@
             <li><button id="download-safe" class="secondary" type="button">Descargar .tex en modo seguro</button></li>
             <li><button id="download-tex" class="secondary" type="button">Descargar .tex actualizado</button></li>
             <li><button id="open-overleaf" class="secondary" type="button">Crear proyecto en Overleaf</button></li>
+            <li><button id="update-overleaf" class="secondary" type="button" aria-haspopup="dialog" disabled>Actualizar en Overleaf</button></li>
           </menu>
           <details id="overleaf-project">
             <summary>Proyecto vinculado de Overleaf</summary>
@@ -328,6 +329,24 @@
             <p class="field"><label for="overleaf-file">Nombre del archivo .tex (opcional)</label><input id="overleaf-file" type="text" spellcheck="false"></p>
             <p><a id="linked-overleaf" role="link" target="_blank" rel="noopener" aria-disabled="true">Abrir proyecto vinculado</a></p>
           </details>
+          <dialog id="overleaf-update" aria-labelledby="overleaf-update-heading">
+            <h3 id="overleaf-update-heading">Actualizar en Overleaf</h3>
+            <ol>
+              <li>
+                <button id="overleaf-check" type="button" disabled>Comprobar Overleaf</button>
+                <span data-overleaf-step>Pendiente</span>
+                <label><input id="overleaf-skip-check" type="checkbox"> Omitir comprobación</label>
+                <p id="overleaf-unchecked" role="status" hidden>Los archivos se reemplazarán sin comprobar si Overleaf tiene cambios.</p>
+              </li>
+              <li><button id="overleaf-download-package" type="button" disabled>Descargar paquete</button> <span data-overleaf-step>Pendiente</span></li>
+              <li>
+                <a id="overleaf-open-update" role="link" aria-disabled="true" target="_blank" rel="noopener">Abrir proyecto</a>
+                <span data-overleaf-step>Pendiente</span>
+                <p>Sube ambos archivos al proyecto y confirma su reemplazo.</p>
+              </li>
+            </ol>
+            <button type="button" data-close>Cerrar</button>
+          </dialog>
         </section>
         <section aria-labelledby="versions-heading">
           <h2 id="versions-heading" tabindex="-1">Versiones</h2>
@@ -536,6 +555,7 @@
   <script src="assets/js/menus.js"></script>
     <script src="assets/js/radial.js"></script>
     <script src="assets/js/versions.js"></script>
+    <script src="assets/js/overleaf-sync.js"></script>
     <script src="assets/js/version-storage.js"></script>
     <script src="assets/js/selection-scope.js"></script>
     <script src="assets/js/menu-config.js"></script>

@@ -15,7 +15,7 @@ archivo .tex se genera para compilar.
 > [`docs/guia-de-uso.md`](docs/guia-de-uso.md) · cómo se extiende:
 > [`docs/guia-de-desarrollo.md`](docs/guia-de-desarrollo.md)
 
-> **La aplicación es la copia maestra y Overleaf solo compila** ([DEC-021](decisiones/DEC-021-aplicacion-copia-maestra.md)). El `.tex` es un producto derivado: se genera, se copia o se descarga y se compila en Overleaf. Los errores se localizan allí y se corrigen aquí, porque las correcciones hechas en Overleaf no vuelven a la aplicación. La aplicación guarda versiones y exporta el proyecto a un archivo JSON para trasladarlo entre dispositivos.
+> **La aplicación conserva la copia maestra.** Al crear o actualizar un proyecto de Overleaf se prepara el archivo LaTeX completo para compilar y un `notas.json` con el estado editable para continuar en otro dispositivo. La vuelta a la aplicación se hace con el JSON. El LaTeX se regenera a partir de la copia editable.
 
 
 ## Especificación del documento generado
@@ -223,6 +223,18 @@ compila el documento completo y verifica la prosa, las macros y los entornos.
 KaTeX 0.18.7 se distribuye desde `assets/vendor/katex/` con 20 fuentes WOFF2 y
 su licencia MIT, aproximadamente 600 KB en total. Funciona con `file://` y sin red.
 
+## Paquete de Overleaf
+
+El proyecto nuevo recibe el archivo LaTeX elegido en el vínculo, o `main.tex`,
+y `notas.json`. Para un proyecto vinculado, Actualizar en Overleaf descarga
+el mismo par y permite abrir el proyecto para reemplazar los archivos.
+
+`notas.json` usa el formato `notas-latex-proyecto` v1 y contiene `current`,
+`versions: []` y el campo opcional `envio`. Allí `enviadoEn` indica la fecha
+ISO del envío, `archivo` identifica el documento principal y `tex` conserva
+el texto exacto enviado. Cada envío guarda una versión local y un recibo
+por documento fuera del estado editable.
+
 ## Comprobación previa a Overleaf
 
 El editor señala posibles errores de LaTeX bajo «Contenido» después de la misma
@@ -326,7 +338,7 @@ También siguen pendientes el **modelo de documento de tres niveles** (Unidad �
 
 La interfaz para el teléfono incluye barra del pulgar, menús contextuales, selección por alcance y versiones con archivo de proyecto. La revisión con Android real sigue en `docs/revision-manual.md`.
 
-Quedan expresamente fuera por ahora: TeX en WASM, TikZ/PGFPlots, paleta de comandos, buscar y reemplazar, infraestructura de sincronización y cualquier ida y vuelta desde el `.tex` o desde Overleaf a la aplicación. La ejecución de Python está sin decidir y no forma parte de ese encargo.
+Quedan expresamente fuera por ahora: TeX en WASM, TikZ/PGFPlots, paleta de comandos, buscar y reemplazar, infraestructura de sincronización y reimportación del estado desde el `.tex`. La ejecución de Python está sin decidir y no forma parte de ese encargo.
 
 ### Sistema de documentación
 

@@ -998,3 +998,22 @@ obligatoria de la base registró 313 pruebas aprobadas, 91 fallidas y una
 omitida. Playwright no encontró su Chromium y el lanzador del sistema tampoco
 pudo ejecutar su binario. `pdflatex` no encontró su formato. Overleaf real,
 Android físico y TalkBack quedan sin verificar.
+
+### O1 · Paquete y recibo de Overleaf
+
+Se autorizó incorporar cada nuevo script a la lista exacta del guardián y
+permitir en T1 la futura activación de `booktabs` por las tablas que lo usen.
+O1 envía el `.tex` completo y `notas.json`, valida el campo opcional `envio`
+y registra una versión y un recibo local por cada envío iniciado. El panel
+de actualización descarga el mismo par y abre el proyecto vinculado.
+El paso Comprobar Overleaf se conecta en O2.
+
+`app.js`: 88 923 → 88 263 bytes. Se añadieron dos pruebas en
+`tests/overleaf.test.js` y se amplió la del formulario con el viaje UTF-8.
+DEC-038 e INV-017 documentan el transporte y la igualdad byte a byte.
+
+Pasaron las 315 pruebas de Node que no requieren Chromium ni pdfLaTeX,
+además de la revisión estructural y de sintaxis. La suite obligatoria local
+registró 315 aprobadas, 91 fallidas y una omitida. Faltan el binario de
+Chromium y la configuración del formato de pdfLaTeX. Overleaf real, Android
+físico y TalkBack quedan pendientes en la revisión manual.

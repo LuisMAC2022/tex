@@ -114,15 +114,15 @@ En el teléfono, abre «Documento» y toca «Descargar .tex actualizado» en el 
 
 1. Pulsa «Generar documento» para actualizar «Código LaTeX» y el resumen de
    «Comprobación previa a Overleaf» en «Resultado».
-2. Pulsa «Crear proyecto en Overleaf» para enviar el código generado a un
-   proyecto nuevo. También puedes usar «Copiar código» para pegar el código
-   en Overleaf.
+2. Pulsa «Crear proyecto en Overleaf» para enviar el código generado junto a
+   la copia editable a un proyecto nuevo.
 3. Abre «Proyecto vinculado de Overleaf» y pega la dirección en
    «URL del proyecto de Overleaf» para conservar el vínculo con el documento.
-   «Abrir proyecto vinculado» lo abre en otra pestaña cuando hay conexión.
-4. Usa «Descargar .tex actualizado» para generar el archivo con los últimos
-   cambios y subirlo al proyecto. Escribe el nombre en «Nombre del archivo .tex (opcional)»
-   para reutilizarlo en cada descarga. Si lo dejas vacío, el nombre sale del título.
+4. Para publicar cambios en ese proyecto, pulsa «Actualizar en Overleaf».
+   Si omites la comprobación, descarga antes una copia desde Overleaf.
+   Pulsa «Descargar paquete» y luego «Abrir proyecto». En Overleaf, sube ambos
+   archivos y confirma el reemplazo. Para retomar el trabajo a partir de la
+   copia editable, usa «Importar proyecto» en el otro dispositivo.
 
 El ejemplo usa los paquetes incluidos en Overleaf. Para compilar un documento
 con imágenes, sube también los archivos de imagen a las rutas indicadas en el editor.
