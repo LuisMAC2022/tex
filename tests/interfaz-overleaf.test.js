@@ -87,15 +87,15 @@ for (const [device, keepLocal] of [[undefined, false], ["Pixel 7", true]]) {
     await irAlPanel(p, "Documento");
     await p.fill("#note-title", "Copia local");
     await irAlPanel(p, "Exportar");
-    const download = p.waitForEvent("download");
-    await p.click("#export-project");
-    const project = JSON.parse(await readFile(await (await download).path(), "utf8"));
-    project.current.metadata.title = "Copia de Overleaf";
     const latex = "\\documentclass{article}\n";
-    project.envio = { enviadoEn: "2026-12-01T20:00:00.000Z", archivo: "main.tex", tex: latex };
+    const project = await p.evaluate(tex => {
+      const documentId = localStorage.getItem("tex-notes:active-document");
+      return TexNotes.overleafPackage({ documentId, metadata: { title: "Copia de Overleaf" }, blocks: [] },
+        tex, "2026-12-01T20:00:00.000Z").files[1].text;
+    }, latex);
     await p.setInputFiles("#overleaf-intake-files", [
       { name: "main.tex", mimeType: "application/x-tex", buffer: Buffer.from(latex) },
-      { name: "notas.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(project)) },
+      { name: "notas.json", mimeType: "application/json", buffer: Buffer.from(project) },
     ]);
     await p.getByText("Hay cambios en los dos lados").waitFor();
     assert.equal(await p.inputValue("#note-title"), "Copia local");
@@ -103,7 +103,8 @@ for (const [device, keepLocal] of [[undefined, false], ["Pixel 7", true]]) {
     await p.getByRole("button", { name: chosen }).click();
     await p.locator("#overleaf-intake").waitFor({ state: "hidden" });
     assert.equal(await p.inputValue("#note-title"), keepLocal ? "Copia local" : "Copia de Overleaf");
-    const backup = keepLocal ? /^Restaurar .*Copia de Overleaf.*respaldo/ : /^Restaurar .*Antes de importar.*Copia local/;
-    await p.getByRole("button", { name: backup }).waitFor({ state: "attached" });
+    await irAlPanel(p, "Exportar");
+    const backup = keepLocal ? /Copia de Overleaf.*respaldo/ : /Antes de importar.*Copia local/;
+    await p.locator("#version-list li").filter({ hasText: backup }).waitFor({ state: "attached" });
   });
 }
