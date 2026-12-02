@@ -15,7 +15,8 @@
   }
   const equal = (a,b) => JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
   const sameDocument = (a,b) => equal(documentSnapshot(a), documentSnapshot(b));
-  const historyEntry = (data,focusId) => ({ documentId: data.documentId, state: documentSnapshot(data), focusId });
+  const historyEntry = (data, focusId, referenceField) => ({ documentId: data.documentId,
+    state: documentSnapshot(data), focusId, ...(referenceField ? { referenceField } : {}) });
   function rememberHistory(history, entry) { return { past: [...history.past,entry].slice(-100), future: [] }; }
   function travelHistory(history,current,direction) {
     const back = direction === "undo", source = back ? history.past : history.future;
@@ -69,19 +70,38 @@
       if (!old) { result.added.push(info); continue; }
       if (old.parent!==entry.parent || old.position!==entry.position) result.moved.push({...info,
         from:{parent:old.parent,position:old.position},to:{parent:entry.parent,position:entry.position}});
-      const fields=["type","title","content","options","listFormat","label"].filter(k=>!equal(old.block[k],block[k]));
+      const fields=["type","title","content","options","listFormat","label","table"].filter(k=>!equal(old.block[k],block[k]));
       if (fields.length) result.modified.push({...info,fields,
-        ...(fields.includes("content") ? {lines:diffLines(old.block.content,block.content)} : {})});
+        ...(fields.includes("content") ? {lines:diffLines(old.block.content,block.content)} : {}),
+        ...(fields.includes("table") ? {table:tableDifferences(old.block.table, block.table)} : {})});
     }
     return result;
   }
+  function tableDifferences(before, after) {
+    if (!before || !after) return [];
+    const changes = [];
+    const size = table => table.rows.length + " × " + table.columns.length;
+    if (size(before) !== size(after)) changes.push("Tamaño: " + size(before) + " → " + size(after));
+    if (!equal(before.columns, after.columns)) changes.push("Alineación o separadores de columnas.");
+    if (before.header !== after.header) changes.push(after.header ? "Encabezado activado." : "Encabezado desactivado.");
+    if (before.rules !== after.rules) changes.push("Bordes: " + before.rules + " → " + after.rules);
+    if (!equal(before.truth, after.truth)) changes.push("Fórmulas u opciones de la tabla de verdad.");
+    if (before.placement !== after.placement) changes.push("Colocación: " + before.placement + " → " + after.placement);
+    after.rows.forEach((row, r) => row.forEach((cell, c) => {
+      const previous = before.rows[r]?.[c] || "";
+      if (cell !== previous) changes.push("Fila " + (r + 1) + ", columna " + (c + 1) + ": " + previous + " → " + cell);
+    }));
+    return changes;
+  }
+
   function describeDiff(diff) {
     const lines=[];
     for (const [key,label] of [["added","Añadido"],["removed","Eliminado"],["moved","Movido"],["modified","Modificado"]]) {
       for (const item of diff[key]) {
         lines.push(label+" · "+(item.title || T.blockLabel(item.type))+" ("+item.id+")");
         if (item.from) lines.push("  "+(item.from.parent||"Raíz")+" · "+(item.from.position+1)+" → "+(item.to.parent||"Raíz")+" · "+(item.to.position+1));
-        if (item.fields) lines.push("  "+item.fields.map(k=>({title:"título",type:"tipo",content:"contenido",options:"opciones",listFormat:"formato de lista",label:"etiqueta"})[k]).join(", "));
+        if (item.fields) lines.push("  "+item.fields.map(k=>({title:"título",type:"tipo",content:"contenido",options:"opciones",listFormat:"formato de lista",label:"etiqueta",table:"tabla"})[k]).join(", "));
+        for (const change of item.table || []) lines.push("  " + change);
         if (item.lines?.truncated) lines.push("  Diferencia por líneas omitida por tamaño.");
         for (const line of item.lines?.changes||[]) lines.push("  "+(line.kind==="added"?"+ ":"− ")+line.line+" "+line.text);
       }
@@ -124,7 +144,7 @@
   }
   function addVersion(rows, data, options, limit=30) {
     const latest=newestFirst(rows.filter(v=>v.documentId===data.documentId))[0];
-    if (options.origin==="exportación" && latest && sameDocument(latest.state,data)) return rows;
+    if (options.origin==="exportación" && options.deduplicate !== false && latest && sameDocument(latest.state,data)) return rows;
     const time=Math.max(Date.parse(options.createdAt),latest ? Date.parse(latest.createdAt)+1 : 0);
     const used=new Set(rows.map(v=>v.id));
     let id=options.id, suffix=0;
@@ -132,6 +152,10 @@
     const record=versionRecord(id,data.documentId,new Date(time).toISOString(),options.label||"",options.origin,data);
     return pruneVersions(mergeVersions(rows,[record]),limit);
   }
+  function versionOptions(origin, label = "") {
+    return { origin, label, createdAt: new Date().toISOString(), id: T.newId("v") + T.newId("") };
+  }
+
   function migrateSingleDraft(rows, raw, options) {
     const id="borrador-guardado-migrado";
     const prior=rows.find(v=>v.id===id);
@@ -159,6 +183,11 @@
       const current=readState(raw.current);
       if (!current) return fail("El estado actual del proyecto es inválido.");
       if (raw.config && T.validateConfiguration(raw.config).length) return fail("La configuración incluida es inválida.");
+      const envio = raw.envio;
+      if (envio !== undefined && (!isoDate(envio?.enviadoEn) || typeof envio.tex !== "string" ||
+        typeof envio.archivo !== "string" || !/^[a-z0-9][a-z0-9-]{0,79}\.tex$/.test(envio.archivo))) {
+        return fail("El recibo de Overleaf del proyecto es inválido.");
+      }
       const skipped=[], versions=[], ids=new Set();
       raw.versions.forEach((v,index)=>{
         const state=readState(v?.state);
@@ -169,11 +198,96 @@
         ids.add(v.id); versions.push(versionRecord(v.id,v.documentId,new Date(v.createdAt).toISOString(),v.label,v.origin,state));
       });
       return {error:null,skipped,project:{kind:raw.kind,version:1,exportedAt:raw.exportedAt,documentId:raw.documentId,current,versions,
-        ...(raw.config?{config:raw.config}:{})}};
+        ...(raw.config?{config:raw.config}:{}),
+        ...(envio ? { envio: { enviadoEn: envio.enviadoEn, archivo: envio.archivo, tex: envio.tex } } : {})}};
     } catch { return fail("No se pudo leer el proyecto JSON."); }
   }
+  function renderVersionList(list, rows, documentId) {
+    const document = list.ownerDocument;
+    const visible=T.newestFirst(rows.filter(v=>v.documentId===documentId || v.origin==="respaldo" || v.id==="borrador-guardado-migrado"));
+    list.replaceChildren(...visible.map(v=>{
+      const li=document.createElement("li"), title=document.createElement("p");
+      title.textContent=[new Date(v.createdAt).toLocaleString("es-MX"), v.label || "Sin nombre", v.origin,
+        v.summary.title || "Sin título", v.summary.blocks+" bloques"].join(" · ");
+      li.append(title);
+      for (const [key,label] of [["diff","Ver cambios"],["restore","Restaurar"],["rename","Renombrar"],["delete","Eliminar"]]) {
+        const b=document.createElement("button"); b.type="button"; b.className="secondary";
+        b.dataset.versionId=v.id; b.dataset.operation=key; b.textContent=label; b.setAttribute("aria-label",label+" · "+title.textContent); li.append(b);
+      }
+      return li;
+    }));
+    if (!visible.length) { const li=document.createElement("li"); li.textContent="Todavía no hay versiones."; list.append(li); }
+  }
+  function versionStorageStatus(element) {
+    const win = element.ownerDocument.defaultView;
+    let persistenceRequest = null;
+    return async function reportStorage(store, request=false) {
+      if (request && !persistenceRequest) {
+        persistenceRequest = Promise.resolve().then(()=>win.navigator.storage?.persist?.()).catch(()=>false);
+      }
+      let persistent=false, estimate={};
+      try { persistent=Boolean(persistenceRequest ? await persistenceRequest : await win.navigator.storage?.persisted?.()); } catch {}
+      try { estimate=(await win.navigator.storage?.estimate?.()) || {}; } catch {}
+      const usage = Number.isFinite(estimate.usage) ? " Uso: " + (estimate.usage/1048576).toFixed(1) + " MiB" +
+        (Number.isFinite(estimate.quota) ? " de " + (estimate.quota/1048576).toFixed(1) : "") + "." : "";
+      const storageNotice = store.notice ? store.notice + " " : "";
+      const localLimit = store.kind === "localStorage"
+        ? `IndexedDB no disponible. Se usa localStorage (${store.limit} versiones automáticas por documento). `
+        : "";
+      const persistenceStatus = persistent
+        ? "Almacenamiento persistente concedido."
+        : "Sin almacenamiento persistente confirmado. Exporta el proyecto con regularidad.";
+      element.textContent = storageNotice + localLimit + persistenceStatus + usage;
+    }
+  }
+
+  function bindProjectExport(doc, { state, portableConfig, withVersions, versionStatus, reportStorage }) {
+    doc.querySelector("#export-project").addEventListener("click",()=>{
+      const snapshot=state(), config=doc.querySelector("#project-config").checked ? JSON.parse(JSON.stringify(portableConfig())) : null;
+      withVersions(async store=>{
+        let versions=[], warning="";
+        try { versions=T.upgradeStoredVersions((await store.read()).filter(v=>v.documentId===snapshot.documentId)); }
+        catch { warning=" No se pudieron incluir las versiones almacenadas."; }
+        T.downloadProject({kind:"notas-latex-proyecto",version:1,exportedAt:new Date().toISOString(),documentId:snapshot.documentId,
+          current:T.documentSnapshot(snapshot),versions,...(config?{config}:{})});
+        versionStatus("Proyecto exportado."+warning); void reportStorage(store,true);
+      });
+    });
+  }
+
+  function bindProjectImport(field, apply, status) {
+    field.addEventListener("change", async () => {
+      const file = field.files[0];
+      if (!file) return;
+      field.value = "";
+      let checked;
+      try { checked = validateProject(await file.text()); }
+      catch { checked = { error: "No se pudo leer el archivo." }; }
+      if (checked.error) status(checked.error);
+      else await apply(checked.project, checked.skipped);
+    });
+  }
+
+  function confirmProjectStyles(project, win) {
+    const snapshots = [project.current, ...project.versions.map(row => row.state)];
+    const library = (project.config && T.validateConfig(project.config).values.packages?.library) || [];
+    const styles = T.describeStyles(snapshots.flatMap(snapshot => snapshot.packages.files).concat(library));
+    return !styles.length || win.confirm(["¿Importar este proyecto con archivos .sty?", ...styles].join("\n"));
+  }
+
+  function projectImportRows(all, { project, current, snapshot, backup, received, keepLocal, limit }) {
+    const history = mergeVersions(all, project.versions);
+    const backedUp = addVersion(history, keepLocal ? current : snapshot, backup, limit);
+    return keepLocal || !received ? backedUp : addVersion(backedUp, current, { ...received, deduplicate: false }, limit);
+  }
+
+  function projectImportMessage(keepLocal, skipped, warnings) {
+    const message = keepLocal ? "Se conservó la copia local y se respaldó la de Overleaf." : "Proyecto importado con respaldo previo.";
+    return message + (skipped.length ? " Versiones omitidas: " + skipped.join(", ") + "." : "") +
+      (warnings.length ? " " + warnings.join(" ") : "");
+  }
   Object.assign(T,{validDocumentId,documentSnapshot,sameDocument,historyEntry,rememberHistory,travelHistory,diffLines,diffDocuments,describeDiff,
-    newestFirst,pruneVersions,mergeVersions,addVersion,migrateSingleDraft,upgradeStoredVersions,validateProject});
+    newestFirst,pruneVersions,mergeVersions,addVersion,versionOptions,migrateSingleDraft,upgradeStoredVersions,validateProject,renderVersionList,versionStorageStatus,bindProjectExport,bindProjectImport,confirmProjectStyles,projectImportRows,projectImportMessage});
   const autosaveKey = "tex-notes:autosave:v1";
   T.session = {
     // Recibe la ventana: leer `localStorage` lanza si el sitio no tiene almacenamiento.

@@ -33,10 +33,10 @@
       command("title", "Título", "T", "write.title"),
       insert("link", "Enlace", "↗", "\\href{#1}{#2}#0"),
       insert("inline", "Fórmula en línea", "ƒ", "$#1$#0"),
-      insert("reference", "Referir", "↪", "\\ref{#1}#0"),
+      command("reference", "Referir", "↪", "reference.open", "blocks"),
       submenu("cite", "Citar", "❞", [
-        insert("cite-parentheses", "Entre paréntesis", "( )", "\\citep{#1}#0"),
-        insert("cite-narrative", "En la frase", "Aa", "\\citet{#1}#0"),
+        command("cite-parentheses", "Entre paréntesis", "( )", "reference.open", "bibliography"),
+        command("cite-narrative", "En la frase", "Aa", "reference.open", "bibliography-narrative"),
       ]),
     ] },
     { context: "image", slices: [
@@ -50,6 +50,10 @@
       command("replace", "Reemplazar", "↺", "image.file"),
       command("delete", "Eliminar", "×", "image.delete"),
     ] },
+    { context: "table", slices: [
+      ...["row-above", "row-below", "column-left", "column-right", "delete-row", "delete-column", "align-column", "header"]
+        .map(id => ({ id: "table-" + id, action: "table." + id })),
+    ] },
     { context: "card", slices: [
       ...["up", "duplicate", "copy"].map(name => ({ id: "card-" + name, action: "block." + name })),
       submenu("card-tools", "Otras acciones", "…",
@@ -60,7 +64,7 @@
     ] },
     { context: "global", slices: [
       { id: "new", label: "Nuevo bloque", icon: "+", action: { type: "blockTypes",
-        ids: ["text","equation","math-inline","definition","theorem","proof","example"] } },
+        ids: ["text","equation","math-inline","definition","theorem","proof"], truthTable: true } },
       command("undo", "Deshacer", "↶", "structure.undo"),
       command("redo", "Rehacer", "↷", "structure.redo"),
       submenu("goto", "Ir a…", "↗", [

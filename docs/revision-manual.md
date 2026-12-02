@@ -163,3 +163,68 @@ En Android real, comprobar un aviso con TalkBack y copiar el informe con el tecl
 - **TalkBack.** Abre Menú por toque y comprueba que el siguiente deslizamiento cae en un sector. Cierra el menú y comprueba el retorno al origen.
 - **Carga lenta.** Abre la página con red lenta y toca Añadir antes de Editor listo. Comprueba el estado de carga y, tras la inicialización, que un toque añade un solo bloque.
 - **iOS.** Repite escritura, edición y exportación en Safari con el teclado del dispositivo. Anota modelo, versión, tamaño del texto y resultado.
+
+## Paquete de Overleaf en Android
+
+1. En Chrome para Android, abre un documento con título. Configura un nombre
+   distinto de `main.tex` en Proyecto vinculado de Overleaf y pulsa Crear proyecto
+   en Overleaf. Comprueba que aparecen el `.tex` y `notas.json`, que el primero
+   es el documento principal y que se puede compilar.
+2. Copia la URL del proyecto en la app. En Overleaf, usa *Descargar como
+   fuente (.zip)* para conservar una copia antes de reemplazar los archivos.
+3. Cambia un bloque en la app. Pulsa Actualizar en Overleaf, omite la
+   comprobación y pulsa Descargar paquete. Comprueba que Android guarda ambos
+   archivos y que en Versiones aparece Enviado a Overleaf.
+4. Pulsa Abrir proyecto. En Overleaf, sube los dos archivos con sus nombres
+   originales y confirma el reemplazo de cada uno. Compila y comprueba que se
+   ve el cambio. Verifica también que el `notas.json` actualizado se puede
+   importar con Importar proyecto.
+5. En Overleaf, vuelve a descargar la fuente como ZIP. En otro dispositivo,
+   abre el panel del proyecto vinculado en la app, pulsa Traer de Overleaf y
+   selecciona el ZIP. Comprueba que se ofrece importar la copia editable.
+   Importa y comprueba el contenido y el respaldo anterior en Versiones.
+6. En el primer dispositivo, pulsa Comprobar Overleaf dentro de Actualizar
+   en Overleaf y elige el mismo ZIP. Comprueba que la app muestra el archivo
+   principal y enumera las imágenes o archivos bibliográficos adicionales
+   que tenga el proyecto.
+7. En Overleaf, edita una línea dentro de un bloque identificable y guarda.
+   Descarga la fuente como ZIP y úsalo en Comprobar Overleaf. Abre Informe de
+   ediciones y verifica el título del bloque, la línea quitada con − y la
+   añadida con +. Usa Ir al bloque y comprueba que el texto en la app se
+   conserva. Abre de nuevo el informe, marca Revisado y verifica que el aviso
+   del paso Descargar paquete desaparece.
+
+## Selector de referencias en Android
+
+1. Crea un bloque de definición con título y algo de matemáticas. Desde otro
+   bloque, coloca el cursor en medio de una frase y abre Referir en el anillo.
+2. Busca el título sin acentos. Con TalkBack, recorre las opciones, selecciona
+   dos bloques y verifica el anuncio de selección. Cierra con Atrás y comprueba
+   que se recuperan el campo y el cursor.
+3. Abre el selector otra vez, inserta una referencia al bloque sin etiqueta
+   y usa Deshacer en la estructura. Comprueba que desaparecen la referencia
+   y la etiqueta que acababa de crear.
+4. Abre Citar, selecciona dos fichas bibliográficas y comprueba el resultado
+   con Entre paréntesis y con En la frase.
+
+## Tablas en Android
+
+1. Crea una tabla 2 × 2, toca una celda y escribe una fórmula con el anillo.
+   Comprueba que la vista la muestra y que el campo queda accesible al abrir
+   el teclado. Con TalkBack, recorre las celdas y verifica sus coordenadas.
+2. Copia dos filas de una hoja de cálculo y pégalas desde la segunda fila.
+   Comprueba que la cuadrícula se amplía, que se anuncia el tamaño pegado
+   y que Deshacer recupera la tabla anterior.
+3. Guarda dos tablas, una con reglas horizontales y otra de rejilla. Refiere
+   una de ellas desde otro bloque. Compila el documento en Overleaf y comprueba
+   los bordes, el pie superior y la referencia.
+
+## Tablas de verdad en Android
+
+1. Abre Tabla de verdad en el menú de tipos. Escribe una fórmula por línea,
+   reordena las variables y selecciona Incluir subfórmulas. Con TalkBack,
+   verifica el anuncio del nuevo orden y del número de filas.
+2. Genera la tabla, cambia una celda y pulsa Regenerar. Cancela el reemplazo
+   y comprueba que la edición se conserva. Repite y confirma el reemplazo.
+3. Compila una tabla de tres variables en Overleaf. Comprueba los
+   encabezados y el separador antes de la primera fórmula.

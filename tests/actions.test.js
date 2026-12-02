@@ -8,7 +8,7 @@ test("los identificadores de acciones son únicos y todo control remite a un con
   assert.equal(new Set(ids).size, ids.length);
   for (const c of T.ACTIONS) {
     assert.ok(c.label && c.icon && c.contexts.length, c.id);
-    for (const context of c.contexts) assert.ok(["card", "global", "formula", "text", "image"].includes(context));
+    for (const context of c.contexts) assert.ok(["card", "global", "formula", "text", "image", "table"].includes(context));
   }
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
   for (const [, id] of html.matchAll(/data-action-id="([^"]+)"/g)) assert.ok(T.actionById(id), id);
@@ -21,6 +21,7 @@ test("el contexto de acción distingue tarjeta, documento, imagen, texto y matem
   for (const [state, expected] of [
     [{ source: "global", blockKind: "image" }, "global"],
     [{ source: "card", blockKind: "equation" }, "card"],
+    [{ source: "table", blockKind: "table" }, "table"],
     [{ source: "editor", blockKind: "image", scopeMode: "math" }, "image"],
     [{ source: "editor", blockKind: "equation" }, "formula"],
     [{ source: "editor", blockKind: "text", mathMode: "math" }, "formula"],

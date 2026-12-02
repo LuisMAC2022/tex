@@ -6,10 +6,10 @@ import vm from "node:vm";
  * módulos ES. Se cargan aquí en un contexto vm, en el mismo orden que
  * index.html, para probarlos sin duplicar el código en otro formato.
  */
-export async function loadTexNotes(files = ["block-types.js", "block-tree.js", "outline.js", "build-document.js", "latex-generator.js", "file-download.js", "image-options.js", "list-outline.js", "cross-references.js", "references.js"]) {
-  const context = vm.createContext({});
+export async function loadTexNotes(files = ["block-types.js", "block-tree.js", "outline.js", "build-document.js", "latex-generator.js", "file-download.js", "image-options.js", "list-outline.js", "cross-references.js", "references.js"], globals = {}) {
+  const context = vm.createContext({ ...globals });
   const scripts = files.flatMap(file => file === "block-tree.js"
-    ? ["packages/catalog.file.js", "packages/native-packages.js", "packages/validate.js", "packages/sty.js", "packages/state.js", "packages/plan.js", "packages/search.js", "packages/log.js", file] : [file]);
+    ? ["packages/catalog.file.js", "packages/native-packages.js", "packages/validate.js", "packages/sty.js", "packages/state.js", "packages/plan.js", "packages/search.js", "packages/log.js", "table-model.js", file] : [file]);
   for (const file of scripts) {
     const url = new URL(`../assets/js/${file}`, import.meta.url);
     vm.runInContext(await readFile(url, "utf8"), context, { filename: file });

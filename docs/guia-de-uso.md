@@ -114,18 +114,33 @@ En el teléfono, abre «Documento» y toca «Descargar .tex actualizado» en el 
 
 1. Abre «Código y opciones de exportación» y pulsa **Generar documento** (o **Regenerar** en el portátil) para actualizar «Código LaTeX» y el resumen de
    «Comprobación previa a Overleaf» en «Resultado».
-2. Pulsa «Crear proyecto en Overleaf» para enviar el código generado a un
-   proyecto nuevo. También puedes usar «Copiar código» para pegar el código
-   en Overleaf.
+2. Pulsa «Crear proyecto en Overleaf» para enviar el código generado junto a
+   la copia editable a un proyecto nuevo.
 3. Abre «Proyecto vinculado de Overleaf» y pega la dirección en
    «URL del proyecto de Overleaf» para conservar el vínculo con el documento.
-   «Abrir proyecto vinculado» lo abre en otra pestaña cuando hay conexión.
-4. Usa «Descargar .tex actualizado» para generar el archivo con los últimos
-   cambios y subirlo al proyecto. Escribe el nombre en «Nombre del archivo .tex (opcional)»
-   para reutilizarlo en cada descarga. Si lo dejas vacío, el nombre sale del título.
+4. Para publicar cambios en ese proyecto, pulsa «Actualizar en Overleaf».
+   Si omites la comprobación, descarga antes una copia desde Overleaf.
+   Pulsa «Descargar paquete» y luego «Abrir proyecto». En Overleaf, sube ambos
+   archivos y confirma el reemplazo.
+5. Para traer la copia de Overleaf, usa «Traer de Overleaf». Puedes elegir
+   el ZIP descargado en Overleaf o seleccionar juntos el archivo LaTeX
+   y la copia editable. Desde «Actualizar en Overleaf» puedes llevar a
+   cabo el mismo paso con «Comprobar Overleaf».
+6. Si el documento está al día, puedes seguir con la copia local.
+   Continuar desde Overleaf carga una revisión posterior y guarda un respaldo.
+   Si hay cambios en los dos lados, elige la copia que quieres usar.
+   La otra queda en «Versiones». Puedes importar un documento distinto en el
+   mismo panel.
+7. Si Overleaf tiene ediciones, abre «Informe de ediciones». Los signos
+   + y − indican líneas añadidas y quitadas. Desde el informe puedes ir a
+   la tarjeta del bloque o copiar el fragmento para revisarlo en la app.
+   Marca los grupos que hayas revisado antes de descargar otro paquete.
 
-El ejemplo usa los paquetes incluidos en Overleaf. Para compilar un documento
-con imágenes, sube también los archivos de imagen a las rutas indicadas en el editor.
+El ejemplo usa los paquetes incluidos en Overleaf.
+
+Al generar aparece «Archivos que debes subir a Overleaf» si el documento hace
+referencia a archivos externos. Cada ruta enlaza al bloque que la usa. Sube
+esos archivos al proyecto de Overleaf conservando las rutas de la lista.
 
 > Si el botón de copiar no funciona —pasa en algunos navegadores al abrir la página
 > con doble clic—, la aplicación selecciona el texto por ti y te avisa. Copia con
@@ -548,7 +563,52 @@ En el teléfono, toca **Menú** en la barra del pulgar para elegir una acción d
 
 Toca **Selección** y pulsa **Siguiente** para ampliar desde el cursor. En prosa puedes pasar de palabra a oración, párrafo y bloque. En una fórmula puedes alcanzar un argumento, un término, un miembro o la fórmula completa. **Anterior** recupera exactamente la selección previa. Abre **Menú** y elige **Fracción** para usarla como numerador. El cursor queda en el denominador. Volver a tocar **Selección** desactiva el modo.
 
+### Tablas
+
+Elige «Tabla» o escribe `/tab`. En «Tamaño de la tabla», escoge una medida
+de la cuadrícula o escribe el número de filas y columnas. El tamaño inicial
+es 3 × 3. Usa «Crear tabla» para empezar.
+
+Toca una celda y edita en el campo debajo de la cuadrícula. Intro avanza a
+la siguiente celda y puede añadir una fila al llegar al final. Tab y
+Mayús+Tab recorren las celdas. Si el foco está en la cuadrícula, usa las
+flechas y luego Intro para editar. Puedes pegar un rango copiado de una
+hoja de cálculo desde la celda seleccionada.
+
+En teléfono, «Acciones de tabla» abre el anillo de filas y columnas. En
+portátil, las acciones están sobre la cuadrícula. Usa «Bordes» para cambiar
+el estilo y «Encabezado» para marcar la primera fila. El título del bloque
+se imprime como pie arriba de la tabla. Puedes referir la tabla desde otro
+bloque, igual que una figura.
+
+### Tablas de verdad
+
+Abre «Tabla de verdad» en el menú de tipos o escribe **/verdad** en el
+campo vacío. Escribe una fórmula por línea. Puedes usar letras como p y q,
+subíndices, paréntesis y conectivos como ∧ o el comando `\land`.
+
+Reordena las variables con las flechas y elige V/F o 1/0. La primera fila
+de valores tiene todas las variables verdaderas. Si activas «Incluir subfórmulas»,
+la tabla muestra sus resultados en orden de evaluación. Puedes usar hasta
+cinco variables.
+
+Pulsa «Crear tabla» para llevar el resultado al editor de celdas. Desde
+«Regenerar» puedes volver a editar las fórmulas y opciones. La app pide
+confirmación si cambiaste celdas a mano.
+
 ## Etiquetas y referencias cruzadas
+
+En el anillo de texto, **Referir** abre el selector de bloques. También puedes
+escribir `/ref` en el campo vacío. Busca por número, tipo, título o etiqueta y
+elige uno o varios destinos. Si un bloque todavía no tiene etiqueta, el selector
+se la asigna al insertar la referencia. Deshacer el cambio de estructura retira
+juntas la etiqueta nueva y la referencia.
+
+**Citar** abre la pestaña «Bibliografía». Elige varias entradas si quieres
+citarlas juntas. Usa «Entre paréntesis» para agruparlas o «En la frase» para
+integrar los autores en el texto. Escape cierra el selector y vuelve al
+cursor desde el que lo abriste.
+
 
 En un teorema, proposición, definición, ejemplo, nota, ecuación destacada o imagen, completa «Etiqueta» o pulsa «Proponer desde el título». El prefijo se muestra junto al campo. Identifica un único bloque y sigue siendo válido después de moverlo.
 

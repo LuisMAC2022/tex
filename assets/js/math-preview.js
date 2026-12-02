@@ -117,7 +117,42 @@
     return { segments, failures: segments.filter((segment) => !segment.ok) };
   }
 
-  Object.assign(TexNotes, { MATH_ENVIRONMENTS, isEscaped, mathContextAt });
+  function createKatexRender(global, getMacros) {
+    return function katexRender(math, displayMode, macroList = getMacros()) {
+      try {
+        return { ok: true, html: global.katex.renderToString(TexNotes.macroPreviewDefinitions(macroList) + math, {
+          macros: TexNotes.katexMacros(macroList),
+          displayMode, throwOnError: true, strict: false, trust: false, output: "htmlAndMathml",
+        }) };
+      } catch (error) {
+        return { ok: false, message: error instanceof Error ? error.message : String(error) };
+      }
+    };
+  }
+
+  function createMathPreview(document, katexRender) {
+    return function fillMathPreview(container, content, blockTypeId, showLiteral = false) {
+      const normalized = TexNotes.normalizeLineBreaks(content || "");
+      const analysis = TexNotes.analyzeContent(normalized, blockTypeId, katexRender);
+      if (!analysis.segments.length) { container.textContent = showLiteral ? normalized : normalized.trim() ? "No hay tramos matemáticos delimitados para previsualizar." : "Escribe contenido para ver aquí sus matemáticas."; return analysis; }
+      const fragment = document.createDocumentFragment();
+      let cursor = 0;
+      for (const segment of analysis.segments) {
+        fragment.append(document.createTextNode(normalized.slice(cursor, segment.start)));
+        const rendered = document.createElement(segment.displayMode ? "div" : "span");
+        rendered.className = segment.ok ? "math-rendered" : "math-preview-failure";
+        if (segment.ok) rendered.innerHTML = segment.html;
+        else rendered.textContent = `No se pudo previsualizar: ${segment.math || "(tramo vacío)"}. ${segment.message}`;
+        fragment.append(rendered);
+        cursor = segment.end;
+      }
+      fragment.append(document.createTextNode(normalized.slice(cursor)));
+      container.replaceChildren(fragment);
+      return analysis;
+    };
+  }
+
+  Object.assign(TexNotes, { createKatexRender, createMathPreview, MATH_ENVIRONMENTS, isEscaped, mathContextAt });
   TexNotes.mathSegments = mathSegments;
   TexNotes.analyzeContent = analyzeContent;
 })(typeof globalThis !== "undefined" ? globalThis : this);

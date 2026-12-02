@@ -8,8 +8,8 @@
   "use strict";
   const TexNotes = global.TexNotes || (global.TexNotes = {});
 
-  /** @decision DEC-005 ancla:fc78f5a2 tramo:15
-   * kind: "text" | "equation" | "theorem" | "list" | "bibliography" | "image".
+  /** @decision DEC-005 ancla:02096091 tramo:17
+   * kind: "text" | "equation" | "theorem" | "list" | "bibliography" | "image" | "table".
    * Los tipos "theorem" declaran un entorno amsthm; buildTheoremDefs() agrupa
    * sus \newtheorem por style para no repetir \theoremstyle.
    * Los tipos "equation" conservan el contenido literalmente y solo se
@@ -46,6 +46,7 @@
     { id: "enumerate", label: "Lista numerada", kind: "list", listEnvironment: "enumerate", container: true, slash: ["enum", "num"] },
     { id: "bibliography", label: "Bibliografía (IEEE)", kind: "bibliography", container: false, slash: ["bib"] },
     { id: "image", label: "Imagen", labelPrefix: "fig", heading: "Figura", kind: "image", container: false, slash: ["img"] },
+    { id: "table", label: "Tabla", labelPrefix: "tab", heading: "Tabla", kind: "table", container: false, slash: ["tab", "tabla"] },
   ];
 
   function normalizeLabel(value, prefix) {

@@ -971,3 +971,166 @@ desplazamiento de la lista, la ruta de la tarjeta y el anuncio de numeración.
 Verificación del cambio completo con TEX_UI_TESTS=required npm test: 399 pruebas
 aprobadas, cero fallos y cero omisiones. Pasaron el recorrido táctil corregido,
 los dos recorridos del teorema, la comprobación estructural del HTML y check:js.
+
+## O1 · Duda sobre el orden de carga
+
+El encargo pide cargar `overleaf-sync.js` como script clásico. En la base
+`01b4d90`, [INV-004](INVARIANTES.md#inv-004--el-navegador-carga-scripts-clásicos-nunca-módulos-es)
+vigila una lista exacta de scripts en `tests/check-site.mjs`. Ejecuté esa misma
+aserción con la lista original y con `overleaf-sync.js` insertado antes de
+`app.js`, sin editar el HTML ni la prueba. La primera pasó y la segunda falló
+con «faltan scripts o el orden de carga es incorrecto».
+
+La sección 0.3 del encargo indica detenerse al encontrar esta contradicción.
+¿Se autoriza añadir los nuevos scripts a la lista esperada conforme entre cada
+paquete, conservando la comparación exacta y el orden de dependencias? Las
+aserciones que exigen el botón y `overleaf.js` seguirían vigentes.
+
+También queda una decisión para T1. [INV-009](INVARIANTES.md#inv-009--el-preámbulo-conserva-el-núcleo-y-carga-paquetes-autorizados-una-sola-vez)
+exige una declaración habilitada y validada para los paquetes distintos de
+`natbib` y `hyperref`. T1 pide activar `booktabs` por el contenido de la tabla.
+¿Se autoriza incorporar `booktabs` a las activaciones por contenido de INV-009?
+
+`app.js`: 88 923 bytes antes y después. O1, O2, O3, R1, T1 y T2 quedan
+pendientes. No se añadieron pruebas ni decisiones. En la base pasaron la
+comprobación estructural y las cuatro pruebas unitarias de Overleaf. La suite
+obligatoria de la base registró 313 pruebas aprobadas, 91 fallidas y una
+omitida. Playwright no encontró su Chromium y el lanzador del sistema tampoco
+pudo ejecutar su binario. `pdflatex` no encontró su formato. Overleaf real,
+Android físico y TalkBack quedan sin verificar.
+
+### O1 · Paquete y recibo de Overleaf
+
+Se autorizó incorporar cada nuevo script a la lista exacta del guardián y
+permitir en T1 la futura activación de `booktabs` por las tablas que lo usen.
+O1 envía el `.tex` completo y `notas.json`, valida el campo opcional `envio`
+y registra una versión y un recibo local por cada envío iniciado. El panel
+de actualización descarga el mismo par y abre el proyecto vinculado.
+El paso Comprobar Overleaf se conecta en O2.
+
+`app.js`: 88 923 → 88 263 bytes. Se añadieron dos pruebas en
+`tests/overleaf.test.js` y se amplió la del formulario con el viaje UTF-8.
+DEC-038 e INV-017 documentan el transporte y la igualdad byte a byte.
+
+Pasaron las 315 pruebas de Node que no requieren Chromium ni pdfLaTeX,
+además de la revisión estructural y de sintaxis. La suite obligatoria local
+registró 315 aprobadas, 91 fallidas y una omitida. Faltan el binario de
+Chromium y la configuración del formato de pdfLaTeX. Overleaf real, Android
+físico y TalkBack quedan pendientes en la revisión manual.
+
+### O2 · Traer la fuente de Overleaf
+
+O1 quedó validado en GitHub Actions con Chromium y pdfLaTeX en la
+[ejecución 46790329026](https://github.com/LuisMAC2022/tex/actions/runs/46790329026).
+Mover el botón al panel de vínculo resolvió el fallo de altura del editor
+sin modificar la prueba.
+
+O2 lee ZIP o el par de archivos, selecciona el LaTeX principal, enumera
+archivos adicionales y compara estados separados de las ediciones LaTeX.
+El ingreso reutiliza el respaldo de importación. Cuando se conservan cambios
+locales, guarda el estado de Overleaf como versión de respaldo. Si se toma
+la copia de Overleaf, registra ese estado y su recibo para la comparación
+siguiente.
+
+`app.js`: 88 263 → 87 702 bytes. Cuatro pruebas de Node cubren ZIP, entrada
+y comparación. Dos recorridos de interfaz, en portátil y Pixel 7, conservan
+la copia descartada en el historial. Pasaron 319 pruebas locales de Node
+sin interfaz ni PDF, la revisión estructural y de sintaxis. La suite
+obligatoria local conserva los bloqueos de Chromium y pdfLaTeX. No se
+crearon decisiones ni invariantes en O2. El ZIP descargado desde Overleaf
+real, Android físico y TalkBack siguen pendientes de revisión manual.
+
+### O3 · Informe de ediciones de Overleaf
+
+O2 quedó validado en la [ejecución 46791190963](https://github.com/LuisMAC2022/tex/actions/runs/46791190963),
+incluidos los dos recorridos de respaldo en Chromium.
+
+El informe agrupa las diferencias por líneas con Myers y tres líneas de
+contexto. Cuando se reproduce la fuente enviada, cruza el mapa de líneas con
+los identificadores de los bloques y permite ir a su tarjeta. Muestra el
+preámbulo, los bloques eliminados y los casos con solo números de línea.
+Se pueden copiar fragmentos y marcar grupos revisados durante la sesión.
+La aplicación no incorpora las ediciones del LaTeX. El ancla de DEC-038
+registra esa regla.
+
+`app.js`: 87 702 → 87 608 bytes. Añadidas tres pruebas de Node y un recorrido
+de Chromium. Pasaron 322 pruebas locales de Node sin interfaz ni PDF, la
+comprobación estructural y la sintaxis. La suite completa local quedó
+pendiente por Chromium y pdfLaTeX. Overleaf real, Android físico y TalkBack
+siguen en la revisión manual.
+
+### R1 · Selector de bloques y bibliografía
+
+Referir conserva su sector y abre el selector. Las dos opciones de Citar
+abren la pestaña Bibliografía con el formato inicial elegido. /ref abre
+el mismo diálogo. El selector busca por número, tipo, título y etiqueta,
+previsualiza matemáticas y admite selección múltiple con teclado. La
+asignación de etiquetas y la inserción se guardan como un solo cambio
+estructural. Se comparte la lógica de referencia con el autocompletado.
+
+`app.js`: 87 608 → 87 447 bytes. Tres pruebas de Node cubren destinos,
+búsqueda, etiquetas, comandos y citas. Dos recorridos de Chromium ejercitan
+el cursor y el deshacer en portátil y Pixel 7. Pasaron las 325 pruebas
+locales de Node sin interfaz ni PDF, estructura y sintaxis. La suite
+obligatoria local mantiene los bloqueos de Chromium y pdfLaTeX. No se
+añadieron decisiones ni invariantes. Android físico y TalkBack quedan en
+la revisión manual.
+
+### T1 · Bloques de tabla
+
+El esquema v10 guarda tablas rectangulares, con pie y etiqueta del bloque.
+La generación admite reglas horizontales con booktabs, rejilla y sin
+bordes. Se añadieron comprobaciones que conducen a la celda y se integró
+el contador con el selector de referencias. El editor comparte el campo,
+KaTeX y las ayudas de escritura. Sus cambios de forma y pegados pasan
+por el historial. Se revisó el ancla de DEC-005, se documentó DEC-039 y
+se incorporó la activación autorizada de booktabs a INV-009.
+
+`app.js`: 87 447 → 87 304 bytes. Cinco pruebas de Node, dos recorridos de
+Chromium y una prueba de PDF. Pasaron los recorridos específicos en
+portátil y Pixel 7 con Chromium local. La suite obligatoria local obtuvo
+415 aprobadas, 14 fallidas y una omitida. El ejecutable local de Chromium
+canceló seis descargas de pruebas existentes y pdfLaTeX carece de su
+formato. Se comprobarán con la suite de GitHub. Overleaf real, Android
+físico y TalkBack siguen en la revisión manual.
+
+### T2 · Tablas de verdad
+
+T1 pasó Chromium y pdfLaTeX en la
+[ejecución 46795377057](https://github.com/LuisMAC2022/tex/actions/runs/46795377057).
+La prueba del PDF confirmó «tabla 1» con cleveref.
+
+El analizador admite variables con subíndice, constantes, negación y los
+cinco conectivos binarios. La tabla comienza con todo verdadero. El diálogo
+permite reordenar variables, incluir subfórmulas y usar V/F o 1/0. El bloque
+guarda las fórmulas y opciones. Regenerar solicita confirmación cuando
+se detectan celdas editadas.
+
+`app.js`: 87 304 → 87 182 bytes. Se añadieron cuatro pruebas de Node, tres
+recorridos de interfaz y una compilación de tres variables. Pasaron las
+334 pruebas locales de Node sin interfaz ni PDF. La verificación obligatoria
+local no dispone de los ejecutables configurados de Chromium y pdfLaTeX.
+No se añadieron decisiones ni invariantes. Overleaf real, Android físico
+y TalkBack siguen pendientes en la revisión manual.
+
+O3 y R1 pasaron la suite completa en las ejecuciones
+[46792759141](https://github.com/LuisMAC2022/tex/actions/runs/46792759141) y
+[46794323581](https://github.com/LuisMAC2022/tex/actions/runs/46794323581).
+En T2 se repitieron con Chromium local los siete recorridos de referencias,
+tablas y tablas de verdad. La primera ejecución de T2 encontró que la acción
+nueva empujaba el campo Contenido a 215 px. Al moverla a la fila de acciones,
+las dos pruebas de geometría en portátil volvieron a pasar con el campo a
+139 px. El menú de tipos del teléfono mantiene la acción y pasa su recorrido.
+
+### Verificación de la entrega
+
+La [primera ejecución de T2](https://github.com/LuisMAC2022/tex/actions/runs/46838549542)
+aprobó 436 de 438 pruebas. Incluyó la compilación de la tabla de verdad de
+tres variables. Las dos pruebas fallidas medían la posición inicial de
+Contenido. Ambas pasaron al repetirlas en Chromium tras mover el botón.
+
+La suite local posterior al ajuste aprobó 422 pruebas. Chromium local
+canceló seis descargas y no estuvo disponible el formato de pdfLaTeX para
+nueve pruebas. GitHub sí completó esas pruebas en la primera ejecución.
+La revisión manual de Overleaf real, Android físico y TalkBack se conserva
+en [la lista de revisión](docs/revision-manual.md).

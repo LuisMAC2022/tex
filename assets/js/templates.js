@@ -22,7 +22,7 @@
     if(typeof template.id!=='string'||!template.id.trim()) errors.push('La plantilla necesita un identificador.');
     if(typeof template.name!=='string'||!template.name.trim()) errors.push('Escribe un nombre para la plantilla.');
     if(typeof template.trigger!=='string'||! /^[a-z0-9]{2,16}$/.test(template.trigger)) errors.push('El comando debe tener entre 2 y 16 letras minúsculas o números.');
-    if(existing.some(t=>t.id===template.id||t.trigger===template.trigger)||T.BLOCK_TYPES.some(t=>t.slash.includes(template.trigger))) errors.push('Ya existe una plantilla o un tipo con ese comando.');
+    if(existing.some(t=>t.id===template.id||t.trigger===template.trigger)||["ref", "verdad"].includes(template.trigger)||T.BLOCK_TYPES.some(t=>t.slash.includes(template.trigger))) errors.push('Ya existe una plantilla o un tipo con ese comando.');
     if(!Array.isArray(template.steps)||!template.steps.length) return [...errors,'La plantilla necesita al menos un paso.'];
     const parents=[];
     for(const [i,s] of template.steps.entries()){
@@ -41,7 +41,11 @@
     const matches=words=>words.some(word=>exact?T.normalizeSearch(word)===q:T.normalizeSearch(word).startsWith(q));
     const types=T.BLOCK_TYPES.filter(type=>matches([...type.slash,type.label])).map(type=>({key:`type:${type.id}`,kind:'type',typeId:type.id,trigger:'/'+type.slash[0],label:type.label,detail:type.slash.map(s=>'/'+s).join(' · ')}));
     const choices=templates.filter(t=>matches([t.trigger,t.name])).map(t=>({key:`template:${t.id}`,kind:'template',template:t,trigger:'/'+t.trigger,label:t.name,detail:`/${t.trigger} · ${t.steps.length} pasos`}));
-    return {entries:[...types,...choices].slice(0,8),token:{kind:'slash',start:0,end:state.value.length,title}};
+    const commands = [
+      { key: "picker:ref", kind: "picker", trigger: "/ref", label: "Referir", detail: "/ref" },
+      { key: "truth:verdad", kind: "truth", trigger: "/verdad", label: "Tabla de verdad", detail: "/verdad" },
+    ].filter(entry => matches([entry.trigger.slice(1), entry.label]));
+    return {entries:[...commands,...types,...choices].slice(0,8),token:{kind:'slash',start:0,end:state.value.length,title}};
   }
   function templateParent(session) {
     const depth=session.template.steps[session.index].depth;

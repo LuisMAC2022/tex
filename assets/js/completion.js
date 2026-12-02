@@ -88,16 +88,21 @@
     }
     return true;
   }
+  function plainReference(target, before, mode) {
+    const { word, label, typeId } = target;
+    const alreadyNamed = new RegExp("(?:^|[^\\p{L}\\p{N}])" + word + "(?:\\s+|~)$", "iu").test(before);
+    const command = typeId === "equation" ? "\\eqref" : "\\ref";
+    const prefix = mode === "text" && typeId !== "equation" && !alreadyNamed ? word + "~" : "";
+    return prefix + command + "{" + label + "}";
+  }
   function referenceOptions(targets, token, value, mode) {
     const before = value.slice(0, token.start);
     return targets.map(target => {
-      const { word, label, number, title, typeId } = target;
+      const { word, label, number, title } = target;
       const heading = number === null ? word : word + " " + number;
-      const alreadyNamed = new RegExp("(?:^|[^\\p{L}\\p{N}])" + word + "(?:\\s+|~)$", "iu").test(before);
-      const command = typeId === "equation" ? "\\eqref" : "\\ref";
-      const prefix = mode === "text" && typeId !== "equation" && !alreadyNamed ? word + "~" : "";
       return { key: "ref:" + label, kind: "reference", trigger: label, label: heading + " · " + (title || label),
-        detail: label, insert: token.command ? label + (token.close || value[token.end] === "," ? "" : "}") : prefix + command + "{" + label + "}", mode: "any" };
+        detail: label, insert: token.command ? label + (token.close || value[token.end] === "," ? "" : "}") :
+          plainReference(target, before, mode), mode: "any" };
     });
   }
   function crefCommandFor(before, mode = "text") {
@@ -148,5 +153,5 @@
     const h = Math.min(height, Math.max(min, area.bottom - area.top));
     return { top: Math.max(area.top, area.bottom - h), maxHeight: h };
   }
-  Object.assign(T,{SHORT_WORDS,placeSuggestions,TEXT_COMMANDS,DEFAULT_ALIASES,normalizeSearch,completionEntries,crefCommandFor,referenceOptions,citationOptions,usageScore,rankCompletions,recordUsage,completionToken,validSnippetMarkers,validateAlias,aliasAt});
+  Object.assign(T,{SHORT_WORDS,placeSuggestions,TEXT_COMMANDS,DEFAULT_ALIASES,normalizeSearch,completionEntries,crefCommandFor,plainReference,referenceOptions,citationOptions,usageScore,rankCompletions,recordUsage,completionToken,validSnippetMarkers,validateAlias,aliasAt});
 })(typeof globalThis !== 'undefined' ? globalThis : this);

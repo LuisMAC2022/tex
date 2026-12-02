@@ -42,6 +42,7 @@
       },
       entries:token=>token.choices,
       accept(entry,token) {
+        if (["picker", "truth"].includes(entry.kind)) return { kind: entry.kind, start: token.start, end: token.end };
         if(entry.kind==="template") return {kind:"template",template:entry.template};
         return entry.kind==="type" ? {kind:"type",typeId:entry.typeId,title:token.title} : false;
       },

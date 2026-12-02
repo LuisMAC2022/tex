@@ -7,6 +7,7 @@ import { spawnSync } from "node:child_process";
 import { T, fragmentBlocks } from "./radial-fixtures.mjs";
 
 import { nestedSection } from "./example-state.mjs";
+import { loadTexNotes } from "./load-app.mjs";
 
 const available = spawnSync("pdflatex", ["--version"], { encoding: "utf8" });
 test("pdflatex compila los fragmentos radiales y el enlace en un documento", { skip: available.error?.code === "ENOENT" && "pdflatex no está instalado" }, async () => {
@@ -153,4 +154,30 @@ test("pdflatex incluye un estilo incrustado y compila su comando", optionalPdfTe
     blocks: [{ type: "text", content: "\\misaludo" }],
   };
   assert.match(await compileTwice(state, {}, pdfText), /Hola desde el estilo/);
+});
+
+test("pdflatex compila tablas booktabs y de rejilla y cleveref imprime tabla 1", optionalPdfText, async () => {
+  const table = { ...T.createTable(2, 2), rows: [["Variable", "Resultado"], ["$x$", "4"]] };
+  const state = { metadata: { title: "Tablas de prueba" },
+    packages: { rules: 1, engine: "pdflatex", native: {}, files: [],
+      declared: [{ source: "native", id: "cleveref", enabled: true, options: [] }] },
+    blocks: [
+      { type: "table", title: "Resultados", label: "tab:resultados", table },
+      { type: "table", title: "Rejilla", table: { ...table, rules: "grid" } },
+      { type: "text", content: "Consulta la \\cref{tab:resultados}." },
+    ],
+  };
+  const text = await compileTwice(state, {}, pdfText);
+  assert.match(text, /tabla\s+1/i);
+  assert.match(text, /Resultados/);
+  assert.match(text, /Rejilla/);
+});
+
+test("pdflatex compila una tabla de verdad de tres variables", optionalPdfText, async () => {
+  const truth = await loadTexNotes(["block-types.js", "block-tree.js", "truth-table.js"]);
+  const table = truth.createTruthTable({ formulas: ["p \\land (q \\to r)"], subformulas: true });
+  const text = await compileTwice({ metadata: { title: "Lógica" },
+    blocks: [{ type: "table", title: "Tabla de verdad", table }] }, {}, pdfText);
+  assert.match(text, /Tabla de verdad/);
+  assert.match(text, /V\s+V\s+V\s+V\s+V/);
 });

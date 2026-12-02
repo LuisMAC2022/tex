@@ -15,7 +15,7 @@
         source.setAttribute("readonly", "");
         source.setAttribute("aria-hidden", "true");
         source.style.cssText = "position:fixed;top:-1000px;left:-1000px";
-        document.body.append(source);
+        (document.activeElement?.closest("dialog[open]") || document.body).append(source);
       }
       source.focus(); source.select();
       const copied = document.execCommand("copy");

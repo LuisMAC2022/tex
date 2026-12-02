@@ -21,7 +21,7 @@
     const saved = localStorage.getItem(ACTIVE_DOCUMENT_KEY) || JSON.parse(localStorage.getItem("tex-notes:autosave:v1"))?.documentId;
     if (T.validDocumentId(saved)) documentId = saved;
   } catch { /* Es posible editar sin almacenamiento. */ }
-  let history = { past: [], future: [] }, committedMetadata, generatedSnapshot = null, lastChangedId = null;
+  let history = { past: [], future: [] }, committedMetadata, lastChangedId = null;
   let blocks = [];
   let blockTargets = new Map();
   let macros = [];
@@ -39,36 +39,8 @@
   let previewTimer = null;
   let announcedPreviewFailures = null;
 
-  function katexRender(math, displayMode, macroList = macros) {
-    try {
-      return { ok: true, html: global.katex.renderToString(T.macroPreviewDefinitions(macroList) + math, {
-        macros: T.katexMacros(macroList),
-        displayMode, throwOnError: true, strict: false, trust: false, output: "htmlAndMathml",
-      }) };
-    } catch (error) {
-      return { ok: false, message: error instanceof Error ? error.message : String(error) };
-    }
-  }
-
-  function fillMathPreview(container, content, blockTypeId, showLiteral = false) {
-    const normalized = T.normalizeLineBreaks(content || "");
-    const analysis = T.analyzeContent(normalized, blockTypeId, katexRender);
-    if (!analysis.segments.length) { container.textContent = showLiteral ? normalized : normalized.trim() ? "No hay tramos matemáticos delimitados para previsualizar." : "Escribe contenido para ver aquí sus matemáticas."; return analysis; }
-    const fragment = document.createDocumentFragment();
-    let cursor = 0;
-    for (const segment of analysis.segments) {
-      fragment.append(document.createTextNode(normalized.slice(cursor, segment.start)));
-      const rendered = document.createElement(segment.displayMode ? "div" : "span");
-      rendered.className = segment.ok ? "math-rendered" : "math-preview-failure";
-      if (segment.ok) rendered.innerHTML = segment.html;
-      else rendered.textContent = `No se pudo previsualizar: ${segment.math || "(tramo vacío)"}. ${segment.message}`;
-      fragment.append(rendered);
-      cursor = segment.end;
-    }
-    fragment.append(document.createTextNode(normalized.slice(cursor)));
-    container.replaceChildren(fragment);
-    return analysis;
-  }
+  const katexRender = T.createKatexRender(global, () => macros);
+  const fillMathPreview = T.createMathPreview(document, katexRender);
 
   function blockDraft() {
     const type = $("#block-type").value;
@@ -79,7 +51,7 @@
   function renderBlockPreview(container, block, context) {
     const cacheable = context.structure && T.blockType(block.type)?.kind !== "image";
     const depthKey = listDepthForPath(context.parentPath);
-    const key = JSON.stringify([block.type, block.listFormat, block.content, depthKey, previewVersion]);
+    const key = JSON.stringify([block.type, block.listFormat, block.content, block.table, depthKey, previewVersion]);
     const cached = cacheable && structurePreviewCache.get(key);
     if (cached) { container.replaceChildren(cached.node.cloneNode(true)); return cached.analysis; }
     const renderer = previewRenderers.get(T.blockType(block.type)?.kind);
@@ -255,35 +227,12 @@
   T.bindBlockControls(blockList);
 
 
-  function generateOutput() {
-    const title = $("#note-title");
-    if (!title.value.trim()) {
-      $("#metadata-details").open = true; $("#title-error").textContent = "Escribe un título para generar el documento.";
-      title.setAttribute("aria-invalid", "true"); title.focus(); announce("No se generó el documento: falta el título."); return false;
-    }
-    $("#title-error").textContent = ""; title.removeAttribute("aria-invalid");
-    generatedSnapshot = state();
-    for (const hook of beforeGenerateHooks) hook(generatedSnapshot);
-    output.value = T.generateLatex(generatedSnapshot);
-    return true;
-  }
-  function exportSnapshot() {
-    return generateOutput() ? generatedSnapshot : null;
-  }
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-    if (generateOutput()) { announce("Documento generado."); saveExportVersion(generatedSnapshot); }
-  });
+  const exportSnapshot = T.bindDocumentOutput(document, { state, beforeGenerateHooks, copy: copyToClipboard, saveVersion: saveExportVersion, announce });
   const overleaf = T.bindOverleafExports(document, {
     prepare: exportSnapshot, source: () => output.value, revealTitle: () => panels.focusTarget($("#note-title")),
-    saveVersion: saveExportVersion, announce,
+    saveVersion: saveExportVersion, announce, state, versions: () => versionQueue.then(() => knownVersions), importProject,
+    goToBlock: id => focusById("edit", id), panels: () => panels, copy: copyToClipboard,
   });
-  $("#copy-code").addEventListener("click", async () => {
-    const snapshot = exportSnapshot(); if (!snapshot) return;
-    try { await copyToClipboard(output.value, output); saveExportVersion(snapshot); announce("Código LaTeX copiado."); }
-    catch { announce("No se pudo copiar el código; permanece disponible para seleccionarlo manualmente."); }
-  });
-
   function focusBlockContent() { panels.focusTarget($(T.blockType($("#block-type").value)?.kind === "image" ? "#image-path" : "#block-content")); }
 
   /* --- [A] Atajos del tablero --- */
@@ -925,6 +874,11 @@
     getState: () => ({ blocks, macros, references, bibliography, packages }),
     showIssues: (...args) => packageManager.showEditorIssues(...args),
     showReferencePanel: () => showReferencePanel(), editReference: key => editReference(key),
+    goToCell(path, row, column) {
+      const block = T.blockAtPath(blocks, path);
+      if (!block || block.type !== "table") return;
+      loadBlockEditor(block, path); panels.reveal(blockContent); tableEditor.focus(row, column);
+    },
     describeBlock, focusAction, actionButton, convertLegacyBlock: path => convertLegacyBlock(path), announce,
   });
   /* --- fin [D] --- */
@@ -1114,6 +1068,8 @@
     if (!T.isApplyingFieldEdit() && !event.isComposing && event.inputType === "insertText" && event.data === "/" && !blockContent.value) slashSession = true;
   });
   function applySlashChoice(entry) {
+    if (entry.kind === "truth") { openTruth(); return; }
+    if (entry.kind === "picker") { referencePicker.open("blocks", entry.start, entry.end); return; }
     if (entry.kind === "template") {
       const target = editorTarget();
       templateSession = { template: entry.template, index: 0, basePath: target.editing.length ? target.editing.slice(0, -1) : target.parent, paths: [] };
@@ -1415,11 +1371,57 @@
   const radial = T.createRadialController(document, {
     blockContent, imagePath, blockEditor, closeAssistMenu, closeSymbolSheet,
     getBlock: path => T.blockAtPath(blocks, path), loadBlockEditor, writingMode,
-    resolveMenu: menuEditor.resolve, cardState: path => T.blockActionState(blocks, path, Boolean(tray)), getScopeMode: thumb.getScopeMode, captureSymbolOrigin, applyRadialAction, announce, vibration: () => prefs.vibration,
+    resolveMenu: menuEditor.resolve, tableState: () => tableEditor.dimensions(), cardState: path => T.blockActionState(blocks, path, Boolean(tray)), getScopeMode: thumb.getScopeMode, captureSymbolOrigin, applyRadialAction, announce, vibration: () => prefs.vibration,
+  });
+
+  const tableEditor = T.createTableEditor(document, {
+    field: blockContent, type: $("#block-type"), preview: fillMathPreview, announce, selectType: selectBlockType,
+    openTruth: table => openTruth(table),
+    changed() { renderEditorPreview(); scheduleSessionSave(); },
+    openMenu: (button, keyboard) => radial.openAtButton(button, { source: "table" }, keyboard),
+    remember: table => rememberChange(focusId(), state(), { ...T.fieldSnapshot(blockContent), stamp: referenceStamp(),
+      label: blockLabelField.value, table }),
+  });
+  blockFieldHooks.push(tableEditor);
+  previewRenderers.set("table", tableEditor.renderPreview);
+  const openTruth = T.createTruthDialog(document, { announce, apply(table, original) {
+    if (original) { tableEditor.replace(table, 0, 0); return; }
+    const { editing, parent } = editorTarget();
+    loadBlockEditor({ type: "table", title: "", content: "", table }, []);
+    setEditorTarget({ parent: editing.length ? editing.slice(0, -1) : parent });
+    focusBlockContent(); saveSession();
+  } });
+  $("#open-truth-table").addEventListener("click", () => T.runAction("truth.open"));
+  const referenceStamp = () => JSON.stringify([documentId, editorTarget(), $("#block-type").value]);
+  const referencePicker = T.createReferencePicker(document, {
+    state, field: blockContent, stamp: referenceStamp, blockType: () => $("#block-type").value,
+    preview: fillMathPreview, announce,
+    openBibliography() { $("#document-references").open = true; panels.focusTarget($("#ref-key")); },
+    commit(next, edit, before, labeled) {
+      if (labeled) {
+        const origin = { ...before, label: blockLabelField.value, stamp: referenceStamp(), expected: edit.value,
+          cell: $("#block-type").value === "table" ? tableEditor.location() : null };
+        rememberChange(focusId(), state(), origin);
+        const path = editorTarget().editing;
+        const oldLabel = T.blockAtPath(blocks, path)?.label, edited = T.blockAtPath(next, path);
+        blocks = next;
+        if (oldLabel !== edited?.label) fillBlockLabel(edited);
+        renderBlocks();
+      }
+      applyAssist({ edit, pending: [] });
+    },
+  });
+  blockContent.addEventListener("beforeinput", event => {
+    const direction = { historyUndo: "undo", historyRedo: "redo" }[event.inputType];
+    if (!direction || !event.cancelable) return;
+    const field = referenceHistory(direction);
+    if (field?.expected !== blockContent.value) return;
+    event.preventDefault();
+    travelStructure(direction);
   });
 
   T.registerActionHandlers(T.createActionBindings(document, {
-    radial, openPackages: from => packageManager.open("", from), openMove, saveBlockTemplate, pasteBlock, handleBlockAction, editorTarget, getBlock: path => T.blockAtPath(blocks, path), announce, describeBlock,
+    radial, openTruth, tableAction: tableEditor.useAction, openReferencePicker: referencePicker.open, openPackages: from => packageManager.open("", from), openMove, saveBlockTemplate, pasteBlock, handleBlockAction, editorTarget, getBlock: path => T.blockAtPath(blocks, path), announce, describeBlock,
     closeAssistMenu, closeSymbolSheet, commitBlock, thumbStep, toggleScope, toggleSymbols,
     shiftListSelection, putSnippet: putRadialSnippet, travelStructure, resetBlockEditor, selectBlockType,
     focusBlockContent, blockForm, goTo, openSymbolSearch, selectSymbolCategory,
@@ -1430,20 +1432,6 @@
     },
   }));
 
-  function renderShortcutPanel() {
-    const isMac = T.isMacPlatform(global.navigator);
-    const commitShortcut = T.SHORTCUTS.find(s => s.id === "block.commit");
-    $("#commit-key-label").textContent = T.shortcutLabel(commitShortcut, isMac);
-    $("#add-block").setAttribute("aria-keyshortcuts", T.ariaKeyshortcuts(commitShortcut, isMac));
-    const items = T.SHORTCUTS.map((shortcut) => {
-      const item = document.createElement("li");
-      const keys = document.createElement("kbd");
-      keys.textContent = T.shortcutLabel(shortcut, isMac);
-      item.append(keys, ` · ${shortcut.label}`);
-      return item;
-    });
-    $("#keyboard-shortcuts").replaceChildren(...items);
-  }
 
   $("#block-content").addEventListener("input", scheduleEditorPreview);
   $("#block-type").addEventListener("change", renderEditorPreview);
@@ -1451,11 +1439,7 @@
   /* --- Autoguardado separado del borrador explícito --- */
   let pendingSession = T.session.read(global);
   const { save: saveSession, schedule: scheduleSessionSave } = T.session.bind(document, form, () => pendingSession, () => ({
-    version: T.DRAFT_VERSION, ...state(), editor: {
-      type: $("#block-type").value, title: $("#block-title").value, content: blockContent.value,
-      label: blockLabelField.value, editingPath: editorTarget().editing, parentPath: editorTarget().parent,
-      image: blockFieldHooks.find(hook => hook.appliesTo?.("image"))?.read("image"),
-    },
+    version: T.DRAFT_VERSION, ...state(), editor: blockForm.sessionDraft(),
   }), announce);
   if (T.sessionHasContent(pendingSession) && T.normalizeDraft(pendingSession)) {
     $("#autosave-banner").hidden = false;
@@ -1474,7 +1458,7 @@
     blockContent.value = typeof editor.content === "string" ? editor.content : "";
     const paths = { editing: Array.isArray(editor.editingPath) ? editor.editingPath : [], parent: Array.isArray(editor.parentPath) ? editor.parentPath : [] };
     if (paths.parent.length && !T.acceptsChildren(T.blockAtPath(blocks, paths.parent)?.type)) paths.parent = [];
-    for (const hook of blockFieldHooks) hook.fill?.({ ...(editor.image || {}), label: editor.label, type: $("#block-type").value });
+    for (const hook of blockFieldHooks) hook.fill?.({ ...(editor.image || {}), table: editor.table?.table, cell: editor.table, label: editor.label, type: $("#block-type").value });
     renderBlocks(); setEditorTarget(paths); saveSession(); renderEditorPreview(); focusBlockContent();
     $("#autosave-banner").hidden = true;
     paintVersions(knownVersions); $("#session-status").textContent = "Sesión recuperada"; announce(T.session.recovered(editor));
@@ -1495,8 +1479,8 @@
   function syncHistoryButtons() {
     $("#undo-structure").disabled = !history.past.length; $("#redo-structure").disabled = !history.future.length;
   }
-  function rememberChange(id = focusId(), previous = state()) {
-    history = T.rememberHistory(history,T.historyEntry(previous,id));
+  function rememberChange(id = focusId(), previous = state(), referenceField) {
+    history = T.rememberHistory(history,T.historyEntry(previous,id,referenceField));
     syncHistoryButtons();
   }
   function changeTree(next, id) { rememberChange(id); lastChangedId=id; blocks = next; }
@@ -1507,19 +1491,33 @@
     cancelTemplateForStructuralChange(); clearMacroForm();
     selectDocument(id); overleaf.load(data.overleaf); setDocumentMacros(data.macros,false); loadReferences(data); numberingControls.load(data.numbering); setMetadata(data.metadata); blocks=data.blocks;
     if (!follow) resetBlockEditor();
-    renderBlocks(); renderEditorPreview(); output.value=""; generatedSnapshot=null;
+    renderBlocks(); renderEditorPreview(); output.value="";
     $("#version-diff").hidden=true;
     const message = follow ? follow(blocks) : "";
     if (!follow && !focusById("edit",targetId)) focusBlockContent();
     saveSession({ discardEmpty: true });
     return message;
   }
+  function referenceHistory(direction) {
+    const field = (direction === "undo" ? history.past : history.future).at(-1)?.referenceField;
+    return field?.stamp === referenceStamp() ? field : null;
+  }
   function travelStructure(direction) {
-    const next=T.travelHistory(history,T.historyEntry(state(),focusId() || lastChangedId),direction);
+    const field = referenceHistory(direction);
+    const inverse = field && { ...tableEditor.captureField(field.cell), stamp: field.stamp, expected: field.value,
+      label: blockLabelField.value, table: field.table && tableEditor.snapshot(), cell: field.cell };
+    const next=T.travelHistory(history,T.historyEntry(state(),focusId() || lastChangedId,inverse),direction);
     if (!next) { announce("No hay más cambios en esa dirección."); return; }
     history=next.history; syncHistoryButtons();
     const message = loadVersionState(next.entry.state,next.entry.documentId,next.entry.focusId,
-      next.entry.documentId === documentId ? blockForm.followEdit() : null);
+      next.entry.documentId === documentId ? blockForm.followEdit() || (field ? () => "" : null) : null);
+    if (field) {
+      panels.reveal(blockContent);
+      if (field.table) tableEditor.restore(field.table);
+      else if (field.cell) tableEditor.focus(field.cell.row, field.cell.column);
+      blockLabelField.value = field.label;
+      applyAssist({ edit: field, pending: [] });
+    }
     if (knownVersions) paintVersions(knownVersions);
     announce((direction==="undo" ? "Cambio de estructura deshecho." : "Cambio de estructura rehecho.") + message);
   }
@@ -1536,44 +1534,14 @@
   $("#undo-structure").addEventListener("click",()=>T.runAction("structure.undo"));
   $("#redo-structure").addEventListener("click",()=>T.runAction("structure.redo"));
 
-  let knownVersions = [], persistenceRequest = null;
+  let knownVersions = [];
   const storageReady = T.openVersionStore(global);
   const versionStatus = message => { $("#version-status").textContent=message; };
-  async function reportStorage(store, request=false) {
-    if (request && !persistenceRequest) {
-      persistenceRequest = Promise.resolve().then(()=>navigator.storage?.persist?.()).catch(()=>false);
-    }
-    let persistent=false, estimate={};
-    try { persistent=Boolean(persistenceRequest ? await persistenceRequest : await navigator.storage?.persisted?.()); } catch {}
-    try { estimate=(await navigator.storage?.estimate?.()) || {}; } catch {}
-    const usage = Number.isFinite(estimate.usage) ? " Uso: " + (estimate.usage/1048576).toFixed(1) + " MiB" +
-      (Number.isFinite(estimate.quota) ? " de " + (estimate.quota/1048576).toFixed(1) : "") + "." : "";
-    const storageNotice = store.notice ? store.notice + " " : "";
-    const localLimit = store.kind === "localStorage"
-      ? `IndexedDB no disponible. Se usa localStorage (${store.limit} versiones automáticas por documento). `
-      : "";
-    const persistenceStatus = persistent
-      ? "Almacenamiento persistente concedido."
-      : "Sin almacenamiento persistente confirmado. Exporta el proyecto con regularidad.";
-    $("#storage-status").textContent = storageNotice + localLimit + persistenceStatus + usage;
-  }
-  const optionsFor=(origin,label="")=>({origin,label,createdAt:new Date().toISOString(),id:T.newId("v")+T.newId("")});
+  const reportStorage = T.versionStorageStatus($("#storage-status"));
+  const optionsFor = T.versionOptions;
   function paintVersions(rows) {
     knownVersions=rows;
-    const list=$("#version-list");
-    const visible=T.newestFirst(rows.filter(v=>v.documentId===documentId || v.origin==="respaldo" || v.id==="borrador-guardado-migrado"));
-    list.replaceChildren(...visible.map(v=>{
-      const li=document.createElement("li"), title=document.createElement("p");
-      title.textContent=[new Date(v.createdAt).toLocaleString("es-MX"), v.label || "Sin nombre", v.origin,
-        v.summary.title || "Sin título", v.summary.blocks+" bloques"].join(" · ");
-      li.append(title);
-      for (const [key,label] of [["diff","Ver cambios"],["restore","Restaurar"],["rename","Renombrar"],["delete","Eliminar"]]) {
-        const b=document.createElement("button"); b.type="button"; b.className="secondary";
-        b.dataset.versionId=v.id; b.dataset.operation=key; b.textContent=label; b.setAttribute("aria-label",label+" · "+title.textContent); li.append(b);
-      }
-      return li;
-    }));
-    if (!visible.length) { const li=document.createElement("li"); li.textContent="Todavía no hay versiones."; list.append(li); }
+    T.renderVersionList($("#version-list"), rows, documentId);
   }
   let versionQueue=Promise.resolve();
   function withVersions(operation, exclusive=false) {
@@ -1587,10 +1555,16 @@
     });
     return versionQueue;
   }
-  function saveExportVersion(snapshot) {
+  function saveExportVersion(snapshot, envio) {
+    const options = optionsFor("exportación", envio ? "Enviado a Overleaf" : "");
+    if (envio) options.deduplicate = false;
     withVersions(async store=>{
-      const rows=await store.update(all=>T.addVersion(all,snapshot,optionsFor("exportación"),store.limit));
+      const rows=await store.update(all=>T.addVersion(all,snapshot,options,store.limit));
       paintVersions(rows); void reportStorage(store,true);
+      if (envio) {
+        const version = T.newestFirst(rows.filter(row=>row.documentId===snapshot.documentId))[0];
+        T.saveOverleafReceipt(global.localStorage, snapshot.documentId, version.id, envio);
+      }
     });
   }
   $("#save-version").addEventListener("click",()=>{
@@ -1630,36 +1604,36 @@
       if (!restored) $("#save-version").focus();
     },op==="restore");
   });
-  $("#export-project").addEventListener("click",()=>{
-    const snapshot=state(), config=$("#project-config").checked ? JSON.parse(JSON.stringify(portableConfig())) : null;
-    withVersions(async store=>{
-      let versions=[], warning="";
-      try { versions=T.upgradeStoredVersions((await store.read()).filter(v=>v.documentId===snapshot.documentId)); }
-      catch { warning=" No se pudieron incluir las versiones almacenadas."; }
-      T.downloadProject({kind:"notas-latex-proyecto",version:1,exportedAt:new Date().toISOString(),documentId:snapshot.documentId,
-        current:T.documentSnapshot(snapshot),versions,...(config?{config}:{})});
-      versionStatus("Proyecto exportado."+warning); void reportStorage(store,true);
-    });
-  });
-  $("#import-project").addEventListener("change",async event=>{
-    const field=event.target, file=field.files[0]; if (!file) return;
-    let checked;
-    try { checked=T.validateProject(await file.text()); } catch { checked={error:"No se pudo leer el archivo."}; }
-    field.value="";
-    if (checked.error) { versionStatus(checked.error); return; }
-    const {project,skipped}=checked;
-    const styles = T.describeStyles([project.current, ...project.versions.map(row => row.state)]
-      .flatMap(snapshot => snapshot.packages.files).concat((project.config && T.validateConfig(project.config).values.packages?.library) || []));
-    if (styles.length && !global.confirm(["¿Importar este proyecto con archivos .sty?", ...styles].join("\n"))) return;
-    withVersions(async store=>{
+  T.bindProjectExport(document, { state, portableConfig, withVersions, versionStatus, reportStorage });
+  T.bindProjectImport($("#import-project"), importProject, versionStatus);
+  async function importProject(project, skipped, { expected, keepLocal = false } = {}) {
+    if (!T.confirmProjectStyles(project, global)) return false;
+    let imported = false;
+    await withVersions(async store=>{
       const snapshot=state(), currentFocus=focusId();
-      const rows=await store.update(all=>T.addVersion(T.mergeVersions(all,project.versions),snapshot,optionsFor("respaldo","Antes de importar"),store.limit));
-      rememberChange(currentFocus,snapshot); loadVersionState(project.current,project.documentId,null);
-      const warnings = project.config ? applyPortableConfig(project.config,false) : [];
+      if (expected && (expected.documentId !== snapshot.documentId || !T.sameDocument(expected, snapshot))) return;
+      const current = { ...project.current, documentId: project.documentId };
+      if (expected && snapshot.documentId === project.documentId && snapshot.overleaf) current.overleaf = snapshot.overleaf;
+      const backup = optionsFor("respaldo", keepLocal ? "Copia de Overleaf" : "Antes de importar");
+      const received = project.envio && optionsFor("exportación", "Recibido de Overleaf");
+      const rows = await store.update(all => T.projectImportRows(all, { project, current, snapshot, backup,
+        received, keepLocal, limit: store.limit }));
+      let warnings = [];
+      if (!keepLocal) {
+        rememberChange(currentFocus,snapshot); loadVersionState(current,project.documentId,null);
+        if (project.config) warnings = applyPortableConfig(project.config,false);
+        if (received) {
+          const version = T.newestFirst(rows.filter(row=>row.documentId===project.documentId))[0];
+          try { T.saveOverleafReceipt(global.localStorage, project.documentId, version.id, project.envio); }
+          catch { warnings.push("No se pudo guardar el recibo de Overleaf."); }
+        }
+      }
       paintVersions(rows); void reportStorage(store,true);
-      versionStatus("Proyecto importado con respaldo previo."+(skipped.length?" Versiones omitidas: "+skipped.join(", ")+".":"") + (warnings.length ? " " + warnings.join(" ") : ""));
+      versionStatus(T.projectImportMessage(keepLocal, skipped, warnings));
+      imported = true;
     },true);
-  });
+    return imported;
+  }
   withVersions(async store=>{
     const legacy=readWritingStorage(STORAGE_KEY,null) || readWritingStorage(LEGACY_STORAGE_KEY,null);
     let rows;
@@ -1679,7 +1653,7 @@
   });
   selectDocument(documentId);
 
-  renderShortcutPanel();
+  T.renderShortcutPanel(document);
   renderSymbolBoard();
   renderBlocks();
   setEditorTarget({});

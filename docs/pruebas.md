@@ -222,6 +222,10 @@
 - cada acción del catálogo tiene un manejador en la página
 - el pulgar y el menú general anuncian qué historial deshacen
 
+## `tests/interfaz-archivos-referenciados.test.js` — 1 pruebas
+
+- al generar el ejemplo con una imagen aparecen las rutas y sus enlaces a la estructura
+
 ## `tests/interfaz-avisos-moviles.test.js` — 1 pruebas
 
 - añadir muestra la confirmación encima de la barra y actualiza el contador accesible
@@ -319,10 +323,12 @@
 - el arrastre desde Menú envuelve la selección en el primer argumento
 - un segundo dedo cancela el anillo antes de aplicar una acción
 
-## `tests/interfaz-overleaf.test.js` — 2 pruebas
+## `tests/interfaz-overleaf.test.js` — 4 pruebas
 
 - el vínculo válido se desactiva sin conexión y la descarga utiliza el nombre vinculado
 - el proyecto JSON y la recuperación conservan el vínculo propio de cada documento
+- resolver el conflicto de Overleaf conserva la otra copia como respaldo
+- revisar un cambio de Overleaf indica el bloque y permite volver a su tarjeta
 
 ## `tests/interfaz-paneles.test.js` — 3 pruebas
 
@@ -349,6 +355,19 @@
 ## `tests/interfaz-recursos-moviles.test.js` — 1 pruebas
 
 - la carga móvil encuentra el icono y precarga las dos fuentes locales de KaTeX
+
+## `tests/interfaz-selector-referencias.test.js` — 1 pruebas
+
+- el selector vuelve al cursor e inserta y deshace la etiqueta con la referencia
+
+## `tests/interfaz-tabla-verdad.test.js` — 2 pruebas
+
+- la tabla de verdad respeta el orden y pide confirmar la regeneración
+- el menú de tipos del teléfono abre la tabla de verdad
+
+## `tests/interfaz-tablas.test.js` — 1 pruebas
+
+- crear una tabla, editar y pegar celdas, deshacer y referir el bloque
 
 ## `tests/interfaz-tarjetas.test.js` — 6 pruebas
 
@@ -458,12 +477,14 @@
 - el resumen detecta cambios de nivel entre dos encabezados sin número y usa la clave si no hay id
 - el resumen informa cuando un movimiento no cambia la numeración
 
-## `tests/overleaf.test.js` — 4 pruebas
+## `tests/overleaf.test.js` — 6 pruebas
 
 - usa pdfLaTeX sin aviso hasta que existan perfiles de motor
-- un borrador v8 migra a v9 sin vínculo de Overleaf
+- un borrador v8 migra sin vínculo de Overleaf
 - solo acepta URLs exactas de proyectos y normaliza el archivo sin duplicar la extensión
 - solo un clic en línea envía el código generado y el formulario siempre se retira
+- el archivo LaTeX del paquete es byte a byte igual al documento generado
+- cada envío crea una versión y el recibo local vive fuera del estado del documento
 
 ## `tests/packages.test.js` — 7 pruebas
 
@@ -475,7 +496,7 @@
 - los avisos respetan comentarios y detectan referencias múltiples y rangos
 - el registro local reconoce diagnósticos y el mapa conserva la salida original
 
-## `tests/pdflatex.test.js` — 8 pruebas
+## `tests/pdflatex.test.js` — 10 pruebas
 
 - pdflatex compila los fragmentos radiales y el enlace en un documento
 - pdflatex confirma los números de cada destino tras dos compilaciones
@@ -485,6 +506,8 @@
 - el PDF coincide con el esquema a cinco niveles y reinicia los teoremas por sección
 - pdflatex compila referencias múltiples y rangos en español con hyperref
 - pdflatex incluye un estilo incrustado y compila su comando
+- pdflatex compila tablas booktabs y de rejilla y cleveref imprime tabla 1
+- pdflatex compila una tabla de verdad de tres variables
 
 ## `tests/radial.test.js` — 6 pruebas
 
@@ -494,6 +517,19 @@
 - los fragmentos radiales envuelven la selección literal y comparten los huecos
 - todos los fragmentos radiales pasan KaTeX en su contexto y la comprobación previa
 - el clic táctil posterior a soltar la barra se reconoce aun con detail cero y el teclado conserva el foco
+
+## `tests/reference-picker.test.js` — 3 pruebas
+
+- el selector encuentra destinos emitidos por número, palabras, título o etiqueta sin acentos
+- la selección crea etiquetas únicas y comparte las reglas de referencia y de rango
+- el selector combina claves bibliográficas en ambos formatos y aparece en /ref
+
+## `tests/referenced-files.test.js` — 4 pruebas
+
+- enumera imágenes de la raíz, un teorema y una lista en orden del árbol
+- detecta archivos en el contenido literal y omite los comentarios de LaTeX
+- conserva la primera referencia por ruta y devuelve la misma lista en cada llamada
+- las rutas de bloques de imagen coinciden con las que emite el generador
 
 ## `tests/references.test.js` — 8 pruebas
 
@@ -556,6 +592,14 @@
 - el cambio circular de categoría incluye Recientes al principio
 - los recientes conservan hasta doce símbolos distintos y conocidos en orden de inserción
 
+## `tests/table-model.test.js` — 5 pruebas
+
+- las operaciones de tabla son puras y mantienen una matriz rectangular
+- pegar una matriz desde una celda amplía la tabla y limita el tamaño
+- el borrador v9 migra a v10 y la tabla se sanea y se conserva en el historial
+- las tablas generan los tres estilos, conservan la celda literal y numeran pies y etiquetas
+- la comprobación previa sitúa los separadores literales y saltos de fila en sus celdas
+
 ## `tests/templates.test.js` — 6 pruebas
 
 - las once plantillas incluidas son válidas, renderizan sus fórmulas y no producen errores previos
@@ -564,6 +608,12 @@
 - la cola usa las rutas insertadas y el teorema y su demostración son hermanos
 - omitir un padre omite su descendencia y capturar una rama conserva opciones de imagen
 - una plantilla conserva el formato de una lista antigua hasta que se modifica el contenido
+
+## `tests/text-diff.test.js` — 3 pruebas
+
+- Myers conserva líneas repetidas y produce un camino mínimo con extremos vacíos y CRLF
+- las diferencias agrupan cambios cercanos y conservan tres líneas de contexto
+- el informe ubica por id los bloques movidos y distingue los borrados y el preámbulo
 
 ## `tests/text-insertion.test.js` — 2 pruebas
 
@@ -574,6 +624,13 @@
 
 - la lista abierta tiene prioridad sobre el alcance y el cursor
 - el arrastre cuenta pasos completos con signo cada 28 píxeles
+
+## `tests/truth-table.test.js` — 4 pruebas
+
+- las fórmulas respetan precedencia, implicación por la derecha y equivalencias conocidas
+- el analizador reconoce las grafías de los conectivos y localiza los errores
+- la tabla de p y q enumera primero todo verdadero y conserva la fuente en el borrador
+- las subfórmulas siguen la evaluación y la tabla respeta el orden y los límites
 
 ## `tests/version-storage.test.js` — 8 pruebas
 
@@ -598,10 +655,17 @@
 - leer una sesión antigua normaliza el borrador y conserva el editor y la fecha
 - leer una sesión ausente, ilegible o bloqueada devuelve null sin restaurar el respaldo previo
 
+## `tests/zip-reader.test.js` — 4 pruebas
+
+- el ZIP lee contenido almacenado y deflate con rutas UTF-8 e ignora carpetas
+- el ZIP rechaza cifrado, ZIP64, exceso de tamaño o entradas y datos corruptos
+- al traer archivos, se prioriza el nombre del recibo, después main.tex y luego documentclass
+- traer de Overleaf identifica las copias y detecta las ediciones LaTeX por separado
+
 ## `tests/check-site.mjs` — comprobación estructural
 
 No usa `node:test`: es un script con 54 aserciones sobre `index.html` (doctype, un solo `main` y `h1`, enlace de salto, orden de los scripts clásicos, rutas relativas, etiquetas asociadas y ayudas visibles). Se ejecuta con `npm test`.
 
 ---
 
-408 pruebas con `node:test` más la comprobación estructural.
+442 pruebas con `node:test` más la comprobación estructural.
