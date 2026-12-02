@@ -1,6 +1,6 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
-import { cerrar, irAlPanel, omitir, sesionDePrueba } from "./navegador.mjs";
+import { cerrar, desplegar, irAlPanel, omitir, sesionDePrueba } from "./navegador.mjs";
 
 after(cerrar);
 
@@ -42,7 +42,10 @@ for (const device of [undefined, "Pixel 7"]) {
       await p.tap("#global-menu");
       await p.getByRole("menuitem", { name: "Deshacer cambio de estructura", exact: true }).tap();
       await irAlPanel(p, "Escribir");
-    } else await p.locator("#undo-structure").press("Enter");
+    } else {
+      await desplegar(p, "#structure-options");
+      await p.locator("#undo-structure").press("Enter");
+    }
     assert.equal(await grid.getByRole("gridcell").count(), 4);
     assert.equal(await field.inputValue(), "");
     if (device) await p.tap("#title-chip");
