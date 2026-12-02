@@ -1121,3 +1121,16 @@ tablas y tablas de verdad. La primera ejecución de T2 encontró que la acción
 nueva empujaba el campo Contenido a 215 px. Al moverla a la fila de acciones,
 las dos pruebas de geometría en portátil volvieron a pasar con el campo a
 139 px. El menú de tipos del teléfono mantiene la acción y pasa su recorrido.
+
+### Verificación de la entrega
+
+La [primera ejecución de T2](https://github.com/LuisMAC2022/tex/actions/runs/46838549542)
+aprobó 436 de 438 pruebas. Incluyó la compilación de la tabla de verdad de
+tres variables. Las dos pruebas fallidas medían la posición inicial de
+Contenido. Ambas pasaron al repetirlas en Chromium tras mover el botón.
+
+La suite local posterior al ajuste aprobó 422 pruebas. Chromium local
+canceló seis descargas y no estuvo disponible el formato de pdfLaTeX para
+nueve pruebas. GitHub sí completó esas pruebas en la primera ejecución.
+La revisión manual de Overleaf real, Android físico y TalkBack se conserva
+en [la lista de revisión](docs/revision-manual.md).
