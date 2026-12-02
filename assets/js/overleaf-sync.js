@@ -97,6 +97,155 @@
     return { ...input, kind, edited, baselineTex, baselineState };
   }
 
+  /* @decision DEC-038 ancla:829a0131 tramo:8
+   * El informe compara el LaTeX enviado con el de Overleaf. La ruta solo
+   * se obtiene al regenerar la misma fuente. Las ediciones se muestran
+   * para consulta y se corrigen en la aplicación.
+   */
+  function overleafReview(result, local) {
+    const { baselineTex, baselineState, tex } = result;
+    const map = baselineState ? T.latexWithLineMap(baselineState) : null;
+    const located = map?.source === baselineTex;
+    const lines = T.diffTextLines(baselineTex, tex);
+    const preambleEnd = baselineTex.slice(0, baselineTex.indexOf("\\begin{document}")).split("\n").length;
+    const locations = located ? reviewLineLocations(lines, map.lines, preambleEnd) : [];
+    const groups = new Map();
+    for (const change of T.diffLineGroups(lines, locations)) {
+      const key = change.key;
+      if (!groups.has(key)) {
+        const block = key && /^\d/.test(key) ? T.blockAtPath(baselineState.blocks, T.keyToPath(key)) : null;
+        const exists = block?.id && (!result.project || result.project.documentId === local.documentId) &&
+          T.pathOfId(local.blocks, block.id) !== null;
+        groups.set(key, {
+          title: block?.title?.trim() || (block && T.blockType(block.type)?.label) ||
+            (key === "preamble" ? "Preámbulo" : located ? "Documento" : "Cambios por línea"),
+          type: block ? T.blockType(block.type)?.label : "",
+          blockId: exists ? block.id : null, missing: Boolean(block && !exists), preamble: key === "preamble", changes: [],
+        });
+      }
+      groups.get(key).changes.push(change);
+    }
+    return { located, groups: [...groups.values()] };
+  }
+
+  function reviewLineLocations(lines, map, preambleEnd) {
+    const pathAt = line => map.has(line) ? T.pathToKey(map.get(line)) : null;
+    const locations = [];
+    for (let i = 0; i < lines.length;) {
+      if (lines[i].kind === "same") { i++; continue; }
+      const start = i, removed = new Set();
+      while (i < lines.length && lines[i].kind !== "same") {
+        const line = lines[i++];
+        if (line.kind === "removed") removed.add(pathAt(line.oldLine) || (line.oldLine <= preambleEnd ? "preamble" : "body"));
+      }
+      for (let index = start; index < i; index++) {
+        const line = lines[index];
+        if (line.kind === "removed") {
+          locations[index] = pathAt(line.oldLine) || (line.oldLine <= preambleEnd ? "preamble" : "body");
+        } else if (removed.size === 1) {
+          locations[index] = removed.values().next().value;
+        } else {
+          const above = pathAt(line.oldLine - 1), below = pathAt(line.oldLine);
+          locations[index] = above && below && above !== below ? "body" :
+            above || below || (line.oldLine <= preambleEnd ? "preamble" : "body");
+        }
+      }
+    }
+    return locations;
+  }
+
+  function bindOverleafReview(doc, root, { state, goToBlock, goToMacros, copy, announce, changed }) {
+    const panel = root.querySelector("#overleaf-report");
+    const list = root.querySelector("#overleaf-report-groups");
+    const note = root.querySelector("#overleaf-report-note");
+    let previous = null, active = null;
+
+    function add(tag, text, parent) {
+      const node = doc.createElement(tag);
+      if (text) node.textContent = text;
+      parent.append(node);
+      return node;
+    }
+    function button(label, parent, action) {
+      const control = add("button", label, parent);
+      control.type = "button";
+      control.addEventListener("click", action);
+      return control;
+    }
+    function leave(action) {
+      root.close();
+      doc.querySelector("#overleaf-update[open]")?.close();
+      action();
+    }
+    function snippet(change, added) {
+      const hidden = added ? "removed" : "added";
+      return change.lines.filter(line => line.kind !== hidden)
+        .map(line => (line.kind === "same" ? "  " : added ? "+ " : "− ") + line.text).join("\n");
+    }
+    function load(result, local) {
+      active = null;
+      list.replaceChildren();
+      panel.hidden = !result.edited;
+      if (!result.edited) { changed(); return; }
+      const report = overleafReview(result, local);
+      const sameReview = previous?.documentId === local.documentId && previous.tex === result.tex &&
+        previous.baseline === result.baselineTex && previous.keys === JSON.stringify(report.groups.map(group => group.title));
+      const reviewed = sameReview ? previous.reviewed : new Set();
+      active = previous = {
+        ...report, documentId: local.documentId, tex: result.tex, baseline: result.baselineTex, reviewed,
+        affectsLocal: result.kind !== "other",
+        keys: JSON.stringify(report.groups.map(group => group.title)),
+      };
+      panel.open = true;
+      note.textContent = report.located ? "" : "No se puede ubicar el bloque: la aplicación cambió desde el envío";
+      if (!report.groups.length) note.textContent += (note.textContent ? ". " : "") +
+        "El texto solo difiere en los finales de línea.";
+      report.groups.forEach((group, index) => {
+        const row = add("section", "", list);
+        add("h5", group.type && group.type !== group.title ? group.title + " · " + group.type : group.title, row);
+        if (group.missing) add("p", "El bloque ya no está en la copia local.", row);
+        for (const change of group.changes) {
+          const diff = add("div", "", row);
+          diff.className = "overleaf-diff";
+          for (const [heading, number, added] of [["Enviado", change.oldLine, false], ["En Overleaf", change.newLine, true]]) {
+            const column = add("div", "", diff);
+            add("h6", heading + " · línea " + number, column);
+            add("pre", snippet(change, added), column);
+          }
+        }
+        const controls = add("div", "", row);
+        controls.className = "button-row";
+        if (group.preamble) {
+          button("Paquetes", controls, () => leave(() => doc.querySelector("#open-packages").click()));
+          button("Macros", controls, () => leave(goToMacros));
+        }
+        if (group.blockId) button("Ir al bloque", controls, () => {
+          if (T.pathOfId(state().blocks, group.blockId) === null) {
+            announce("El bloque ya no está en la copia local.");
+            return;
+          }
+          leave(() => goToBlock(group.blockId));
+        });
+        button("Copiar de Overleaf", controls, async () => {
+          const text = group.changes.map(change => change.lines.filter(line => line.kind !== "removed")
+            .map(line => line.text).join("\n")).join("\n");
+          try { await copy(text); announce("Fragmento de Overleaf copiado."); }
+          catch { announce("No se pudo copiar el fragmento de Overleaf."); }
+        });
+        const marked = button("Revisado", controls, () => {
+          if (!reviewed.delete(index)) reviewed.add(index);
+          marked.setAttribute("aria-pressed", String(reviewed.has(index)));
+          changed();
+        });
+        marked.setAttribute("aria-pressed", String(reviewed.has(index)));
+      });
+      changed();
+    }
+
+    return { load, pending: () => Boolean(active?.affectsLocal && active.reviewed.size < active.groups.length),
+      clear() { active = null; changed(); } };
+  }
+
   const intakeLabels = {
     unknown: "Este proyecto no se creó desde la aplicación",
     other: "Este proyecto pertenece a otro documento",
@@ -106,7 +255,7 @@
     conflict: "Hay cambios en los dos lados",
   };
 
-  function bindOverleafIntake(doc, { state, versions, importProject, announce, onCheck }) {
+  function bindOverleafIntake(doc, { state, versions, importProject, announce, onCheck, review }) {
     const root = doc.querySelector("#overleaf-intake");
     const input = doc.querySelector("#overleaf-intake-files");
     const status = doc.querySelector("#overleaf-intake-status");
@@ -184,6 +333,7 @@
         const sent = known.find(row => row.id === receipt?.versionId && row.documentId === local.documentId);
         const result = inspectOverleaf(project, local, receipt, sent?.state);
         paint(result, local);
+        review.load(result, local);
         if (check && result.kind !== "other" && (result.project || result.baselineTex !== undefined) && result.tex !== null) onCheck(result);
       } catch (error) {
         if (generation !== read) return;
@@ -193,11 +343,12 @@
     });
   }
 
-  function bindOverleafUpdate(doc, { get, prepare, revealTitle, sent, announce }) {
+  function bindOverleafUpdate(doc, { get, prepare, revealTitle, sent, announce, pendingReview }) {
     const button = doc.querySelector("#update-overleaf");
     const panel = doc.querySelector("#overleaf-update");
     const skip = doc.querySelector("#overleaf-skip-check");
     const warning = doc.querySelector("#overleaf-unchecked");
+    const pending = doc.querySelector("#overleaf-unreviewed");
     const download = doc.querySelector("#overleaf-download-package");
     const open = doc.querySelector("#overleaf-open-update");
     const steps = [...panel.querySelectorAll("[data-overleaf-step]")];
@@ -208,6 +359,7 @@
       const ready = checked || skip.checked;
       button.disabled = !project;
       warning.hidden = !skip.checked || checked;
+      pending.hidden = !pendingReview();
       download.disabled = !ready;
       const canOpen = downloaded && project && doc.defaultView.navigator.onLine;
       if (canOpen) open.href = project.url;
@@ -248,5 +400,5 @@
     return { paint, reset, checked() { checked = true; paint(); } };
   }
 
-  Object.assign(T, { overleafPackage, saveOverleafReceipt, readOverleafReceipt, readOverleafFiles, inspectOverleaf, bindOverleafUpdate, bindOverleafIntake });
+  Object.assign(T, { overleafPackage, saveOverleafReceipt, readOverleafReceipt, readOverleafFiles, inspectOverleaf, overleafReview, bindOverleafReview, bindOverleafUpdate, bindOverleafIntake });
 })(globalThis.TexNotes);

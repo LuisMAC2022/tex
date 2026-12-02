@@ -313,11 +313,12 @@
 - el arrastre desde Menú envuelve la selección en el primer argumento
 - un segundo dedo cancela el anillo antes de aplicar una acción
 
-## `tests/interfaz-overleaf.test.js` — 3 pruebas
+## `tests/interfaz-overleaf.test.js` — 4 pruebas
 
 - el vínculo válido se desactiva sin conexión y la descarga utiliza el nombre vinculado
 - el proyecto JSON y la recuperación conservan el vínculo propio de cada documento
 - resolver el conflicto de Overleaf conserva la otra copia como respaldo
+- revisar un cambio de Overleaf indica el bloque y permite volver a su tarjeta
 
 ## `tests/interfaz-paneles.test.js` — 3 pruebas
 
@@ -562,6 +563,12 @@
 - omitir un padre omite su descendencia y capturar una rama conserva opciones de imagen
 - una plantilla conserva el formato de una lista antigua hasta que se modifica el contenido
 
+## `tests/text-diff.test.js` — 3 pruebas
+
+- Myers conserva líneas repetidas y produce un camino mínimo con extremos vacíos y CRLF
+- las diferencias agrupan cambios cercanos y conservan tres líneas de contexto
+- el informe ubica por id los bloques movidos y distingue los borrados y el preámbulo
+
 ## `tests/text-insertion.test.js` — 2 pruebas
 
 - diffEdit calcula inserciones, borrados y reemplazos mínimos sin cambios ficticios
@@ -608,4 +615,4 @@ No usa `node:test`: es un script con 54 aserciones sobre `index.html` (doctype, 
 
 ---
 
-412 pruebas con `node:test` más la comprobación estructural.
+416 pruebas con `node:test` más la comprobación estructural.

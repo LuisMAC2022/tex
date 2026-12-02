@@ -108,3 +108,38 @@ for (const [device, keepLocal] of [[undefined, false], ["Pixel 7", true]]) {
     await p.locator("#version-list li").filter({ hasText: backup }).waitFor({ state: "attached" });
   });
 }
+
+test("revisar un cambio de Overleaf indica el bloque y permite volver a su tarjeta", { skip: omitir }, async t => {
+  const { pagina: p } = await sesionDePrueba(t);
+  await irAlPanel(p, "Exportar");
+  const bundle = await p.evaluate(url => {
+    const documentId = localStorage.getItem("tex-notes:active-document");
+    const snapshot = { documentId, metadata: { title: "Envío" }, overleaf: { url, file: "main.tex" },
+      blocks: [{ id: "b00000001", type: "text", title: "Demostración propia", content: "Frase enviada", children: [] }] };
+    const current = TexNotes.documentSnapshot(snapshot);
+    return TexNotes.overleafPackage(snapshot, TexNotes.generateLatex(current));
+  }, urlA);
+  await p.setInputFiles("#import-project", {
+    name: "notas.json", mimeType: "application/json", buffer: Buffer.from(bundle.files[1].text),
+  });
+  await irAlPanel(p, "Exportar");
+  await p.getByText(/Proyecto importado con respaldo/).waitFor();
+  await p.click("#overleaf-project > summary");
+  await p.click("#update-overleaf");
+  const chooser = p.waitForEvent("filechooser");
+  await p.click("#overleaf-check");
+  await (await chooser).setFiles([
+    { name: "notas.json", mimeType: "application/json", buffer: Buffer.from(bundle.files[1].text) },
+    { name: "main.tex", mimeType: "application/x-tex", buffer: Buffer.from(bundle.files[0].text.replace("Frase enviada", "Cambio externo")) },
+  ]);
+  const report = p.locator("#overleaf-report");
+  await report.getByText("Demostración propia · Texto").waitFor();
+  assert.match(await report.textContent(), /− Frase enviada/);
+  assert.match(await report.textContent(), /\+ Cambio externo/);
+  assert.equal(await p.locator("#overleaf-unreviewed").getAttribute("hidden"), null);
+  await report.getByRole("button", { name: "Revisado" }).click();
+  assert.notEqual(await p.locator("#overleaf-unreviewed").getAttribute("hidden"), null);
+  await report.getByRole("button", { name: "Ir al bloque" }).click();
+  assert.equal(await p.evaluate(() => document.activeElement.closest("article")?.dataset.blockId), "b00000001");
+  assert.match(await p.locator("#block-list article").textContent(), /Frase enviada/);
+});

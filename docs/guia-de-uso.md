@@ -131,6 +131,10 @@ En el teléfono, abre «Documento» y toca «Descargar .tex actualizado» en el 
    Si hay cambios en los dos lados, elige la copia que quieres usar.
    La otra queda en «Versiones». Puedes importar un documento distinto en el
    mismo panel.
+7. Si Overleaf tiene ediciones, abre «Informe de ediciones». Los signos
+   + y − indican líneas añadidas y quitadas. Desde el informe puedes ir a
+   la tarjeta del bloque o copiar el fragmento para revisarlo en la app.
+   Marca los grupos que hayas revisado antes de descargar otro paquete.
 
 El ejemplo usa los paquetes incluidos en Overleaf. Para compilar un documento
 con imágenes, sube también los archivos de imagen a las rutas indicadas en el editor.

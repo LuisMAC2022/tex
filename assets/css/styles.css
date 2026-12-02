@@ -925,3 +925,14 @@ body.writing-focus #workspace-export { display: none; }
 #overleaf-update li + li { margin-block-start: .85rem; }
 #overleaf-update li label { display: block; margin-block-start: .35rem; }
 #overleaf-update button { min-block-size: 44px; }
+
+#overleaf-report-groups section + section { border-block-start: 1px solid var(--border); }
+#overleaf-report-groups section { margin-block: var(--space-3); }
+.overleaf-diff { display: grid; gap: var(--space-2); }
+.overleaf-diff > div { min-inline-size: 0; }
+.overleaf-diff h6 { margin: 0; font-size: .9rem; }
+.overleaf-diff pre { margin: 0; padding: var(--space-2); overflow: auto; background: var(--background); }
+#overleaf-intake { width: min(100% - 2rem, 58rem); }
+@media (min-width: 44rem) {
+  .overleaf-diff { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -58,7 +58,7 @@
     return syncOnline;
   }
 
-  function bindOverleafExports(doc, { prepare, source, revealTitle, saveVersion, announce, state, versions, importProject }) {
+  function bindOverleafExports(doc, { prepare, source, revealTitle, saveVersion, announce, state, versions, importProject, goToBlock, focusTarget, copy }) {
     const button = doc.querySelector("#open-overleaf");
     const url = doc.querySelector("#overleaf-url");
     const file = doc.querySelector("#overleaf-file");
@@ -73,8 +73,15 @@
       return null;
     }
     const sent = bundle => saveVersion(bundle.snapshot, bundle.envio);
-    const update = T.bindOverleafUpdate(doc, { get, prepare: preparePackage, revealTitle, sent, announce });
-    T.bindOverleafIntake(doc, { state, versions, importProject, announce, onCheck: update.checked });
+    const review = T.bindOverleafReview(doc, doc.querySelector("#overleaf-intake"), {
+      state, goToBlock, copy, announce, changed: () => update.paint(),
+      goToMacros() {
+        doc.querySelector("#document-macros").open = true;
+        focusTarget(doc.querySelector("#macro-name"));
+      },
+    });
+    const update = T.bindOverleafUpdate(doc, { get, prepare: preparePackage, revealTitle, sent, announce, pendingReview: review.pending });
+    T.bindOverleafIntake(doc, { state, versions, importProject, announce, review, onCheck: update.checked });
 
     const syncOnline = bindOverleaf(button, preparePackage, announce, (online, offlineMessage) => {
       const project = get();
@@ -90,10 +97,11 @@
       update.paint();
     }, sent);
 
-    url.addEventListener("input", () => { update.reset(); syncOnline(); });
+    url.addEventListener("input", () => { review.clear(); update.reset(); syncOnline(); });
     function load(project) {
       url.value = project?.url || "";
       file.value = project?.file || "";
+      review.clear();
       update.reset();
       syncOnline();
     }

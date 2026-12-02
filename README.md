@@ -238,7 +238,10 @@ por documento fuera del estado editable.
 Traer de Overleaf lee el ZIP de fuentes o el par de archivos. El panel
 compara la copia editable y detecta ediciones del LaTeX por separado. Si
 hay dos copias con cambios, se conserva la elegida y se respalda la otra.
-El panel lista los archivos adicionales presentes en el ZIP.
+El panel lista los archivos adicionales presentes en el ZIP. El informe de
+ediciones compara líneas y ubica cada cambio en el bloque original cuando
+el recibo coincide con el LaTeX regenerado. Las correcciones se hacen en el
+editor.
 
 ## Comprobación previa a Overleaf
 

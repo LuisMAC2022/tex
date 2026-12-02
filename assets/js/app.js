@@ -277,6 +277,7 @@
   const overleaf = T.bindOverleafExports(document, {
     prepare: exportSnapshot, source: () => output.value, revealTitle: () => panels.focusTarget($("#note-title")),
     saveVersion: saveExportVersion, announce, state, versions: () => versionQueue.then(() => knownVersions), importProject,
+    goToBlock: id => focusById("edit", id), focusTarget: panels.focusTarget, copy: copyToClipboard,
   });
   $("#copy-code").addEventListener("click", async () => {
     const snapshot = exportSnapshot(); if (!snapshot) return;
@@ -1628,11 +1629,8 @@
       if (expected && snapshot.documentId === project.documentId && snapshot.overleaf) current.overleaf = snapshot.overleaf;
       const backup = optionsFor("respaldo", keepLocal ? "Copia de Overleaf" : "Antes de importar");
       const received = project.envio && optionsFor("exportación", "Recibido de Overleaf");
-      const rows=await store.update(all=>{
-        const history=T.mergeVersions(all,project.versions);
-        const backedUp=T.addVersion(history, keepLocal ? current : snapshot, backup, store.limit);
-        return keepLocal || !received ? backedUp : T.addVersion(backedUp,current,{ ...received, deduplicate: false },store.limit);
-      });
+      const rows = await store.update(all => T.projectImportRows(all, { project, current, snapshot, backup,
+        received, keepLocal, limit: store.limit }));
       let warnings = [];
       if (!keepLocal) {
         rememberChange(currentFocus,snapshot); loadVersionState(current,project.documentId,null);

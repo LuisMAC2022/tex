@@ -1039,3 +1039,22 @@ sin interfaz ni PDF, la revisión estructural y de sintaxis. La suite
 obligatoria local conserva los bloqueos de Chromium y pdfLaTeX. No se
 crearon decisiones ni invariantes en O2. El ZIP descargado desde Overleaf
 real, Android físico y TalkBack siguen pendientes de revisión manual.
+
+### O3 · Informe de ediciones de Overleaf
+
+O2 quedó validado en la [ejecución 46791190963](https://github.com/LuisMAC2022/tex/actions/runs/46791190963),
+incluidos los dos recorridos de respaldo en Chromium.
+
+El informe agrupa las diferencias por líneas con Myers y tres líneas de
+contexto. Cuando se reproduce la fuente enviada, cruza el mapa de líneas con
+los identificadores de los bloques y permite ir a su tarjeta. Muestra el
+preámbulo, los bloques eliminados y los casos con solo números de línea.
+Se pueden copiar fragmentos y marcar grupos revisados durante la sesión.
+La aplicación no incorpora las ediciones del LaTeX. El ancla de DEC-038
+registra esa regla.
+
+`app.js`: 87 702 → 87 619 bytes. Añadidas tres pruebas de Node y un recorrido
+de Chromium. Pasaron 322 pruebas locales de Node sin interfaz ni PDF, la
+comprobación estructural y la sintaxis. La suite completa local quedó
+pendiente por Chromium y pdfLaTeX. Overleaf real, Android físico y TalkBack
+siguen en la revisión manual.

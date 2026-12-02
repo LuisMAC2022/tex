@@ -341,7 +341,11 @@
                 <label><input id="overleaf-skip-check" type="checkbox"> Omitir comprobación</label>
                 <p id="overleaf-unchecked" role="status" hidden>Los archivos se reemplazarán sin comprobar si Overleaf tiene cambios.</p>
               </li>
-              <li><button id="overleaf-download-package" type="button" disabled>Descargar paquete</button> <span data-overleaf-step>Pendiente</span></li>
+              <li>
+                <button id="overleaf-download-package" type="button" disabled>Descargar paquete</button>
+                <span data-overleaf-step>Pendiente</span>
+                <p id="overleaf-unreviewed" role="status" hidden>Quedan ediciones de Overleaf por revisar.</p>
+              </li>
               <li>
                 <a id="overleaf-open-update" role="link" aria-disabled="true" target="_blank" rel="noopener">Abrir proyecto</a>
                 <span data-overleaf-step>Pendiente</span>
@@ -357,6 +361,11 @@
             <div id="overleaf-intake-details" hidden>
               <p id="overleaf-intake-target"></p>
               <p id="overleaf-intake-edits" hidden>Overleaf tiene ediciones</p>
+              <details id="overleaf-report" hidden>
+                <summary>Informe de ediciones</summary>
+                <p id="overleaf-report-note"></p>
+                <div id="overleaf-report-groups"></div>
+              </details>
               <div id="overleaf-intake-extra" hidden>
                 <h4>Otros archivos del proyecto de Overleaf</h4>
                 <ul></ul>
@@ -574,6 +583,7 @@
     <script src="assets/js/radial.js"></script>
     <script src="assets/js/versions.js"></script>
     <script src="assets/js/zip-reader.js"></script>
+    <script src="assets/js/text-diff.js"></script>
     <script src="assets/js/overleaf-sync.js"></script>
     <script src="assets/js/version-storage.js"></script>
     <script src="assets/js/selection-scope.js"></script>

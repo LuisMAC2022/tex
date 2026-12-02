@@ -187,3 +187,9 @@ En Android real, comprobar un aviso con TalkBack y copiar el informe con el tecl
    en Overleaf y elige el mismo ZIP. Comprueba que la app muestra el archivo
    principal y enumera las imágenes o archivos bibliográficos adicionales
    que tenga el proyecto.
+7. En Overleaf, edita una línea dentro de un bloque identificable y guarda.
+   Descarga la fuente como ZIP y úsalo en Comprobar Overleaf. Abre Informe de
+   ediciones y verifica el título del bloque, la línea quitada con − y la
+   añadida con +. Usa Ir al bloque y comprueba que el texto en la app se
+   conserva. Abre de nuevo el informe, marca Revisado y verifica que el aviso
+   del paso Descargar paquete desaparece.

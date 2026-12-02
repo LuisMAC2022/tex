@@ -237,13 +237,19 @@
     return !styles.length || win.confirm(["¿Importar este proyecto con archivos .sty?", ...styles].join("\n"));
   }
 
+  function projectImportRows(all, { project, current, snapshot, backup, received, keepLocal, limit }) {
+    const history = mergeVersions(all, project.versions);
+    const backedUp = addVersion(history, keepLocal ? current : snapshot, backup, limit);
+    return keepLocal || !received ? backedUp : addVersion(backedUp, current, { ...received, deduplicate: false }, limit);
+  }
+
   function projectImportMessage(keepLocal, skipped, warnings) {
     const message = keepLocal ? "Se conservó la copia local y se respaldó la de Overleaf." : "Proyecto importado con respaldo previo.";
     return message + (skipped.length ? " Versiones omitidas: " + skipped.join(", ") + "." : "") +
       (warnings.length ? " " + warnings.join(" ") : "");
   }
   Object.assign(T,{validDocumentId,documentSnapshot,sameDocument,historyEntry,rememberHistory,travelHistory,diffLines,diffDocuments,describeDiff,
-    newestFirst,pruneVersions,mergeVersions,addVersion,migrateSingleDraft,upgradeStoredVersions,validateProject,renderVersionList,versionStorageStatus,bindProjectImport,confirmProjectStyles,projectImportMessage});
+    newestFirst,pruneVersions,mergeVersions,addVersion,migrateSingleDraft,upgradeStoredVersions,validateProject,renderVersionList,versionStorageStatus,bindProjectImport,confirmProjectStyles,projectImportRows,projectImportMessage});
   const autosaveKey = "tex-notes:autosave:v1";
   T.session = {
     // Recibe la ventana: leer `localStorage` lanza si el sitio no tiene almacenamiento.
