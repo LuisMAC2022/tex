@@ -1156,3 +1156,4 @@ body.writing-focus #workspace-export { display: none; }
 #graphic-source textarea { font-family: var(--editor-font); }
 .graphic-svg { display: block; inline-size: 100%; max-inline-size: 38rem; }
 .block-list .graphic-svg { max-block-size: 9rem; }
+#graphic-plane-fields { grid-column: 1 / -1; min-inline-size: 0; margin: 0; }

@@ -203,7 +203,7 @@
 - el preámbulo emite la profundidad y el contador padre solo cuando se configuran
 - buildDocument ensambla partes y conserva el cuerpo literal
 
-## `tests/graphics.test.js` — 7 pruebas
+## `tests/graphics.test.js` — 11 pruebas
 
 - el bloque TikZ conserva código, bibliotecas, etiqueta y posición en el mapa
 - un gráfico no flota dentro de un teorema y comparte numeración con imágenes
@@ -212,6 +212,10 @@
 - el parser respeta precedencia, potencia asociativa, radianes y logaritmo natural
 - la geometría corta polos y no interpola al otro lado del dominio
 - las cinco plantillas producen geometría finita y TeX sin copiar la expresión
+- círculos: centro, radio y escala uniforme pasan a TikZ sin deformación
+- la superficie calcula ambos ejes, limita la malla y no une caras a través de un polo
+- la curva 3D valida tres expresiones en t y conserva la cámara al generar
+- el plano tangente pasa por f(x,y), respeta las parciales y se recorta en z
 
 ## `tests/identificadores.test.js` — 3 pruebas
 
@@ -300,11 +304,13 @@
 
 - editar permite guardar y volver a la misma tarjeta, y el menú táctil recibe el foco
 
-## `tests/interfaz-graficos.test.js` — 3 pruebas
+## `tests/interfaz-graficos.test.js` — 5 pruebas
 
 - TikZ libre: alta, advertencia y descarga con autorización
 - plantillas: SVG local, conversión confirmada y deshacer recuperan parámetros
 - plantillas en teléfono: un error no borra el borrador y una figura se puede reeditar
+- el teléfono reabre una superficie con cámara, malla y plano tangente
+- círculos muestran SVG circular y generan radio y relleno exactos
 
 ## `tests/interfaz-informe.test.js` — 2 pruebas
 
@@ -513,7 +519,7 @@
 - los avisos respetan comentarios y detectan referencias múltiples y rangos
 - el registro local reconoce diagnósticos y el mapa conserva la salida original
 
-## `tests/pdflatex.test.js` — 12 pruebas
+## `tests/pdflatex.test.js` — 13 pruebas
 
 - pdflatex compila los fragmentos radiales y el enlace en un documento
 - pdflatex confirma los números de cada destino tras dos compilaciones
@@ -527,6 +533,7 @@
 - pdflatex compila una tabla de verdad de tres variables
 - pdfLaTeX compila TikZ literal en raíz y anidado con dos etiquetas de figura
 - pdfLaTeX compila funciones, área, tangente, vectores y polígono con PGFPlots
+- pdfLaTeX compila círculos exactos, una superficie con cortes, malla y una curva 3D
 
 ## `tests/radial.test.js` — 6 pruebas
 
@@ -687,4 +694,4 @@ No usa `node:test`: es un script con 54 aserciones sobre `index.html` (doctype, 
 
 ---
 
-455 pruebas con `node:test` más la comprobación estructural.
+462 pruebas con `node:test` más la comprobación estructural.

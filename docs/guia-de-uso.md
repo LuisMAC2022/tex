@@ -761,10 +761,10 @@ si usas un eje o declaras una de sus bibliotecas. La comprobación previa
 indica lo que falta. El archivo normal y el proyecto de Overleaf conservan
 la figura; la descarga en modo seguro queda bloqueada.
 
-En «Modo de gráfico», también puedes elegir «Plantilla 2D». El selector
+En «Modo de gráfico», también puedes elegir «Plantilla». El selector
 «Plantilla de gráfico» ofrece funciones (una por línea, hasta cuatro), región
 hasta el eje x, tangente con pendiente explícita, vectores entre dos puntos
-y polígono. En «Límites y parámetros del gráfico» ajusta el encuadre y, según
+polígono, círculos, superficies y curvas paramétricas 3D. En «Límites y parámetros del gráfico» ajusta el encuadre y, según
 la plantilla, el intervalo o la tangente.
 
 Escribe multiplicaciones con `*`; `^` se agrupa de derecha a izquierda y
@@ -777,3 +777,6 @@ En «Código TikZ generado», usa «Copiar TikZ» para llevar el entorno a otro
 documento o «Convertir a TikZ libre» para editarlo directamente aquí. El
 cambio pide confirmación y se puede revertir con el historial de estructura.
 Pegar código libre no reconstruye los parámetros.
+
+Para ejemplos de círculos, superficies, planos tangentes y curvas 3D,
+consulta la [guía breve de gráficos TikZ](tikz/GUIA.md).

@@ -82,7 +82,7 @@ test("la geometría corta polos y no interpola al otro lado del dominio", () => 
 });
 
 test("las cinco plantillas producen geometría finita y TeX sin copiar la expresión", () => {
-  for (const preset of Object.keys(T.GRAPHIC_PRESETS)) {
+  for (const preset of ["plot2d","area","tangent","vectors","polygon"]) {
     const graph={schema:1,mode:"structured",preset};
     const {shapes,error}=T.resolveGraphicGeometry(graph);
     assert.equal(error,"",preset);
@@ -97,4 +97,59 @@ test("las cinco plantillas producen geometría finita y TeX sin copiar la expres
   assert.match(T.resolveGraphicGeometry({preset:"tangent",input:"x",slope:1001}).error,/pendiente/i);
   assert.match(T.resolveGraphicGeometry({preset:"area",interval:{min:-7,max:2}}).error,/intervalo/i);
   assert.match(T.resolveGraphicGeometry({preset:"vectors",input:"0,0;0,0"}).error,/distintos/);
+});
+
+test("círculos: centro, radio y escala uniforme pasan a TikZ sin deformación", () => {
+  const result=T.resolveGraphicGeometry({preset:"circles",input:"1,-2;0.75\n0,0;2",filled:true});
+  assert.equal(result.error,"");
+  assert.equal(result.equalAxes,true);
+  assert.equal(result.shapes[0].radius,.75);
+  assert.equal(result.shapes[0].filled,true);
+  const tex=T.graphicGeometryToLatex(result);
+  assert.match(tex,/axis equal image/);
+  assert.match(tex,/\(axis cs:1,-2\) circle\[radius=0\.75\]/);
+  for (const invalid of ["0,0;0","0,0;-1","0,0;Infinity","0,0;1];x"]) {
+    assert.notEqual(T.resolveGraphicGeometry({preset:"circles",input:invalid}).error,"");
+  }
+});
+
+test("la superficie calcula ambos ejes, limita la malla y no une caras a través de un polo", () => {
+  const flat=T.resolveGraphicGeometry({preset:"surface3d",input:"x+2*y",spatial:{zmin:-10,zmax:10,resolution:9}});
+  assert.equal(flat.error,"");
+  assert.equal(flat.spatial.faces.length,64);
+  assert.ok(flat.spatial.faces.flat().every(([x,y,z])=>z===x+2*y));
+  const pole=T.resolveGraphicGeometry({preset:"surface3d",input:"1/(x-.13)",spatial:{zmin:-50,zmax:50,resolution:17}});
+  assert.equal(pole.error,"");
+  assert.ok(pole.spatial.faces.every(face=>face.every(p=>p[0]<.13) || face.every(p=>p[0]>.13)));
+  const bounded=T.resolveGraphicGeometry({preset:"surface3d",input:"x-y",spatial:{resolution:1000}});
+  assert.equal(bounded.spatial.options.resolution,17);
+  assert.match(T.resolveGraphicGeometry({preset:"surface3d",input:"0",spatial:{azimuth:181}}).error,/azimut/i);
+  assert.throws(()=>T.parseGraphicExpression("y+x"));
+});
+
+test("la curva 3D valida tres expresiones en t y conserva la cámara al generar", () => {
+  const data={preset:"curve3d",input:"cos(t)\nsin(t)\nt/2",spatial:{tmin:0,tmax:4*Math.PI,azimuth:-42,elevation:12}};
+  const g=T.resolveGraphicGeometry(data);
+  assert.equal(g.error,"");
+  assert.equal(g.spatial.segments.length,1);
+  assert.equal(g.spatial.segments[0].length,193);
+  assert.ok(Math.abs(g.spatial.segments[0].at(-1)[2]-2*Math.PI)<1e-12);
+  assert.match(T.graphicGeometryToLatex(g),/view=\{-42\}\{12\}/);
+  assert.match(T.graphicGeometryToLatex(g),/\\addplot3/);
+  assert.match(T.resolveGraphicGeometry({...data,input:"x\n0\n0"}).error,/símbolo no admitido/);
+  assert.match(T.resolveGraphicGeometry({...data,spatial:{tmin:3,tmax:2}}).error,/intervalo de t/);
+  const clone=T.normalizeBlock({type:"graphic",graphic:{schema:1,mode:"structured",...data}});
+  assert.deepEqual(T.normalizeGraphic(clone.graphic),clone.graphic);
+});
+
+test("el plano tangente pasa por f(x,y), respeta las parciales y se recorta en z", () => {
+  const graph={preset:"surface3d",input:"(x^2-y^2)/3",spatial:{zmin:-2,zmax:2,
+    tangent:{x:1,y:0,dx:2/3,dy:0}}};
+  const geometry=T.resolveGraphicGeometry(graph);
+  assert.equal(geometry.error,"");
+  const {center,face}=geometry.spatial.plane;
+  assert.deepEqual(Array.from(center),[1,0,1/3]);
+  assert.ok(face.every(([x,,z])=>z>=-2 && z<=2 && Math.abs(z-(1/3+(x-1)*2/3))<1e-12));
+  assert.match(T.graphicGeometryToLatex(geometry),/fill=orange/);
+  assert.match(T.resolveGraphicGeometry({...graph,spatial:{...graph.spatial,tangent:{...graph.spatial.tangent,x:5}}}).error,/punto del plano tangente/);
 });

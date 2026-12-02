@@ -74,3 +74,52 @@ test("plantillas en teléfono: un error no borra el borrador y una figura se pue
   assert.equal(await p.inputValue("#graphic-preset"),"vectors");
   assert.equal(await p.inputValue("#block-content"),"0,0;3,2");
 });
+
+test("el teléfono reabre una superficie con cámara, malla y plano tangente", {skip: omitir}, async t => {
+  const {pagina:p}=await sesionDePrueba(t,"Pixel 7");
+  await p.setViewportSize({width:320,height:680});
+  await p.selectOption("#block-type","graphic");
+  await p.selectOption("#graphic-mode","structured");
+  await p.selectOption("#graphic-preset","surface3d");
+  await desplegar(p,"#graphic-parameters");
+  assert.equal(await p.locator("#graphic-tmin").isVisible(),false);
+  await p.fill("#graphic-azimuth","-42");
+  await p.fill("#graphic-elevation","50");
+  await p.selectOption("#graphic-resolution","9");
+  await p.selectOption("#graphic-display","mesh");
+  await p.selectOption("#graphic-palette","gray");
+  await p.check("#graphic-plane");
+  await p.fill("#graphic-plane-x","1");
+  await p.fill("#graphic-plane-dx","0.666667");
+  await p.click("#graphic-view");
+  await p.locator("#math-preview .graphic-svg-spatial polygon[fill='#f4a742']").waitFor({state:"visible"});
+  await desplegar(p,"#graphic-source");
+  await p.waitForFunction(()=>document.querySelector("#graphic-code").value.includes("view={-42}{50}"));
+  assert.match(await p.inputValue("#graphic-code"),/\\addplot3\[mesh/);
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
+  await p.tap("#thumb-add");
+  await p.tap("#tab-tree");
+  await p.getByRole("button",{name:/^Editar Gráfico TikZ/}).tap();
+  assert.equal(await p.inputValue("#graphic-preset"),"surface3d");
+  assert.equal(await p.inputValue("#graphic-azimuth"),"-42");
+  assert.equal(await p.inputValue("#graphic-resolution"),"9");
+  assert.equal(await p.inputValue("#graphic-palette"),"gray");
+  assert.equal(await p.locator("#graphic-plane").isChecked(),true);
+  assert.equal(await p.inputValue("#graphic-plane-x"),"1");
+});
+
+test("círculos muestran SVG circular y generan radio y relleno exactos", {skip: omitir}, async t => {
+  const {pagina:p}=await sesionDePrueba(t);
+  await p.selectOption("#block-type","graphic");
+  await p.selectOption("#graphic-mode","structured");
+  await p.selectOption("#graphic-preset","circles");
+  await p.fill("#block-content","0,0;1.25");
+  await desplegar(p,"#graphic-parameters");
+  await p.check("#graphic-filled");
+  const disk=p.locator("#math-preview circle[fill='#1d4ed8']");
+  await disk.waitFor({state:"visible"});
+  assert.ok(Number(await disk.getAttribute("r"))>0);
+  await desplegar(p,"#graphic-source");
+  await p.waitForFunction(()=>document.querySelector("#graphic-code").value.includes("radius=1.25"));
+  assert.match(await p.inputValue("#graphic-code"),/fill=blue,fill opacity=\.18/);
+});

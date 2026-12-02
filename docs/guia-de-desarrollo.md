@@ -684,3 +684,8 @@ PGFPlots recibe coordenadas numéricas; el texto de la expresión nunca se
 interpola en TeX. `graphics/svg.js` usa elementos SVG y atributos numéricos.
 El historial conserva por separado el texto y los parámetros del editor
 cuando se cambia de modo o se convierte a libre.
+
+Los círculos usan radio en coordenadas de datos y un eje de escala uniforme.
+`graphics/spatial.js` resuelve los gráficos 3D a partir de expresiones acotadas
+en x/y o t. El SVG proyecta la misma malla o los mismos tramos que PGFPlots
+recibe como coordenadas autocontenidas.

@@ -12,7 +12,13 @@
     const preview = $("#math-preview-panel"), viewButton = $("#graphic-view"), copyButton = $("#graphic-copy"), convertButton = $("#graphic-convert");
     const axes = Object.fromEntries(["xmin","xmax","ymin","ymax"].map(key => [key, $("#graphic-" + key)]));
     const extras = { area: [$("#graphic-area-min"),$("#graphic-area-max")], tangent: [$("#graphic-x0"),$("#graphic-slope")] };
+    const spatialNumbers = Object.fromEntries(["zmin","zmax","azimuth","elevation","tmin","tmax"].map(key => [key,$("#graphic-"+key)]));
+    const detail = $("#graphic-resolution"), displayMode = $("#graphic-display"), palette = $("#graphic-palette"), filled = $("#graphic-filled");
+    const plane=$("#graphic-plane"), planeFields=$("#graphic-plane-fields");
+    const partials=Object.fromEntries(["x","y","dx","dy"].map(key=>[key,$("#graphic-plane-"+key)]));
     let mode = "raw", preset = "plot2d";
+    const syncPlane=()=>{ planeFields.hidden=preset!=="surface3d" || !plane.checked; };
+    plane.addEventListener("change",syncPlane);
     for (const [id, {label}] of Object.entries(T.GRAPHIC_PRESETS)) {
       const option = doc.createElement("option");
       option.value = id; option.textContent = label; presetPicker.append(option);
@@ -23,6 +29,10 @@
       return T.normalizeGraphic({ schema: 1, mode, preset, input: field.value,
         viewport: Object.fromEntries(Object.entries(axes).map(([key, el]) => [key, number(el)])),
         interval: {min:number(extras.area[0]), max:number(extras.area[1])}, x0:number(extras.tangent[0]), slope:number(extras.tangent[1]),
+        spatial: { ...Object.fromEntries(Object.entries(spatialNumbers).map(([key, el])=>[key,number(el)])),
+          resolution:Number(detail.value), display:displayMode.value, palette:palette.value,
+          tangent:preset==="surface3d" && plane.checked ? Object.fromEntries(Object.entries(partials).map(([key,el])=>[key,number(el)])) : null },
+        filled:filled.checked,
         layout: { width: Number(width.value) / 100, align: align.value, placement: placement.value },
         libraries: { tikz: tikz.value, pgfplots: pgfplots.value }, usePgfplots: pgf.checked });
     }
@@ -35,7 +45,10 @@
       $("#graphic-preset-field").hidden = parameters.hidden = source.hidden = viewButton.hidden = !structured;
       $("#graphic-mode").setAttribute("aria-describedby", "graphic-instructions");
       pgf.disabled = structured;
-      for (const label of parameters.querySelectorAll("[data-graphic-param]")) label.hidden = label.dataset.graphicParam !== preset;
+      for (const label of parameters.querySelectorAll("[data-graphic-param]")) {
+        const owner = label.dataset.graphicParam;
+        label.hidden = owner === "spatial" ? !T.GRAPHIC_PRESETS[preset].spatial : owner !== preset;
+      }
       instruction.textContent = structured ? T.GRAPHIC_PRESETS[preset].hint : rawHint;
       if (structured) {
         for (const [key, element] of Object.entries(axes)) element.value = graph.viewport[key];
@@ -43,6 +56,13 @@
         extras.area[1].value = graph.interval?.max ?? 2;
         extras.tangent[0].value = graph.x0 ?? 1;
         extras.tangent[1].value = graph.slope ?? 2;
+        filled.checked = graph.filled === true;
+        const spatial = graph.spatial || T.normalizeSpatial();
+        for (const [key, el] of Object.entries(spatialNumbers)) el.value = spatial[key];
+        detail.value = spatial.resolution; displayMode.value = spatial.display; palette.value = spatial.palette;
+        plane.checked=Boolean(spatial.tangent);
+        for (const [key,el] of Object.entries(partials)) el.value=spatial.tangent?.[key] ?? 0;
+        syncPlane();
         if (setText) field.value = graph.input;
       } else source.open = false;
       width.value = Math.round(graph.layout.width * 100);
@@ -83,13 +103,13 @@
         const graph = read();
         if (!T.resolveGraphicGeometry(graph).error) {
           if (!convert()) modePicker.value = mode;
-        } else if (doc.defaultView.confirm("¿Cambiar a TikZ libre? El borrador 2D incompleto se conserva en Deshacer.")) {
+        } else if (doc.defaultView.confirm("¿Cambiar a TikZ libre? El borrador incompleto se conserva en Deshacer.")) {
           remember(graph);
           apply(T.normalizeGraphic({ ...graph, mode:"raw" }));
         } else modePicker.value = mode;
         return;
       }
-      if (field.value.trim() && !doc.defaultView.confirm("¿Reemplazar el borrador libre por una plantilla 2D? Puedes deshacer este cambio.")) {
+      if (field.value.trim() && !doc.defaultView.confirm("¿Reemplazar el borrador libre por una plantilla? Puedes deshacer este cambio.")) {
         modePicker.value = mode;
         return;
       }
@@ -104,7 +124,8 @@
         presetPicker.value = preset; return;
       }
       remember(graph);
-      apply(T.normalizeGraphic({ ...graph, preset:next, input:T.GRAPHIC_PRESETS[next].input }));
+      const { input, viewport } = T.GRAPHIC_PRESETS[next];
+      apply(T.normalizeGraphic({ ...graph, preset:next, input, viewport:viewport || graph.viewport }));
     });
     help.textContent = "TikZ: " + T.GRAPHIC_LIBRARIES.tikz.join(", ") + ". PGFPlots: " + T.GRAPHIC_LIBRARIES.pgfplots.join(", ") + ".";
     type.addEventListener("change", () => {

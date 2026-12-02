@@ -101,10 +101,11 @@
             <small id="proof-help" hidden>En Demostración, el título opcional sustituye al encabezado Demostración en el PDF.</small>
             <div id="graphic-editor" hidden>
               <div class="graphic-fields graphic-mode">
-                <div><label for="graphic-mode">Modo de gráfico</label><select id="graphic-mode"><option value="raw">TikZ libre</option><option value="structured">Plantilla 2D</option></select></div>
+                <div><label for="graphic-mode">Modo de gráfico</label><select id="graphic-mode"><option value="raw">TikZ libre</option><option value="structured">Plantilla</option></select></div>
                 <div id="graphic-preset-field" hidden><label for="graphic-preset">Plantilla de gráfico</label><select id="graphic-preset"></select></div>
               </div>
               <p id="graphic-instructions">En Contenido, escribe un entorno <code>tikzpicture</code> completo. Overleaf lo compila; el navegador no ejecuta el código.</p>
+              <p><a href="docs/tikz/GUIA.md" target="_blank" rel="noopener">Guía de gráficos TikZ</a></p>
               <button id="graphic-view" class="secondary" type="button" aria-controls="math-preview-panel" hidden>Ver gráfico</button>
               <details id="graphic-parameters" hidden>
                 <summary>Límites y parámetros del gráfico</summary>
@@ -117,6 +118,27 @@
                   <label data-graphic-param="area" hidden>Fin del área <input id="graphic-area-max" type="number" step="any" required></label>
                   <label data-graphic-param="tangent" hidden>Abscisa de tangencia <input id="graphic-x0" type="number" step="any" required></label>
                   <label data-graphic-param="tangent" hidden>Pendiente <input id="graphic-slope" type="number" step="any" required></label>
+                  <label data-graphic-param="circles" class="check-field" hidden><input id="graphic-filled" type="checkbox"> Rellenar círculos</label>
+                  <label data-graphic-param="spatial" hidden>z mínima <input id="graphic-zmin" type="number" min="-1000" max="1000" step="any"></label>
+                  <label data-graphic-param="spatial" hidden>z máxima <input id="graphic-zmax" type="number" min="-1000" max="1000" step="any"></label>
+                  <label data-graphic-param="spatial" hidden>Azimut (°) <input id="graphic-azimuth" type="number" min="-180" max="180" step="any"></label>
+                  <label data-graphic-param="spatial" hidden>Elevación (°) <input id="graphic-elevation" type="number" min="-90" max="90" step="any"></label>
+                  <label data-graphic-param="curve3d" hidden>t inicial <input id="graphic-tmin" type="number" min="-1000" max="1000" step="any"></label>
+                  <label data-graphic-param="curve3d" hidden>t final <input id="graphic-tmax" type="number" min="-1000" max="1000" step="any"></label>
+                  <label data-graphic-param="surface3d" hidden>Resolución de la malla <select id="graphic-resolution"><option value="9">9 × 9 · rápida</option><option value="17" selected>17 × 17 · media</option><option value="25">25 × 25 · fina</option></select></label>
+                  <label data-graphic-param="surface3d" hidden>Acabado <select id="graphic-display"><option value="surface">Superficie coloreada</option><option value="mesh">Malla</option></select></label>
+                  <label data-graphic-param="surface3d" hidden>Paleta de altura <select id="graphic-palette"><option value="ocean">Océano</option><option value="gray">Grises</option></select></label>
+                  <label data-graphic-param="surface3d" class="check-field" hidden><input id="graphic-plane" type="checkbox" aria-controls="graphic-plane-fields"> Mostrar plano tangente</label>
+                  <fieldset id="graphic-plane-fields" hidden>
+                    <legend>Plano tangente</legend>
+                    <small>Indica el punto y las dos derivadas parciales de la superficie.</small>
+                    <div class="graphic-fields">
+                      <label>x del punto <input id="graphic-plane-x" type="number" step="any"></label>
+                      <label>y del punto <input id="graphic-plane-y" type="number" step="any"></label>
+                      <label>Parcial en x <input id="graphic-plane-dx" type="number" step="any"></label>
+                      <label>Parcial en y <input id="graphic-plane-dy" type="number" step="any"></label>
+                    </div>
+                  </fieldset>
                 </div>
               </details>
               <details>
@@ -699,6 +721,7 @@
     <script src="assets/js/packages/log.js"></script>
     <script src="assets/js/table-model.js"></script>
     <script src="assets/js/graphics/expression.js"></script>
+    <script src="assets/js/graphics/spatial.js"></script>
     <script src="assets/js/graphics/geometry.js"></script>
     <script src="assets/js/graphics/model.js"></script>
     <script src="assets/js/block-tree.js"></script>

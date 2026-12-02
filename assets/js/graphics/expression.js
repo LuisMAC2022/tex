@@ -1,4 +1,4 @@
-/** Parser acotado de expresiones reales en una variable. No ejecuta código. */
+/** Parser acotado de expresiones reales con variables autorizadas. No ejecuta código. */
 (function (T) {
   "use strict";
   const functions = Object.freeze({
@@ -7,7 +7,7 @@
   });
   const constants = { pi: Math.PI, e: Math.E };
   const precedence = { "+": 10, "-": 10, "*": 20, "/": 20, "^": 30 };
-  function parseGraphicExpression(input) {
+  function parseGraphicExpression(input, variables = ["x"]) {
     if (typeof input !== "string" || input.length > 240) throw new Error("Usa una expresión de hasta 240 caracteres.");
     const source = input.trim(), tokens = [];
     const token = /\s*(?:(\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|([a-z]+)|([+*/^()-]))/y;
@@ -29,7 +29,7 @@
       const head = tokens[i++];
       let node;
       if (typeof head === "number") node = { kind: "number", value: head };
-      else if (head === "x") node = { kind: "x" };
+      else if (variables.includes(head)) node = { kind: "variable", name: head };
       else if (Object.hasOwn(constants, head)) node = { kind: "number", value: constants[head] };
       else if (head === "(") { node = parse(0, depth + 1); take(")"); }
       else if (head === "+" || head === "-") node = { kind: "unary", op: head, arg: parse(25, depth + 1) };
@@ -47,10 +47,10 @@
     return ast;
   }
 
-  function sampleGraphicExpression(ast, x) {
+  function sampleGraphicExpression(ast, x, y = NaN) {
     const breaks = [];
     function evaluate(node) {
-      if (node.kind === "x") return x;
+      if (node.kind === "variable") return node.name === "y" ? y : x;
       if (node.kind === "number") return node.value;
       if (node.kind === "unary") {
         const arg = evaluate(node.arg);

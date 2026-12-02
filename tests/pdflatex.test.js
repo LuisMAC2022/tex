@@ -199,10 +199,27 @@ test("pdfLaTeX compila TikZ literal en raíz y anidado con dos etiquetas de figu
 test("pdfLaTeX compila funciones, área, tangente, vectores y polígono con PGFPlots", {
   skip: optional.skip || (spawnSync("kpsewhich", ["pgfplots.sty"]).status !== 0 && "pgfplots.sty no está instalado"),
 }, async () => {
-  const blocks = Object.keys(T.GRAPHIC_PRESETS).map(preset=>({type:"graphic",title:preset,
+  const blocks = ["plot2d","area","tangent","vectors","polygon"].map(preset=>({type:"graphic",title:preset,
     content:"",label:"fig:"+preset,graphic:{schema:1,mode:"structured",preset}}));
   const packages = {rules:1,engine:"pdflatex",native:{},files:[],declared:
     ["tikz","pgfplots"].map(id=>({id,source:"ctan",enabled:true,options:[]}))};
   const aux = await compileTwice({metadata:{title:"Plantillas 2D"},blocks,packages});
   for (const [i,block] of blocks.entries()) assert.ok(aux.includes("\\newlabel{"+block.label+"}{{"+(i+1)+"}"), aux);
+});
+
+test("pdfLaTeX compila círculos exactos, una superficie con cortes, malla y una curva 3D", {
+  skip: optional.skip || (spawnSync("kpsewhich",["pgfplots.sty"]).status !== 0 && "pgfplots.sty no está instalado"),
+}, async () => {
+  const data=[
+    {preset:"circles",input:"0,0;1\n1,.5;.3",filled:true},
+    {preset:"surface3d",input:"1/(x-.13)",spatial:{zmin:-8,zmax:8,resolution:9}},
+    {preset:"surface3d",input:"x*y/3",spatial:{display:"mesh",palette:"gray",azimuth:-55,elevation:42,resolution:9,tangent:{x:1,y:1,dx:1/3,dy:1/3}}},
+    {preset:"curve3d",spatial:{azimuth:-15,elevation:55}},
+  ];
+  const blocks=data.map((g,i)=>({type:"graphic",title:"Gráfico "+(i+1),content:"",label:"fig:ampliado-"+(i+1),
+    graphic:{schema:1,mode:"structured",...g}}));
+  const packages={rules:1,engine:"pdflatex",native:{},files:[],declared:
+    ["tikz","pgfplots"].map(id=>({id,source:"ctan",enabled:true,options:[]}))};
+  const aux=await compileTwice({metadata:{title:"Geometría ampliada"},blocks,packages});
+  for (const [i,block] of blocks.entries()) assert.ok(aux.includes("\\newlabel{"+block.label+"}{{"+(i+1)+"}"),aux);
 });

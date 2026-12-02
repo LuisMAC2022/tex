@@ -43,3 +43,21 @@ Verificación final: 460 pruebas aprobadas, sin omisiones, con Chromium y
 pdfLaTeX en el entorno local; `check-site.mjs` y `npm run check:js` verdes.
 Se repitieron las pruebas de interfaz de gráficos y documentación después
 del último ajuste de salida de un borrador 2D incompleto.
+
+## Ampliación: círculos y gráficos cartesianos 3D
+
+Se añadieron círculos exactos en ambos destinos, superficies configurables
+por cámara, resolución y paleta, planos tangentes con parciales explícitas
+y curvas paramétricas. Los datos nuevos siguen el flujo de edición y
+exportación existente. La [guía breve](GUIA.md) incluye ejemplos y un
+ejercicio para extender el registro de plantillas.
+
+Se inspeccionó el PDF de una muestra con círculos rellenos, superficie de
+25 × 25 con plano y hélice. También hay casos automatizados para cortes,
+malla, referencias y restauración de controles en móvil. La vista 3D es
+aproximada; no se comprobó Overleaf conectado ni un teléfono físico.
+
+Verificación local: 467 pruebas aprobadas, sin omisiones, con Chromium
+y pdfLaTeX; validación estructural y comprobación de sintaxis aprobadas.
+La salida predeterminada de las cinco plantillas anteriores conserva sus
+bytes al compararla con la revisión anterior.
