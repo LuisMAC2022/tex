@@ -17,6 +17,21 @@
     }
     function editButtonId(path) { return `content-check-edit-${T.pathToKey(path)}`; }
 
+    function resultLink(path, label) {
+      const link = document.createElement("a");
+      link.className = "content-check-link";
+      link.href = path.length ? "#" + editButtonId(path) : "#document-references";
+      link.textContent = label;
+      link.addEventListener("click", event => {
+        event.preventDefault();
+        if (generatedBlocks !== deps.getState().blocks) return;
+        if (path.length) deps.focusAction("edit", path);
+        else deps.showReferencePanel();
+      });
+      return link;
+    }
+    const files = T.bindReferencedFiles(document, resultLink);
+
     deps.editorPreviewHooks.push((block, { parentPath }) => {
       const { blocks, macros, packages } = deps.getState();
       const savedBlock = T.blockAtPath(blocks, deps.editorTarget().editing);
@@ -50,16 +65,7 @@
       contentCheckBlocks.hidden = !total;
       for (const { path, issues } of checked) {
         const item = document.createElement("li");
-        const link = document.createElement("a");
-        link.className = "content-check-link";
-        link.href = path.length ? `#${editButtonId(path)}` : "#document-references";
-        link.textContent = path.length ? `Ir al bloque ${deps.describeBlock(null, path)}` : "Ir a referencias del documento";
-        link.addEventListener("click", (event) => {
-          event.preventDefault();
-          if (generatedBlocks !== deps.getState().blocks) return;
-          if (path.length) deps.focusAction("edit", path);
-          else deps.showReferencePanel();
-        });
+        const link = resultLink(path, path.length ? "Ir al bloque " + deps.describeBlock(null, path) : "Ir a referencias del documento");
         const details = document.createElement("ul");
         for (const issue of issues) {
           const detail = document.createElement("li");
@@ -80,6 +86,7 @@
         }
         contentCheckBlocks.append(item);
       }
+      files.render(documentState);
       resultContentCheck.hidden = false;
       if (total) document.defaultView.queueMicrotask(() => deps.announce(`Documento generado. ${found}.`));
     });
@@ -89,12 +96,14 @@
       if (generatedBlocks && generatedBlocks !== deps.getState().blocks) {
         resultContentCheck.hidden = true;
         generatedBlocks = null;
+        files.reset();
       }
     }).observe(deps.blockList, { childList: true });
     return function resetContentCheck() {
       badgedState = {};
       generatedBlocks = null;
       resultContentCheck.hidden = true;
+      files.reset();
     };
   };
 })(globalThis.TexNotes);

@@ -124,8 +124,11 @@ En el teléfono, abre «Documento» y toca «Descargar .tex actualizado» en el 
    cambios y subirlo al proyecto. Escribe el nombre en «Nombre del archivo .tex (opcional)»
    para reutilizarlo en cada descarga. Si lo dejas vacío, el nombre sale del título.
 
-El ejemplo usa los paquetes incluidos en Overleaf. Para compilar un documento
-con imágenes, sube también los archivos de imagen a las rutas indicadas en el editor.
+El ejemplo usa los paquetes incluidos en Overleaf.
+
+Al generar aparece «Archivos que debes subir a Overleaf» si el documento hace
+referencia a archivos externos. Cada ruta enlaza al bloque que la usa. Sube
+esos archivos al proyecto de Overleaf conservando las rutas de la lista.
 
 > Si el botón de copiar no funciona —pasa en algunos navegadores al abrir la página
 > con doble clic—, la aplicación selecciona el texto por ti y te avisa. Copia con

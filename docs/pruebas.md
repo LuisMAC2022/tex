@@ -222,6 +222,10 @@
 - cada acción del catálogo tiene un manejador en la página
 - el pulgar y el menú general anuncian qué historial deshacen
 
+## `tests/interfaz-archivos-referenciados.test.js` — 1 pruebas
+
+- al generar el ejemplo con una imagen aparecen las rutas y sus enlaces a la estructura
+
 ## `tests/interfaz-avisos-moviles.test.js` — 1 pruebas
 
 - añadir muestra la confirmación encima de la barra y actualiza el contador accesible
@@ -489,6 +493,13 @@
 - todos los fragmentos radiales pasan KaTeX en su contexto y la comprobación previa
 - el clic táctil posterior a soltar la barra se reconoce aun con detail cero y el teclado conserva el foco
 
+## `tests/referenced-files.test.js` — 4 pruebas
+
+- enumera imágenes de la raíz, un teorema y una lista en orden del árbol
+- detecta archivos en el contenido literal y omite los comentarios de LaTeX
+- conserva la primera referencia por ruta y devuelve la misma lista en cada llamada
+- las rutas de bloques de imagen coinciden con las que emite el generador
+
 ## `tests/references.test.js` — 8 pruebas
 
 - cada error bibliográfico identifica su campo y la clave se propone sin colisiones
@@ -598,4 +609,4 @@ No usa `node:test`: es un script con 54 aserciones sobre `index.html` (doctype, 
 
 ---
 
-405 pruebas con `node:test` más la comprobación estructural.
+410 pruebas con `node:test` más la comprobación estructural.

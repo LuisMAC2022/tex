@@ -80,6 +80,15 @@
     });
   }
 
+  // Conserva los índices para los avisos y distingue \% de un comentario.
+  function maskLatexComments(text, onComment) {
+    return text.replace(/\\[^\n]|%[^\n]*/g, (token, index) => {
+      if (token[0] !== "%") return token;
+      onComment?.(index);
+      return " ".repeat(token.length);
+    });
+  }
+
   function inspectBlock(block, depthContext = {}, { macros = [], packages, activePackages } = {}) {
     const type = TexNotes.blockType(block.type);
     // El contenido de una imagen es una ruta. Su campo ya comprueba ese formato.
@@ -107,10 +116,8 @@
 
     function inspectPart({ content: text, start, depth }) {
       if (depth > parentDepth) checkDepth(start, depth);
-      const uncommented = text.replace(/\\[^\n]|%[^\n]*/g, (token, index) => {
-        if (token[0] !== "%") return token;
+      const uncommented = maskLatexComments(text, index => {
         report(start + index, "comment", "El % comenta el resto de la línea. Escribe \\% si quieres imprimirlo.");
-        return " ".repeat(token.length);
       });
       const defined = new Set((Array.isArray(macros) ? macros : []).map(m => m.name));
       for (const command of uncommented.matchAll(/\\([A-Za-z]+)|\\[^\n]/g)) {
@@ -219,5 +226,5 @@
     return Array.from(results.values());
   }
 
-  Object.assign(TexNotes, { KATEX_ONLY, checkContent, checkBlock, checkDocument });
+  Object.assign(TexNotes, { KATEX_ONLY, checkContent, checkBlock, checkDocument, maskLatexComments });
 })(typeof globalThis !== "undefined" ? globalThis : this);
