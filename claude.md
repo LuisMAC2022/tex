@@ -1093,3 +1093,22 @@ portátil y Pixel 7 con Chromium local. La suite obligatoria local obtuvo
 canceló seis descargas de pruebas existentes y pdfLaTeX carece de su
 formato. Se comprobarán con la suite de GitHub. Overleaf real, Android
 físico y TalkBack siguen en la revisión manual.
+
+### T2 · Tablas de verdad
+
+T1 pasó Chromium y pdfLaTeX en la
+[ejecución 46795377057](https://github.com/LuisMAC2022/tex/actions/runs/46795377057).
+La prueba del PDF confirmó «tabla 1» con cleveref.
+
+El analizador admite variables con subíndice, constantes, negación y los
+cinco conectivos binarios. La tabla comienza con todo verdadero. El diálogo
+permite reordenar variables, incluir subfórmulas y usar V/F o 1/0. El bloque
+guarda las fórmulas y opciones. Regenerar solicita confirmación cuando
+se detectan celdas editadas.
+
+`app.js`: 87 304 → 87 182 bytes. Se añadieron cuatro pruebas de Node, tres
+recorridos de interfaz y una compilación de tres variables. Pasaron las
+334 pruebas locales de Node sin interfaz ni PDF. La verificación obligatoria
+local no dispone de los ejecutables configurados de Chromium y pdfLaTeX.
+No se añadieron decisiones ni invariantes. Overleaf real, Android físico
+y TalkBack siguen pendientes en la revisión manual.

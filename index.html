@@ -64,7 +64,7 @@
             <p id="tray-summary" class="block-target" hidden></p>
             <p class="field" id="native-type-field">
               <label for="block-type">Tipo de bloque</label>
-              <select id="block-type" name="blockType">
+              <span class="type-picker-controls"><select id="block-type" name="blockType">
                 <option value="text">Texto</option>
                 <option value="equation">Ecuación destacada</option>
                 <option value="math-inline">Expresión matemática en línea</option>
@@ -80,6 +80,8 @@
                 <option value="image">Imagen</option>
                 <option value="table">Tabla</option>
               </select>
+                <button id="open-truth-table" class="secondary" type="button" data-action-id="truth.open" aria-haspopup="dialog">Tabla de verdad</button>
+              </span>
             </p>
             <p class="field" id="native-title-field"><label for="block-title">Título del bloque (opcional)</label><input id="block-title" name="blockTitle" type="text"></p>
             <details id="label-fields" hidden>
@@ -103,6 +105,7 @@
                 </select>
                 <label><input type="checkbox" id="table-column-rule"> Separador antes de la columna</label>
                 <button id="table-menu" class="secondary" type="button" aria-haspopup="menu">Acciones de tabla</button>
+                <button id="table-regenerate" class="secondary" type="button" hidden>Regenerar</button>
               </div>
               <div id="table-toolbar" role="toolbar" aria-label="Acciones de tabla">
                 <button type="button" class="secondary" data-table-op="row-above">Fila arriba</button>
@@ -568,6 +571,23 @@
       <p id="app-status" class="status toast-visible" aria-live="polite" aria-atomic="true">Cargando editor…</p>
     </main>
     <footer><p>La vista previa orienta sobre modo matemático; la validación y compilación del documento se realizan en Overleaf.</p></footer>
+    <dialog id="truth-dialog" aria-labelledby="truth-heading">
+      <h2 id="truth-heading">Tabla de verdad</h2>
+      <p class="field"><label for="truth-formulas">Fórmulas, una por línea</label>
+        <textarea id="truth-formulas" rows="4" spellcheck="false" aria-describedby="truth-status"></textarea>
+      </p>
+      <fieldset>
+        <legend>Orden de variables</legend>
+        <ol id="truth-variable-order"></ol>
+      </fieldset>
+      <label><input id="truth-subformulas" type="checkbox"> Incluir subfórmulas</label>
+      <p class="field"><label for="truth-values">Valores</label>
+        <select id="truth-values"><option value="VF">V/F</option><option value="10">1/0</option></select>
+      </p>
+      <p id="truth-status" role="status"></p>
+      <button id="truth-create" type="button" disabled>Crear tabla</button>
+      <button type="button" data-close>Cerrar</button>
+    </dialog>
     <dialog id="table-size" aria-labelledby="table-size-heading">
       <h2 id="table-size-heading">Tamaño de la tabla</h2>
       <div class="table-size-fields">
@@ -664,6 +684,7 @@
   <script src="assets/js/move-dialog.js"></script>
     <script src="assets/js/packages/manager.js"></script>
   <script src="assets/js/table-editor.js"></script>
+  <script src="assets/js/truth-table.js"></script>
   <script src="assets/js/app.js"></script>
   <script src="assets/js/desktop-frame.js"></script>
     <script src="assets/js/desktop-editor.js"></script>

@@ -1004,3 +1004,19 @@ body.writing-focus #workspace-export { display: none; }
 @media (max-width: 47.99rem), (pointer: coarse) {
   #table-toolbar { display: none; }
 }
+
+.type-picker-controls { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.type-picker-controls select { flex: 1; }
+#truth-dialog {
+  width: min(100% - 2rem, 34rem);
+  max-block-size: calc(100dvh - 2rem);
+  overflow: auto;
+  color: var(--text);
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: .5rem;
+}
+#truth-dialog::backdrop { background: var(--background); opacity: .75; }
+#truth-variable-order { margin: 0; }
+#truth-variable-order li + li { margin-block-start: var(--space-2); }
+#truth-variable-order button { margin-inline-start: var(--space-2); min-width: 44px; }

@@ -18,7 +18,7 @@
     header: (table, r, c) => [{ ...table, header: !table.header }, r, c],
   };
 
-  function createTableEditor(document, { field, type, preview, announce, remember, changed, openMenu, selectType }) {
+  function createTableEditor(document, { field, type, preview, announce, remember, changed, openMenu, selectType, openTruth }) {
     const panel = document.querySelector("#table-editor");
     const grid = document.querySelector("#table-grid");
     const rules = document.querySelector("#table-rules");
@@ -26,6 +26,7 @@
     const heading = document.querySelector("#table-cell-label");
     const fieldLabel = document.querySelector('label[for="block-content"]');
     const menu = document.querySelector("#table-menu");
+    const regenerate = document.querySelector("#table-regenerate");
     const dialog = document.querySelector("#table-size");
     const rowCount = dialog.querySelector("#table-row-count");
     const columnCount = dialog.querySelector("#table-column-count");
@@ -66,6 +67,7 @@
       grid.dataset.rules = table.rules;
       grid.replaceChildren(body);
       rules.value = table.rules;
+      regenerate.hidden = !table.truth;
       panel.querySelector('[data-table-op="header"]').setAttribute("aria-pressed", String(table.header));
       panel.querySelector('[data-table-op="delete-row"]').disabled = table.rows.length === 1;
       panel.querySelector('[data-table-op="delete-column"]').disabled = table.columns.length === 1;
@@ -240,6 +242,7 @@
       changed();
     });
     panel.querySelector("#table-toolbar").addEventListener("click", event => useAction(event.target.closest("[data-table-op]")?.dataset.tableOp));
+    regenerate.addEventListener("click", () => openTruth(snapshot().table));
     menu.addEventListener("click", event => openMenu(menu, !T.isPointerClick(event)));
 
     function renderPreview(container, block) {

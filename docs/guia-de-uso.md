@@ -579,6 +579,21 @@ el estilo y «Encabezado» para marcar la primera fila. El título del bloque
 se imprime como pie arriba de la tabla. Puedes referir la tabla desde otro
 bloque, igual que una figura.
 
+### Tablas de verdad
+
+Abre «Tabla de verdad» en el menú de tipos o escribe **/verdad** en el
+campo vacío. Escribe una fórmula por línea. Puedes usar letras como p y q,
+subíndices, paréntesis y conectivos como ∧ o el comando `\land`.
+
+Reordena las variables con las flechas y elige V/F o 1/0. La primera fila
+de valores tiene todas las variables verdaderas. Si activas «Incluir subfórmulas»,
+la tabla muestra sus resultados en orden de evaluación. Puedes usar hasta
+cinco variables.
+
+Pulsa «Crear tabla» para llevar el resultado al editor de celdas. Desde
+«Regenerar» puedes volver a editar las fórmulas y opciones. La app pide
+confirmación si cambiaste celdas a mano.
+
 ## Etiquetas y referencias cruzadas
 
 En el anillo de texto, **Referir** abre el selector de bloques. También puedes

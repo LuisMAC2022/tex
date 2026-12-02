@@ -52,6 +52,7 @@
       "write.scope": d.toggleScope,
       "write.symbols": args => d.toggleSymbols(args.keyboard),
       "write.list": () => T.blockType($("#block-type").value)?.kind === "list" ? d.shiftListSelection(1) : d.putSnippet("\\begin{itemize}\n\\item #1\n\\end{itemize}#0"),
+      "truth.open": () => d.openTruth(),
       "reference.open": ({ value }) => d.openReferencePicker(value),
       "write.title": d.blockForm.showTitle,
       "edit.undo": () => textHistory("undo", "Cambio de texto deshecho."),

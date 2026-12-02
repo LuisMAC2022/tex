@@ -218,3 +218,13 @@ En Android real, comprobar un aviso con TalkBack y copiar el informe con el tecl
 3. Guarda dos tablas, una con reglas horizontales y otra de rejilla. Refiere
    una de ellas desde otro bloque. Compila el documento en Overleaf y comprueba
    los bordes, el pie superior y la referencia.
+
+## Tablas de verdad en Android
+
+1. Abre Tabla de verdad en el menú de tipos. Escribe una fórmula por línea,
+   reordena las variables y selecciona Incluir subfórmulas. Con TalkBack,
+   verifica el anuncio del nuevo orden y del número de filas.
+2. Genera la tabla, cambia una celda y pulsa Regenerar. Cancela el reemplazo
+   y comprueba que la edición se conserva. Repite y confirma el reemplazo.
+3. Compila una tabla de tres variables en Overleaf. Comprueba los
+   encabezados y el separador antes de la primera fórmula.

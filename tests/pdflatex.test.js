@@ -7,6 +7,7 @@ import { spawnSync } from "node:child_process";
 import { T, fragmentBlocks } from "./radial-fixtures.mjs";
 
 import { nestedSection } from "./example-state.mjs";
+import { loadTexNotes } from "./load-app.mjs";
 
 const available = spawnSync("pdflatex", ["--version"], { encoding: "utf8" });
 test("pdflatex compila los fragmentos radiales y el enlace en un documento", { skip: available.error?.code === "ENOENT" && "pdflatex no está instalado" }, async () => {
@@ -170,4 +171,13 @@ test("pdflatex compila tablas booktabs y de rejilla y cleveref imprime tabla 1",
   assert.match(text, /tabla\s+1/i);
   assert.match(text, /Resultados/);
   assert.match(text, /Rejilla/);
+});
+
+test("pdflatex compila una tabla de verdad de tres variables", optionalPdfText, async () => {
+  const truth = await loadTexNotes(["block-types.js", "block-tree.js", "truth-table.js"]);
+  const table = truth.createTruthTable({ formulas: ["p \\land (q \\to r)"], subformulas: true });
+  const text = await compileTwice({ metadata: { title: "Lógica" },
+    blocks: [{ type: "table", title: "Tabla de verdad", table }] }, {}, pdfText);
+  assert.match(text, /Tabla de verdad/);
+  assert.match(text, /V\s+V\s+V\s+V\s+V/);
 });

@@ -64,7 +64,7 @@
     ] },
     { context: "global", slices: [
       { id: "new", label: "Nuevo bloque", icon: "+", action: { type: "blockTypes",
-        ids: ["text","equation","math-inline","definition","theorem","proof","example"] } },
+        ids: ["text","equation","math-inline","definition","theorem","proof"], truthTable: true } },
       command("undo", "Deshacer", "↶", "structure.undo"),
       command("redo", "Rehacer", "↷", "structure.redo"),
       submenu("goto", "Ir a…", "↗", [

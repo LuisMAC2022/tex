@@ -22,6 +22,7 @@
     action("edit.redo", "Rehacer texto", "↷", editor, { shortLabel: "Rehacer" }),
     action("structure.undo", "Deshacer cambio de estructura", "↶", global, { shortLabel: "Deshacer" }),
     action("structure.redo", "Rehacer cambio de estructura", "↷", global, { shortLabel: "Rehacer" }),
+    action("truth.open", "Tabla de verdad", "⊤", [...editor, "global"]),
     action("table.row-above", "Fila arriba", "↑", ["table"], { enabled: c => (c.rows ?? 0) < T.TABLE_MAX_ROWS }),
     action("table.row-below", "Fila abajo", "↓", ["table"], { enabled: c => (c.rows ?? 0) < T.TABLE_MAX_ROWS }),
     action("table.column-left", "Columna a la izquierda", "←", ["table"], { enabled: c => (c.columns ?? 0) < T.TABLE_MAX_COLUMNS }),

@@ -85,6 +85,7 @@
     if (!equal(before.columns, after.columns)) changes.push("Alineación o separadores de columnas.");
     if (before.header !== after.header) changes.push(after.header ? "Encabezado activado." : "Encabezado desactivado.");
     if (before.rules !== after.rules) changes.push("Bordes: " + before.rules + " → " + after.rules);
+    if (!equal(before.truth, after.truth)) changes.push("Fórmulas u opciones de la tabla de verdad.");
     if (before.placement !== after.placement) changes.push("Colocación: " + before.placement + " → " + after.placement);
     after.rows.forEach((row, r) => row.forEach((cell, c) => {
       const previous = before.rows[r]?.[c] || "";
@@ -151,6 +152,10 @@
     const record=versionRecord(id,data.documentId,new Date(time).toISOString(),options.label||"",options.origin,data);
     return pruneVersions(mergeVersions(rows,[record]),limit);
   }
+  function versionOptions(origin, label = "") {
+    return { origin, label, createdAt: new Date().toISOString(), id: T.newId("v") + T.newId("") };
+  }
+
   function migrateSingleDraft(rows, raw, options) {
     const id="borrador-guardado-migrado";
     const prior=rows.find(v=>v.id===id);
@@ -236,6 +241,20 @@
     }
   }
 
+  function bindProjectExport(doc, { state, portableConfig, withVersions, versionStatus, reportStorage }) {
+    doc.querySelector("#export-project").addEventListener("click",()=>{
+      const snapshot=state(), config=doc.querySelector("#project-config").checked ? JSON.parse(JSON.stringify(portableConfig())) : null;
+      withVersions(async store=>{
+        let versions=[], warning="";
+        try { versions=T.upgradeStoredVersions((await store.read()).filter(v=>v.documentId===snapshot.documentId)); }
+        catch { warning=" No se pudieron incluir las versiones almacenadas."; }
+        T.downloadProject({kind:"notas-latex-proyecto",version:1,exportedAt:new Date().toISOString(),documentId:snapshot.documentId,
+          current:T.documentSnapshot(snapshot),versions,...(config?{config}:{})});
+        versionStatus("Proyecto exportado."+warning); void reportStorage(store,true);
+      });
+    });
+  }
+
   function bindProjectImport(field, apply, status) {
     field.addEventListener("change", async () => {
       const file = field.files[0];
@@ -268,7 +287,7 @@
       (warnings.length ? " " + warnings.join(" ") : "");
   }
   Object.assign(T,{validDocumentId,documentSnapshot,sameDocument,historyEntry,rememberHistory,travelHistory,diffLines,diffDocuments,describeDiff,
-    newestFirst,pruneVersions,mergeVersions,addVersion,migrateSingleDraft,upgradeStoredVersions,validateProject,renderVersionList,versionStorageStatus,bindProjectImport,confirmProjectStyles,projectImportRows,projectImportMessage});
+    newestFirst,pruneVersions,mergeVersions,addVersion,versionOptions,migrateSingleDraft,upgradeStoredVersions,validateProject,renderVersionList,versionStorageStatus,bindProjectExport,bindProjectImport,confirmProjectStyles,projectImportRows,projectImportMessage});
   const autosaveKey = "tex-notes:autosave:v1";
   T.session = {
     // Recibe la ventana: leer `localStorage` lanza si el sitio no tiene almacenamiento.

@@ -288,7 +288,9 @@ la generación y los avisos de celda. Desde el esquema v10, las tablas se
 sanean al leer, duplicar, pegar o recuperar una versión. El editor de tabla
 reutiliza el área de contenido para la celda seleccionada y pasa los cambios
 de estructura por el historial. `table-editor.js` conecta la cuadrícula,
-el selector de tamaño y las acciones.
+el selector de tamaño y las acciones. `truth-table.js` analiza
+las fórmulas proposicionales y genera celdas en el mismo formato. Guarda
+la fuente en `block.table.truth`.
 
 
 Es el cambio más probable, y tiene **cinco** pasos, no dos. Los pasos 3 y 4 no se

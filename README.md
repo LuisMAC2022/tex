@@ -233,6 +233,10 @@ raíz o dentro de texto pueden flotar. Dentro de listas o teoremas se centran
 en su posición y avanzan el contador cuando tienen etiqueta. Los pies y las
 referencias inteligentes emplean el nombre «Tabla».
 
+Las tablas de verdad se generan a partir de fórmulas proposicionales. Cada
+tabla conserva las fórmulas, el orden de variables, el formato de valores
+y la opción de incluir subfórmulas para regenerar sus celdas.
+
 ## Paquete de Overleaf
 
 El proyecto nuevo recibe el archivo LaTeX elegido en el vínculo, o `main.tex`,

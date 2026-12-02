@@ -1068,6 +1068,7 @@
     if (!T.isApplyingFieldEdit() && !event.isComposing && event.inputType === "insertText" && event.data === "/" && !blockContent.value) slashSession = true;
   });
   function applySlashChoice(entry) {
+    if (entry.kind === "truth") { openTruth(); return; }
     if (entry.kind === "picker") { referencePicker.open("blocks", entry.start, entry.end); return; }
     if (entry.kind === "template") {
       const target = editorTarget();
@@ -1375,6 +1376,7 @@
 
   const tableEditor = T.createTableEditor(document, {
     field: blockContent, type: $("#block-type"), preview: fillMathPreview, announce, selectType: selectBlockType,
+    openTruth: table => openTruth(table),
     changed() { renderEditorPreview(); scheduleSessionSave(); },
     openMenu: (button, keyboard) => radial.openAtButton(button, { source: "table" }, keyboard),
     remember: table => rememberChange(focusId(), state(), { ...T.fieldSnapshot(blockContent), stamp: referenceStamp(),
@@ -1382,6 +1384,14 @@
   });
   blockFieldHooks.push(tableEditor);
   previewRenderers.set("table", tableEditor.renderPreview);
+  const openTruth = T.createTruthDialog(document, { announce, apply(table, original) {
+    if (original) { tableEditor.replace(table, 0, 0); return; }
+    const { editing, parent } = editorTarget();
+    loadBlockEditor({ type: "table", title: "", content: "", table }, []);
+    setEditorTarget({ parent: editing.length ? editing.slice(0, -1) : parent });
+    focusBlockContent(); saveSession();
+  } });
+  $("#open-truth-table").addEventListener("click", () => T.runAction("truth.open"));
   const referenceStamp = () => JSON.stringify([documentId, editorTarget(), $("#block-type").value]);
   const referencePicker = T.createReferencePicker(document, {
     state, field: blockContent, stamp: referenceStamp, blockType: () => $("#block-type").value,
@@ -1411,7 +1421,7 @@
   });
 
   T.registerActionHandlers(T.createActionBindings(document, {
-    radial, tableAction: tableEditor.useAction, openReferencePicker: referencePicker.open, openPackages: from => packageManager.open("", from), openMove, saveBlockTemplate, pasteBlock, handleBlockAction, editorTarget, getBlock: path => T.blockAtPath(blocks, path), announce, describeBlock,
+    radial, openTruth, tableAction: tableEditor.useAction, openReferencePicker: referencePicker.open, openPackages: from => packageManager.open("", from), openMove, saveBlockTemplate, pasteBlock, handleBlockAction, editorTarget, getBlock: path => T.blockAtPath(blocks, path), announce, describeBlock,
     closeAssistMenu, closeSymbolSheet, commitBlock, thumbStep, toggleScope, toggleSymbols,
     shiftListSelection, putSnippet: putRadialSnippet, travelStructure, resetBlockEditor, selectBlockType,
     focusBlockContent, blockForm, goTo, openSymbolSearch, selectSymbolCategory,
@@ -1528,7 +1538,7 @@
   const storageReady = T.openVersionStore(global);
   const versionStatus = message => { $("#version-status").textContent=message; };
   const reportStorage = T.versionStorageStatus($("#storage-status"));
-  const optionsFor=(origin,label="")=>({origin,label,createdAt:new Date().toISOString(),id:T.newId("v")+T.newId("")});
+  const optionsFor = T.versionOptions;
   function paintVersions(rows) {
     knownVersions=rows;
     T.renderVersionList($("#version-list"), rows, documentId);
@@ -1594,17 +1604,7 @@
       if (!restored) $("#save-version").focus();
     },op==="restore");
   });
-  $("#export-project").addEventListener("click",()=>{
-    const snapshot=state(), config=$("#project-config").checked ? JSON.parse(JSON.stringify(portableConfig())) : null;
-    withVersions(async store=>{
-      let versions=[], warning="";
-      try { versions=T.upgradeStoredVersions((await store.read()).filter(v=>v.documentId===snapshot.documentId)); }
-      catch { warning=" No se pudieron incluir las versiones almacenadas."; }
-      T.downloadProject({kind:"notas-latex-proyecto",version:1,exportedAt:new Date().toISOString(),documentId:snapshot.documentId,
-        current:T.documentSnapshot(snapshot),versions,...(config?{config}:{})});
-      versionStatus("Proyecto exportado."+warning); void reportStorage(store,true);
-    });
-  });
+  T.bindProjectExport(document, { state, portableConfig, withVersions, versionStatus, reportStorage });
   T.bindProjectImport($("#import-project"), importProject, versionStatus);
   async function importProject(project, skipped, { expected, keepLocal = false } = {}) {
     if (!T.confirmProjectStyles(project, global)) return false;

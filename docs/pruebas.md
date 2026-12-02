@@ -350,6 +350,11 @@
 
 - el selector vuelve al cursor e inserta y deshace la etiqueta con la referencia
 
+## `tests/interfaz-tabla-verdad.test.js` — 2 pruebas
+
+- la tabla de verdad respeta el orden y pide confirmar la regeneración
+- el menú de tipos del teléfono abre la tabla de verdad
+
 ## `tests/interfaz-tablas.test.js` — 1 pruebas
 
 - crear una tabla, editar y pegar celdas, deshacer y referir el bloque
@@ -481,7 +486,7 @@
 - los avisos respetan comentarios y detectan referencias múltiples y rangos
 - el registro local reconoce diagnósticos y el mapa conserva la salida original
 
-## `tests/pdflatex.test.js` — 9 pruebas
+## `tests/pdflatex.test.js` — 10 pruebas
 
 - pdflatex compila los fragmentos radiales y el enlace en un documento
 - pdflatex confirma los números de cada destino tras dos compilaciones
@@ -492,6 +497,7 @@
 - pdflatex compila referencias múltiples y rangos en español con hyperref
 - pdflatex incluye un estilo incrustado y compila su comando
 - pdflatex compila tablas booktabs y de rejilla y cleveref imprime tabla 1
+- pdflatex compila una tabla de verdad de tres variables
 
 ## `tests/radial.test.js` — 6 pruebas
 
@@ -602,6 +608,13 @@
 - la lista abierta tiene prioridad sobre el alcance y el cursor
 - el arrastre cuenta pasos completos con signo cada 28 píxeles
 
+## `tests/truth-table.test.js` — 4 pruebas
+
+- las fórmulas respetan precedencia, implicación por la derecha y equivalencias conocidas
+- el analizador reconoce las grafías de los conectivos y localiza los errores
+- la tabla de p y q enumera primero todo verdadero y conserva la fuente en el borrador
+- las subfórmulas siguen la evaluación y la tabla respeta el orden y los límites
+
 ## `tests/version-storage.test.js` — 8 pruebas
 
 - al recuperar en IndexedDB se unen los identificadores y prevalece la versión que ya estaba allí
@@ -638,4 +651,4 @@ No usa `node:test`: es un script con 54 aserciones sobre `index.html` (doctype, 
 
 ---
 
-427 pruebas con `node:test` más la comprobación estructural.
+434 pruebas con `node:test` más la comprobación estructural.

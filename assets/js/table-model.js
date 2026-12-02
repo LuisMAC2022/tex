@@ -30,6 +30,13 @@
     table.header = raw.header !== false;
     table.rules = tableRules.includes(raw.rules) ? raw.rules : table.rules;
     table.placement = typeof raw.placement === "string" && /^!?[htbp]{1,4}$/.test(raw.placement) ? raw.placement : table.placement;
+    const truth = raw.truth;
+    if (Array.isArray(truth?.formulas) && truth.formulas.length && truth.formulas.length <= TABLE_MAX_COLUMNS &&
+      truth.formulas.every(source => typeof source === "string" && source.trim()) &&
+      Array.isArray(truth.variables) && truth.variables.length <= 5 && truth.variables.every(name => typeof name === "string")) {
+      table.truth = { formulas: [...truth.formulas], variables: [...new Set(truth.variables)],
+        values: truth.values === "10" ? "10" : "VF", subformulas: truth.subformulas === true };
+    }
     return table;
   }
 
