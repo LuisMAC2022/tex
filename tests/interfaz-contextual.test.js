@@ -1,6 +1,6 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
-import { cerrar, desplegar, foco, omitir, sesionDePrueba } from "./navegador.mjs";
+import { cerrar, desplegar, omitir, sesionDePrueba } from "./navegador.mjs";
 
 after(cerrar);
 
@@ -28,13 +28,14 @@ test("la barra de escritura mantiene visibles los tres modos y colorea solo los 
   await p.fill("#structure-search", "integral");
 });
 
-test("Exportar muestra la descarga antes que el código y las copias de proyecto", {skip: omitir}, async t => {
+test("Exportar conserva código y copias sin mostrar los comandos hasta abrir la paleta", {skip: omitir}, async t => {
   const {pagina:p} = await sesionDePrueba(t);
   await p.getByRole("tab", {name:"Documento", exact:true}).click();
   await p.fill("#note-title", "Apuntes");
   await p.getByRole("tab", {name:"Exportar", exact:true}).click();
-  assert.ok(await p.locator("#download-tex").isVisible());
-  assert.ok(await p.locator("#open-overleaf").isVisible());
+  assert.ok(await p.locator("#open-export-palette").isVisible());
+  assert.ok(await p.locator("#download-tex").isHidden());
+  assert.ok(await p.locator("#open-overleaf").isHidden());
   assert.equal(await p.locator("#latex-output").isVisible(), false);
   assert.equal(await p.locator("#save-version").isVisible(), false);
   await desplegar(p, "#export-options");

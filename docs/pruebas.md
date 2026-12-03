@@ -240,6 +240,15 @@
 
 - al generar el ejemplo con una imagen aparecen las rutas y sus enlaces a la estructura
 
+## `tests/interfaz-atajos-exportacion.test.js` — 6 pruebas
+
+- la paleta filtra, conserva los nombres accesibles y devuelve el foco al cerrar
+- descargar y copiar por teclado o clic producen los mismos bytes sin alterar el borrador
+- los atajos ceden ante modales, símbolos, anillo, un evento consumido o un botón desactivado
+- los atajos con Opción en Mac reutilizan el envío de Overleaf y la descarga segura
+- en 320 px las pistas no ocupan espacio y Generar documento conserva su pista
+- la exportación con el editor activo lleva al título si falta
+
 ## `tests/interfaz-avisos-moviles.test.js` — 1 pruebas
 
 - añadir muestra la confirmación encima de la barra y actualiza el contador accesible
@@ -263,7 +272,7 @@
 ## `tests/interfaz-contextual.test.js` — 3 pruebas
 
 - la barra de escritura mantiene visibles los tres modos y colorea solo los activos
-- Exportar muestra la descarga antes que el código y las copias de proyecto
+- Exportar conserva código y copias sin mostrar los comandos hasta abrir la paleta
 - la barra táctil muestra el cursor al escribir y devuelve Añadir al formulario si queda inactiva
 
 ## `tests/interfaz-editor.test.js` — 3 pruebas
@@ -577,7 +586,7 @@
 - la prosa española y text dentro de matemáticas usan palabras y oraciones
 - reducir recupera exactamente una selección hacia atrás y respeta extremos y grafemas
 
-## `tests/shortcuts.test.js` — 9 pruebas
+## `tests/shortcuts.test.js` — 10 pruebas
 
 - los atajos tienen identificadores y combinaciones por ámbito únicos
 - los atajos respetan AltGr, las teclas de los widgets y las combinaciones del navegador
@@ -588,6 +597,7 @@
 - la plataforma moderna tiene prioridad sobre la clásica
 - una tecla sin modificar excluye los cuatro modificadores
 - el singular se reserva para una unidad
+- los atajos de documento no se solapan con ningún ámbito y tienen acción y botón
 
 ## `tests/suggestion-sources.test.js` — 2 pruebas
 
@@ -694,4 +704,4 @@ No usa `node:test`: es un script con 54 aserciones sobre `index.html` (doctype, 
 
 ---
 
-462 pruebas con `node:test` más la comprobación estructural.
+469 pruebas con `node:test` más la comprobación estructural.

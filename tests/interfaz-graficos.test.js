@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test, { after } from "node:test";
-import { cerrar, omitir, desplegar, sesionDePrueba } from "./navegador.mjs";
+import { cerrar, omitir, paleta, desplegar, sesionDePrueba } from "./navegador.mjs";
 
 after(cerrar);
 for (const device of [undefined, "Pixel 7"]) test("TikZ libre: alta, advertencia y descarga con autorización" + " · " + (device || "portátil"), {skip: omitir}, async t => {
@@ -14,18 +14,21 @@ for (const device of [undefined, "Pixel 7"]) test("TikZ libre: alta, advertencia
   await p.click(device ? "#thumb-add" : "#add-block");
   assert.equal(await p.locator("#block-list article").count(), 1);
   await p.click(device ? "#tab-document" : "#workspace-export");
+  await paleta(p);
   await p.click("#download-tex");
   assert.match(await p.locator("#app-status").textContent(), /autorizar.*tikz/i);
-  await desplegar(p, "#export-options");
+  await paleta(p);
   await p.click("#open-packages");
   await p.fill("#package-query", "tikz");
   await p.locator('[role="option"]').filter({hasText:/^tikz ·/}).click();
   await p.getByRole("switch", {name:"Activar tikz", exact:true}).check();
   await p.getByRole("dialog", {name:"Paquetes"}).getByRole("button", {name:"Cerrar", exact:true}).click();
   const download = p.waitForEvent("download");
+  await paleta(p);
   await p.click("#download-tex");
   assert.match((await download).suggestedFilename(), /\.tex$/);
   assert.ok((await p.locator("#latex-output").inputValue()).includes(raw));
+  await paleta(p);
   await p.click("#download-safe");
   assert.match(await p.locator("#app-status").textContent(), /modo seguro desactiva TikZ/);
 });

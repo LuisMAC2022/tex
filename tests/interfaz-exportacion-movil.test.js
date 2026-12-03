@@ -1,7 +1,7 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { cerrar, omitir, sesionDePrueba } from "./navegador.mjs";
+import { cerrar, omitir, paleta, sesionDePrueba } from "./navegador.mjs";
 
 after(cerrar);
 test("Documento permite generar y descargar desde arriba con los cambios confirmados", {skip: omitir}, async t => {
@@ -9,20 +9,23 @@ test("Documento permite generar y descargar desde arriba con los cambios confirm
   await p.fill("#block-content", "Texto confirmado");
   await p.tap("#thumb-add");
   await p.tap("#tab-document");
-  const boton = p.getByRole("button",{name:"Descargar .tex actualizado",exact:true});
+  const boton = p.locator("#open-export-palette");
+  const descargar = () => p.locator("#download-tex").tap();
   await boton.waitFor();
   const visible = () => boton.evaluate(b => {
     const r = b.getBoundingClientRect();
     return r.top >= 0 && r.bottom <= innerHeight && b.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2));
   });
   assert.ok(await visible());
-  await boton.tap();
+  await paleta(p);
+  await descargar();
   assert.equal(await p.locator("#note-title").getAttribute("aria-invalid"),"true");
   await p.fill("#note-title","Mi nota");
   await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
   assert.ok(await visible());
   const descarga = p.waitForEvent("download");
-  await boton.tap();
+  await paleta(p);
+  await descargar();
   const archivo = await descarga;
   assert.match(archivo.suggestedFilename(),/\.tex$/);
   const tex = await readFile(await archivo.path(),"utf8");

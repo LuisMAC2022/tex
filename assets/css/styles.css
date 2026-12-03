@@ -856,18 +856,18 @@ body.writing-focus #workspace-export { display: none; }
 
 @media (max-width: 47.99rem) {
   body:has(#panel-document:not([hidden])) {
-    --download-inset: calc(var(--keyboard-inset, 0px) + env(safe-area-inset-bottom) + var(--space-2));
-    padding-block-end: calc(var(--download-inset) + var(--download-height) + var(--space-2));
+    --export-trigger-inset: calc(var(--keyboard-inset, 0px) + env(safe-area-inset-bottom) + var(--space-2));
+    padding-block-end: calc(var(--export-trigger-inset) + var(--export-trigger-height) + var(--space-2));
   }
-  #panel-document #download-tex {
+  #panel-document #open-export-palette {
     position: fixed;
     inset-inline: var(--space-2);
-    inset-block-end: var(--download-inset);
+    inset-block-end: var(--export-trigger-inset);
     inline-size: calc(100% - 2 * var(--space-2));
     z-index: var(--layer-tools);
   }
   body:has(#panel-document:not([hidden])) #app-status {
-    inset-block-end: calc(var(--download-inset) + var(--download-height) + var(--space-1));
+    inset-block-end: calc(var(--export-trigger-inset) + var(--export-trigger-height) + var(--space-1));
   }
 }
 
@@ -1044,10 +1044,43 @@ body.writing-focus #workspace-export { display: none; }
 #structure-options > .structure-help { margin-block-start: .35rem; }
 #structure-options > .structure-tools { display: flex; flex-wrap: wrap; gap: .35rem; }
 #structure-options .structure-tools button { flex: 1 1 10rem; padding: .35rem .55rem; font-size: var(--text-context); }
-.export-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
-.export-actions button { max-inline-size: 100%; }
 #export-options, #overleaf-project { inline-size: 100%; }
 #export-options .output-field { inline-size: auto; }
+#export-palette {
+  box-sizing: border-box;
+  inline-size: min(calc(100% - 1.5rem), 32rem);
+  max-block-size: calc(var(--sheet-height, 100dvh) - 1.5rem);
+  inset-block-end: var(--keyboard-inset, 0px);
+  padding: var(--space-3);
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow);
+}
+#export-palette::backdrop { background: var(--background); opacity: .75; }
+.export-palette-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.export-palette-header h2 { font-size: 1.125rem; margin: 0; }
+#export-palette label { display: block; margin-block-start: var(--space-2); }
+#export-command-query { inline-size: 100%; margin-block-end: var(--space-2); }
+.export-commands { display: grid; gap: .25rem; }
+.export-commands button.secondary {
+  display: flex;
+  border-color: var(--border-soft);
+  color: var(--text);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: .45rem .65rem;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.export-commands .shortcut-hint { display: none; color: var(--muted); white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) {
+  .export-commands .shortcut-hint { display: inline-block; }
+}
 #writing-heading { margin-block-end: .4rem; }
 #block-content { background: var(--board); border-color: var(--border-soft); }
 #block-content:focus { border-color: var(--primary); }
@@ -1091,7 +1124,6 @@ body.writing-focus #workspace-export { display: none; }
   .site-header h1 { font-size: 1rem; color: var(--muted); }
   .site-header { padding-block: .55rem .15rem; }
   #mobile-navigation [aria-selected="true"] { background: var(--accent-soft); box-shadow: inset 0 -3px var(--primary); color: var(--primary); }
-  #panel-document .export-actions > #download-tex { color: var(--on-primary); }
   #panel-write > section { margin-block-start: .25rem; }
 }
 @media (min-width: 64rem) and (pointer: fine) {

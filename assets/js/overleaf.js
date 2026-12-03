@@ -54,6 +54,7 @@
       try { openInOverleaf(bundle, engine); }
       catch { announce("No se pudo abrir Overleaf."); return; }
       sent?.(bundle);
+      announce("Envío a Overleaf iniciado.");
     });
     return syncOnline;
   }
@@ -110,7 +111,9 @@
       const problem = T.graphicExportProblem(state(), true);
       if (problem) { announce(problem); return; }
       const snapshot = prepare();
-      if (snapshot) T.downloadTex(T.generateLatex(snapshot, { safe: true }), snapshot.metadata.title + " - modo seguro");
+      if (!snapshot) return;
+      T.downloadTex(T.generateLatex(snapshot, { safe: true }), snapshot.metadata.title + " - modo seguro");
+      announce("Descarga del archivo .tex en modo seguro iniciada.");
     });
     doc.querySelector("#download-tex").addEventListener("click", () => {
       const snapshot = prepare();

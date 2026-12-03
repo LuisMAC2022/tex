@@ -1,6 +1,6 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
-import { desplegar, abrir, cerrar, codigo, foco, omitir, sesionDePrueba } from "./navegador.mjs";
+import { desplegar, abrir, cerrar, codigo, foco, omitir, paleta, sesionDePrueba } from "./navegador.mjs";
 
 after(cerrar);
 const options = { skip: omitir };
@@ -9,7 +9,7 @@ async function abrirPaquetes(page) {
   const mobile = page.locator("#tab-document");
   if (await mobile.isVisible()) await mobile.click();
   else if (await page.locator("#workspace-export").isVisible()) await page.locator("#workspace-export").click();
-  await desplegar(page, "#export-options");
+  await paleta(page);
   await page.locator("#open-packages").click();
   return page.getByRole("dialog", { name: "Paquetes" });
 }
@@ -47,7 +47,7 @@ test("el diálogo de paquetes conserva el foco y cabe en escritorio, tableta y t
       }
       await p.keyboard.press("Escape");
       assert.equal(await dialog.count(), 0);
-      await p.waitForFunction(() => document.activeElement.id === "open-packages");
+      await p.waitForFunction(() => document.activeElement.id === "open-export-palette");
       assert.deepEqual(errores, []);
     } finally { await contexto.close(); }
   }

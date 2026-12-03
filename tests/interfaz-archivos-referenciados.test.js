@@ -1,7 +1,7 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import { exampleState } from "./example-state.mjs";
-import { cerrar, desplegar, irAlPanel, omitir, sesionDePrueba } from "./navegador.mjs";
+import { cerrar, desplegar, irAlPanel, omitir, paleta, sesionDePrueba } from "./navegador.mjs";
 
 after(cerrar);
 
@@ -26,7 +26,7 @@ test("al generar el ejemplo con una imagen aparecen las rutas y sus enlaces a la
   await tab();
   await p.getByText(/Proyecto importado con respaldo/).waitFor();
   await desplegar(p, "#export-options");
-  await p.getByRole("button", { name: "Regenerar" }).click();
+  await (await paleta(p)).getByRole("button", { name: "Regenerar", exact: true }).click();
   await files.waitFor();
   const items = files.getByRole("listitem");
   assert.equal(await items.count(), 2);

@@ -82,10 +82,15 @@ export async function desplegar(pagina, id) {
   if (!(await detalle.evaluate(el => el.open))) await detalle.locator(":scope > summary").click();
 }
 
+export async function paleta(pagina) {
+  await pagina.locator("#open-export-palette").click();
+  return pagina.getByRole("dialog", { name: "Comandos de exportación" });
+}
+
 export async function codigo(pagina) {
   await pagina.getByRole("tab", { name: "Exportar", exact: true }).click();
   await desplegar(pagina, "#export-options");
-  await pagina.getByRole("button", { name: "Regenerar" }).click();
+  await (await paleta(pagina)).getByRole("button", { name: "Regenerar", exact: true }).click();
   return pagina.locator("#latex-output").inputValue();
 }
 

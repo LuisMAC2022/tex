@@ -359,7 +359,8 @@ test("las vistas generan el documento y conservan la edición, Deshacer y el des
     const salida = pagina.locator("#latex-output");
     assert.match(await salida.inputValue(), /Párrafo guardado/);
     assert.match(await salida.inputValue(), /\\begin\{document\}/);
-    assert.ok(await pagina.getByRole("button", { name: "Regenerar" }).isVisible());
+    assert.ok(await pagina.locator("#open-export-palette").isVisible());
+    assert.ok(await pagina.locator("#generate").isHidden());
     assert.equal(await campo.isVisible(), false);
     const alto = (await salida.boundingBox()).height;
     await pagina.setViewportSize({ width: 1366, height: 868 });

@@ -1,7 +1,7 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { desplegar, cerrar, irAlPanel, omitir, sesionDePrueba } from "./navegador.mjs";
+import { desplegar, cerrar, irAlPanel, omitir, paleta, sesionDePrueba } from "./navegador.mjs";
 
 after(cerrar);
 const urlA = "https://www.overleaf.com/project/0123456789abcdef01234567";
@@ -14,7 +14,7 @@ test("el vínculo válido se desactiva sin conexión y la descarga utiliza el no
   await irAlPanel(p, "Exportar");
   await p.click("#overleaf-project > summary");
   const linked = p.getByRole("link", { name: "Abrir proyecto vinculado" });
-  const create = p.getByRole("button", { name: "Crear proyecto en Overleaf" });
+  const create = p.locator("#open-overleaf");
   await p.fill("#overleaf-url", urlA + "?editor=1");
   await p.locator("#overleaf-url-error").waitFor();
   assert.equal(await linked.getAttribute("href"), null);
@@ -33,7 +33,7 @@ test("el vínculo válido se desactiva sin conexión y la descarga utiliza el no
   assert.equal(await linked.getAttribute("href"), null);
   await p.fill("#overleaf-file", "Tema Álgebra.TEX");
   const download = p.waitForEvent("download");
-  await p.getByRole("button", { name: "Descargar .tex actualizado", exact: true }).click();
+  await (await paleta(p)).getByRole("button", { name: "Descargar .tex actualizado", exact: true }).click();
   assert.equal((await download).suggestedFilename(), "tema-algebra.tex");
   await setOnline(true);
   assert.ok(await create.isEnabled());

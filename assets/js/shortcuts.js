@@ -13,6 +13,16 @@
     { id: "symbols.nextGroup", code: "PageDown", alt: false, shift: false, ctrl: false, meta: false, scope: "symbol-grid-widget", label: "Ir a la categoría siguiente desde la rejilla de símbolos", owner: "A" },
     { id: "list.indent", code: "KeyG", alt: true, shift: true, ctrl: false, meta: false, scope: "list-editor", label: "Sangrar elementos de lista", owner: "C" },
     { id: "list.outdent", code: "KeyQ", alt: true, shift: true, ctrl: false, meta: false, scope: "list-editor", label: "Quitar sangría de elementos de lista", owner: "C" },
+    /* @decision DEC-042 ancla:f7d17ee6 tramo:6
+     * El ámbito document no tiene un widget dueño. Reserva sus teclas
+     * frente a todos los ámbitos y las enseña junto a los comandos.
+     */
+    { id: "export.download", code: "KeyD", alt: true, shift: true, scope: "document", label: "Descargar .tex actualizado" },
+    { id: "export.overleaf", code: "KeyO", alt: true, shift: true, scope: "document", label: "Crear proyecto en Overleaf" },
+    { id: "export.copy", code: "KeyC", alt: true, shift: true, scope: "document", label: "Copiar código" },
+    { id: "export.generate", code: "KeyR", alt: true, shift: true, scope: "document", label: "Generar documento / Regenerar" },
+    { id: "export.safe", code: "KeyM", alt: true, shift: true, scope: "document", label: "Descargar .tex en modo seguro" },
+    { id: "packages.open", code: "KeyP", alt: true, shift: true, scope: "document", label: "Gestionar paquetes" },
   ].map(Object.freeze));
 
   const modifiers = [
@@ -27,7 +37,7 @@
   };
 
   function isMacPlatform(nav) {
-    return /Mac/.test(nav.userAgentData?.platform || nav.platform || "");
+    return /Mac/i.test(nav.userAgentData?.platform || nav.platform || "");
   }
   function unmodified(event) {
     return !(event.altKey || event.ctrlKey || event.metaKey || event.shiftKey);
