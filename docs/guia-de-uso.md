@@ -682,7 +682,9 @@ para copiar, regenerar o gestionar paquetes, y «Versiones y copias del proyecto
 para restaurar versiones o trasladar documentos. Cada vista conserva su desplazamiento y puedes volver a la
 edición en curso. Con el foco en una pestaña, las flechas recorren las pestañas. Pulsa Intro para abrir la vista.
 Abre «Etiqueta del bloque» para editar una etiqueta o proponerla desde el título.
-Abre **Vista** para activar «Concentración» o alternar «Estructura» en pantallas amplias.
+En pantallas amplias, «Concentración», «Estructura» y «Vista previa» están
+directamente en la barra de escritura. El fondo de color indica qué modos
+están activos. Puedes abrir Estructura o Vista previa sin salir antes de Concentración.
 Abre «Vista previa» en el portátil, o «Vista previa de las matemáticas» debajo de
 «Contenido» en el teléfono, para ver las fórmulas del bloque con KaTeX. En ventanas estrechas, las pestañas se adaptan al ancho
 aunque se use un ratón.

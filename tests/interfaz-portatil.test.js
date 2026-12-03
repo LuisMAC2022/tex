@@ -160,7 +160,6 @@ test("Revisión pasa al editor por debajo de 80 rem y conserva su estado al redi
     const revision = await integrada.boundingBox();
     assert.ok(revision.y >= contenido.y + contenido.height);
     assert.equal(revision.x, contenido.x);
-    await desplegar(pagina, "#workspace-view-options");
     await pagina.click("#toggle-structure");
     assert.equal(await pagina.locator("#structure-panel").isVisible(), false);
 
@@ -203,13 +202,11 @@ test("Contenido y Añadir bloque caben a 1366 × 768 sin desplazar el editor", {
     assert.ok(inicio.campoArriba <= 140, `Contenido empieza en ${inicio.campoArriba} px`);
     assert.equal(await pagina.locator("#add-block-key").innerText(), await pagina.locator("#commit-key-label").textContent());
 
-    await desplegar(pagina, "#workspace-view-options");
     await pagina.click("#focus-writing");
     const concentracion = await medir();
     assert.ok(concentracion.campoAlto >= 0.6 * concentracion.altoVentana, "Contenido ocupa al menos el 60 % de la ventana");
     assert.ok(concentracion.visible, "Añadir bloque se ve entero en Concentración");
 
-    await desplegar(pagina, "#workspace-view-options");
     await pagina.click("#focus-writing");
     await pagina.selectOption("#block-type", { label: "Lista con viñetas" });
     const ayuda = pagina.locator(".content-heading details", { hasText: "Ayuda de la lista" });
@@ -225,7 +222,6 @@ test("Contenido y Añadir bloque caben a 1366 × 768 sin desplazar el editor", {
     assert.deepEqual((await medir()).desplazamiento, [0, 0]);
     assert.ok((await medir()).visible, "Añadir bloque se ve entero después de elegir Lista con viñetas");
 
-    await desplegar(pagina, "#workspace-view-options");
     await pagina.click("#focus-writing");
     await ayuda.locator("summary").click();
     assert.ok((await medir()).visible, "La fila de acciones sigue visible con la ayuda abierta");

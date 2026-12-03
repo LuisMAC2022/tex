@@ -76,11 +76,13 @@
       paintLayout(); saveLayout();
     }, options);
     structureToggle.addEventListener("click", () => {
-      layout.hideStructure = !layout.hideStructure;
+      layout.hideStructure = layout.focus ? false : !layout.hideStructure;
+      layout.focus = false;
       paintLayout(); saveLayout();
     }, options);
     review.addEventListener("click", () => {
-      preview.open = !preview.open;
+      preview.open = layout.focus || !preview.open;
+      if (layout.focus) { layout.focus = false; saveLayout(); }
       paintLayout();
       if (preview.open) preview.querySelector("summary").focus();
     }, options);

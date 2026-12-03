@@ -262,7 +262,7 @@
 
 ## `tests/interfaz-contextual.test.js` — 3 pruebas
 
-- escribir deja las opciones de vista y de estructura cerradas pero alcanzables con el teclado
+- la barra de escritura mantiene visibles los tres modos y colorea solo los activos
 - Exportar muestra la descarga antes que el código y las copias de proyecto
 - la barra táctil muestra el cursor al escribir y devuelve Añadir al formulario si queda inactiva
 

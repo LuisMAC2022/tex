@@ -9,8 +9,7 @@
   const contentField = $("#block-content").closest(".field");
   const status = $("#app-status");
   const noteTitle = $("#note-title");
-  const viewOptions = $("#workspace-view-options"), preview = $("#review-writing");
-  const modeButtons = [viewOptions, preview];
+  const modeButtons = [$("#focus-writing"), $("#toggle-structure"), $("#review-writing")];
   const navigationButtons = [$("#workspace-write"), $("#workspace-document"), $("#workspace-export")];
   const buttons = [...modeButtons, ...navigationButtons];
   const toolsPosition = doc.createComment("posición de los controles de escritura");
@@ -30,23 +29,6 @@
   navigation.setAttribute("aria-label", "Navegación del documento");
   let timer;
 
-  // La vista es una divulgación, no un segundo grupo de navegación.
-  doc.addEventListener("pointerdown", event => {
-    if (viewOptions.open && !viewOptions.contains(event.target)) viewOptions.open = false;
-  });
-  viewOptions.addEventListener("keydown", event => {
-    if (event.key !== "Escape" || !viewOptions.open) return;
-    event.preventDefault();
-    event.stopPropagation();
-    viewOptions.open = false;
-    viewOptions.querySelector("summary").focus();
-  });
-  for (const button of viewOptions.querySelectorAll("button")) button.addEventListener("click", () => {
-    viewOptions.open = false;
-    viewOptions.querySelector("summary").focus({ preventScroll: true });
-  });
-  for (const tab of navigationButtons) tab.addEventListener("click", () => { viewOptions.open = false; });
-
   function showTitle() {
     title.textContent = noteTitle.value.trim() || "Sin título";
     title.title = title.textContent;
@@ -63,7 +45,7 @@
   const statusObserver = new MutationObserver(showStatus);
 
   function syncFrame() {
-    const focused = doc.activeElement, withinOptions = viewOptions.contains(focused);
+    const focused = doc.activeElement;
     if (desktop.matches) {
       tools.before(toolsPosition);
       sessionStatus.before(sessionPosition);
@@ -89,7 +71,7 @@
       sessionPosition.replaceWith(sessionStatus);
       recoveryPosition.replaceWith(recovery);
     }
-    if (buttons.includes(focused) || withinOptions || recovery.contains(focused)) focused.focus({ preventScroll: true });
+    if (buttons.includes(focused) || recovery.contains(focused)) focused.focus({ preventScroll: true });
   }
 
   statusObserver.observe(status, { childList: true, characterData: true, subtree: true });
