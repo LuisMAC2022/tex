@@ -314,6 +314,11 @@
 
 - editar permite guardar y volver a la misma tarjeta, y el menú táctil recibe el foco
 
+## `tests/interfaz-fusion.test.js` — 2 pruebas
+
+- el ejemplo fusiona dos ediciones y descarga un proyecto sin alterar la nota abierta
+- mis tres archivos JSON usan el mismo flujo, con validación por identidad
+
 ## `tests/interfaz-graficos.test.js` — 5 pruebas
 
 - TikZ libre: alta, advertencia y descarga con autorización
@@ -545,6 +550,13 @@
 - pdfLaTeX compila funciones, área, tangente, vectores y polígono con PGFPlots
 - pdfLaTeX compila círculos exactos, una superficie con cortes, malla y una curva 3D
 
+## `tests/project-merge.test.js` — 4 pruebas
+
+- una fusión combina el movimiento con el texto y espera la resolución de la ecuación
+- borrar un bloque editado exige decidir la estructura y no pierde sus cambios si se conserva
+- dos órdenes incompatibles no se resolvieron mediante el último guardado
+- la fusión se bloquea si introduce etiquetas duplicadas o entradas de otros documentos
+
 ## `tests/radial.test.js` — 6 pruebas
 
 - los sectores empiezan arriba, giran a la derecha y asignan el borde al siguiente
@@ -705,4 +717,4 @@ No usa `node:test`: es un script con 54 aserciones sobre `index.html` (doctype, 
 
 ---
 
-470 pruebas con `node:test` más la comprobación estructural.
+476 pruebas con `node:test` más la comprobación estructural.
