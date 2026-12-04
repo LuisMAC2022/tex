@@ -16,11 +16,6 @@
     const media = win.matchMedia("(max-width: 47.99rem)");
     const events = new AbortController(), options = { signal: events.signal };
     const navigation = $("#mobile-navigation"), mobileTabs = Array.from(navigation.querySelectorAll('[role="tab"]'));
-    const exportTrigger = $("#open-export-palette");
-    const exportSize = new win.ResizeObserver(() => {
-      doc.documentElement.style.setProperty("--export-trigger-height", exportTrigger.offsetHeight + "px");
-    });
-    exportSize.observe(exportTrigger);
     const desktopTabs = ["write", "document", "export"].map(key => $("#workspace-" + key));
     let tabs = [], mode = null;
     const panels = new Map(), positions = new Map(), original = [];
@@ -166,7 +161,7 @@
     function goTo(destination) {
       if (destination === "preferences") $("#writing-preferences").open = true;
       const selector = { content: deps.imageType($("#block-type").value) ? "#image-path" : "#block-content",
-        tree: "#global-menu", result: "#open-export-palette", versions: "#project-versions > summary", preferences: "#writing-preferences > summary" }[destination];
+        tree: "#global-menu", result: "#resultado-heading", versions: "#project-versions > summary", preferences: "#writing-preferences > summary" }[destination];
       if (selector) focusTarget($(selector));
     }
     function unmount() {
@@ -180,7 +175,6 @@
       if (mode === "desktop") {
         delete doc.body.dataset.workspaceView;
         $("#workspace-write").hidden = true;
-        $("#workspace-export").textContent = "Exportación";
         $("#generate > span").textContent = "Generar documento";
         for (const tab of desktopTabs) {
           for (const name of ["role", "aria-selected", "aria-controls", "tabindex", "data-panel"]) tab.removeAttribute(name);
@@ -198,7 +192,6 @@
       tabs = mode === "mobile" ? mobileTabs : desktopTabs;
       if (mode === "desktop") {
         $("#workspace-write").hidden = false;
-        $("#workspace-export").textContent = "Exportar";
         $("#generate > span").textContent = "Regenerar";
         for (const tab of tabs) {
           tab.dataset.panel = tab.id.slice("workspace-".length);
@@ -268,7 +261,7 @@
     syncPreviewPlacement();
     return { refresh: syncMetadataSummary, goTo, reveal, focusTarget, current: () => active,
       focusMetadata: () => focusTarget($($("#metadata-details").open ? "#note-title" : "#metadata-details > summary")),
-      dispose() { events.abort(); exportSize.disconnect(); restorePreview(); unmount(); },
+      dispose() { events.abort(); restorePreview(); unmount(); },
     };
   };
 })(globalThis.TexNotes);

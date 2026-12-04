@@ -354,7 +354,7 @@ test("las vistas generan el documento y conservan la edición, Deshacer y el des
     await campo.press("End");
     await pagina.keyboard.type("!");
 
-    await tab("Exportar").click();
+    await tab("Resultado").click();
     await desplegar(pagina, "#export-options");
     const salida = pagina.locator("#latex-output");
     assert.match(await salida.inputValue(), /Párrafo guardado/);
@@ -370,7 +370,7 @@ test("las vistas generan el documento y conservan la edición, Deshacer y el des
     await exportacion.evaluate(panel => { panel.scrollTop = 120; });
     await tab("Documento").click();
     assert.equal(await desplazamiento(), posicion);
-    await tab("Exportar").click();
+    await tab("Resultado").click();
     assert.equal(await exportacion.evaluate(panel => panel.scrollTop), 120);
     await tab("Escribir").click();
     assert.ok(await pagina.locator("#cancel-edit").isVisible());

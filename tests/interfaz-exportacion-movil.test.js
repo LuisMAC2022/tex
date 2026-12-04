@@ -4,12 +4,11 @@ import { readFile } from "node:fs/promises";
 import { cerrar, omitir, paleta, sesionDePrueba } from "./navegador.mjs";
 
 after(cerrar);
-test("Documento permite generar y descargar desde arriba con los cambios confirmados", {skip: omitir}, async t => {
+test("Exportar queda en la barra móvil y descarga sin abandonar Escribir", {skip: omitir}, async t => {
   const { pagina:p } = await sesionDePrueba(t, "Pixel 7");
   await p.fill("#block-content", "Texto confirmado");
   await p.tap("#thumb-add");
-  await p.tap("#tab-document");
-  const boton = p.locator("#open-export-palette");
+  const boton = p.locator("#mobile-export-palette");
   const descargar = () => p.locator("#download-tex").tap();
   await boton.waitFor();
   const visible = () => boton.evaluate(b => {
@@ -21,12 +20,15 @@ test("Documento permite generar y descargar desde arriba con los cambios confirm
   await descargar();
   assert.equal(await p.locator("#note-title").getAttribute("aria-invalid"),"true");
   await p.fill("#note-title","Mi nota");
+  await p.tap("#tab-write");
   await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
   assert.ok(await visible());
   const descarga = p.waitForEvent("download");
   await paleta(p);
   await descargar();
   const archivo = await descarga;
+  assert.equal(await p.locator("#tab-write").getAttribute("aria-selected"), "true");
+  assert.ok(await p.locator("#block-content").isVisible());
   assert.match(archivo.suggestedFilename(),/\.tex$/);
   const tex = await readFile(await archivo.path(),"utf8");
   assert.match(tex,/Texto confirmado/);

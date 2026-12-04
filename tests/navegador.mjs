@@ -83,12 +83,12 @@ export async function desplegar(pagina, id) {
 }
 
 export async function paleta(pagina) {
-  await pagina.locator("#open-export-palette").click();
+  await pagina.getByRole("button", { name: "Exportar", exact: true }).click();
   return pagina.getByRole("dialog", { name: "Comandos de exportación" });
 }
 
 export async function codigo(pagina) {
-  await pagina.getByRole("tab", { name: "Exportar", exact: true }).click();
+  await pagina.getByRole("tab", { name: "Resultado", exact: true }).click();
   await desplegar(pagina, "#export-options");
   await (await paleta(pagina)).getByRole("button", { name: "Regenerar", exact: true }).click();
   return pagina.locator("#latex-output").inputValue();

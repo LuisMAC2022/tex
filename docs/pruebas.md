@@ -240,7 +240,7 @@
 
 - al generar el ejemplo con una imagen aparecen las rutas y sus enlaces a la estructura
 
-## `tests/interfaz-atajos-exportacion.test.js` — 6 pruebas
+## `tests/interfaz-atajos-exportacion.test.js` — 7 pruebas
 
 - la paleta filtra, conserva los nombres accesibles y devuelve el foco al cerrar
 - descargar y copiar por teclado o clic producen los mismos bytes sin alterar el borrador
@@ -248,6 +248,7 @@
 - los atajos con Opción en Mac reutilizan el envío de Overleaf y la descarga segura
 - en 320 px las pistas no ocupan espacio y Generar documento conserva su pista
 - la exportación con el editor activo lleva al título si falta
+- Exportar se despliega en Escribir sin guardar ni perder el borrador
 
 ## `tests/interfaz-avisos-moviles.test.js` — 1 pruebas
 
@@ -272,7 +273,7 @@
 ## `tests/interfaz-contextual.test.js` — 3 pruebas
 
 - la barra de escritura mantiene visibles los tres modos y colorea solo los activos
-- Exportar conserva código y copias sin mostrar los comandos hasta abrir la paleta
+- Resultado conserva código y copias sin mostrar los comandos hasta abrir la paleta
 - la barra táctil muestra el cursor al escribir y devuelve Añadir al formulario si queda inactiva
 
 ## `tests/interfaz-editor.test.js` — 3 pruebas
@@ -306,7 +307,7 @@
 
 ## `tests/interfaz-exportacion-movil.test.js` — 2 pruebas
 
-- Documento permite generar y descargar desde arriba con los cambios confirmados
+- Exportar queda en la barra móvil y descarga sin abandonar Escribir
 - Vista previa abre el borrador en el portátil
 
 ## `tests/interfaz-foco-movil.test.js` — 1 pruebas
@@ -335,7 +336,7 @@
 
 ## `tests/interfaz-medicion-movil.test.js` — 3 pruebas
 
-- el diagnóstico mide las cuatro pestañas sin duplicar el menú de Estructura
+- el diagnóstico mide cuatro pestañas y Exportar sin duplicar el menú de Estructura
 - la navegación cabe a tamaño normal y permite alcanzar cada destino con texto grande
 - la hoja táctil presenta dos filas completas y conserva la selección al insertar
 
@@ -704,4 +705,4 @@ No usa `node:test`: es un script con 54 aserciones sobre `index.html` (doctype, 
 
 ---
 
-469 pruebas con `node:test` más la comprobación estructural.
+470 pruebas con `node:test` más la comprobación estructural.

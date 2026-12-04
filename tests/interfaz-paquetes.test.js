@@ -47,7 +47,7 @@ test("el diálogo de paquetes conserva el foco y cabe en escritorio, tableta y t
       }
       await p.keyboard.press("Escape");
       assert.equal(await dialog.count(), 0);
-      await p.waitForFunction(() => document.activeElement.id === "open-export-palette");
+      await p.waitForFunction(() => document.activeElement.id === (innerWidth < 768 ? "mobile-export-palette" : "open-export-palette"));
       assert.deepEqual(errores, []);
     } finally { await contexto.close(); }
   }
@@ -82,7 +82,7 @@ test("cleveref conserva las opciones en recarga, versiones y proyecto", options,
   p.once("dialog", event => event.accept());
   await desplegar(p, "#project-versions");
   await version.getByRole("button", { name: /^Restaurar/ }).click();
-  await p.getByRole("tab", { name: "Exportar", exact: true }).click();
+  await p.getByRole("tab", { name: "Resultado", exact: true }).click();
   await p.getByText(/Versión restaurada\. Se guardó un respaldo/).waitFor();
   assert.equal(await codigo(p), original);
   const download = p.waitForEvent("download");
@@ -90,7 +90,7 @@ test("cleveref conserva las opciones en recarga, versiones y proyecto", options,
   await p.click("#export-project");
   const file = await (await download).path();
   const { pagina: other } = await sesionDePrueba(t);
-  await other.getByRole("tab", { name: "Exportar", exact: true }).click();
+  await other.getByRole("tab", { name: "Resultado", exact: true }).click();
   await desplegar(other, "#project-versions");
   await other.setInputFiles("#import-project", file);
   await other.locator("#version-status").filter({ hasText: /Proyecto importado con respaldo/ }).waitFor({ state: "attached" });

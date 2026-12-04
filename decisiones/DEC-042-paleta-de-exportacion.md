@@ -34,3 +34,5 @@ el teclado hasta enfocar la búsqueda ni se dibujan pistas que resten espacio.
 No se eleva la exclusividad a INVARIANTES.md: protege el ámbito `document` y
 se comprueba en la prueba pura del registro, no es una regla de todos los
 componentes del repositorio.
+
+La ubicación del botón se ajustó después en [DEC-043](DEC-043-exportar-sin-cambiar-de-vista.md). El registro y el comportamiento de los comandos siguen vigentes.

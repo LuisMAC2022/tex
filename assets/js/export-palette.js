@@ -3,7 +3,9 @@
   "use strict";
   T.bindExportPalette = function (doc) {
     const dialog = doc.querySelector("#export-palette");
-    const trigger = doc.querySelector("#open-export-palette");
+    const win = doc.defaultView;
+    const triggers = Array.from(doc.querySelectorAll('[aria-controls="export-palette"]'));
+    let opener;
     const query = doc.querySelector("#export-command-query");
     const empty = doc.querySelector("#export-command-empty");
     const isMac = T.isMacPlatform(doc.defaultView.navigator);
@@ -32,19 +34,47 @@
       empty.hidden = Array.from(buttons.values()).some(b => !b.hidden);
     }
 
-    trigger.addEventListener("click", () => {
+    function place() {
+      if (!dialog.open) return;
+      const anchor = (opener.getClientRects().length ? opener : triggers.find(b => b.getClientRects().length))?.getBoundingClientRect();
+      if (!anchor) return;
+      const gutter = 8, gap = 6, width = dialog.offsetWidth;
+      const height = win.visualViewport?.height ?? win.innerHeight;
+      const below = height - anchor.bottom - gutter;
+      const top = below < dialog.scrollHeight + gap && anchor.top > below
+        ? Math.max(gutter, anchor.top - gap - dialog.scrollHeight)
+        : Math.max(gutter, anchor.bottom + gap);
+      const left = Math.max(gutter, Math.min(anchor.right - width, win.innerWidth - width - gutter));
+      dialog.style.setProperty("--export-top", top + "px");
+      dialog.style.setProperty("--export-left", left + "px");
+    }
+
+    for (const trigger of triggers) trigger.addEventListener("click", () => {
+      opener = trigger;
       query.value = "";
       filter();
       trigger.focus({ preventScroll: true });
       dialog.showModal();
-      if (doc.defaultView.matchMedia("(pointer: fine)").matches) query.focus();
+      trigger.setAttribute("aria-expanded", "true");
+      place();
+      if (win.matchMedia("(pointer: fine)").matches) query.focus({ preventScroll: true });
     });
+    dialog.addEventListener("close", () => {
+      if (!dialog.open) for (const trigger of triggers) trigger.setAttribute("aria-expanded", "false");
+    });
+    win.addEventListener("resize", place);
+    win.visualViewport?.addEventListener("resize", place);
     doc.querySelector("#close-export-palette").addEventListener("click", () => dialog.close());
     query.addEventListener("input", filter);
     // Cerrar antes del manejador real: debe poder enfocar un campo u otro diálogo,
     // y ejecutar la descarga, la copia o la apertura aún con activación de usuario.
     dialog.addEventListener("click", event => {
-      if (event.target.closest("[data-export-action]")) dialog.close();
+      if (event.target.closest("[data-export-action]")) {
+        dialog.close();
+      } else if (event.target === dialog) {
+        const { left, right, top, bottom } = dialog.getBoundingClientRect();
+        if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) dialog.close();
+      }
     }, true);
 
     dialog.addEventListener("keydown", event => {

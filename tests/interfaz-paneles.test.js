@@ -35,7 +35,7 @@ test("Ir a, el editor de una tarjeta y los avisos revelan y enfocan su destino",
   await p.fill("#block-content", "\\ref{no-existe}");
   await p.tap("#thumb-add");
   for (const [name, panel, selector] of [["Contenido","Escribir","#block-content"],["Estructura","Estructura","#global-menu"],
-    ["Resultado","Documento","#open-export-palette"],["Versiones","Más","#project-versions > summary"],["Preferencias","Más","#writing-preferences > summary"]]) {
+    ["Resultado","Documento","#resultado-heading"],["Versiones","Más","#project-versions > summary"],["Preferencias","Más","#writing-preferences > summary"]]) {
     await tab(p, "Estructura").tap();
     await p.tap("#global-menu");
     await p.getByRole("menuitem", { name: "Ir a…" }).tap();

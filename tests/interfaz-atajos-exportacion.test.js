@@ -28,7 +28,7 @@ async function descarga(p, action) {
 
 test("la paleta filtra, conserva los nombres accesibles y devuelve el foco al cerrar", opts, async t => {
   const { pagina:p } = await sesionDePrueba(t);
-  await irAlPanel(p, "Exportar");
+  await irAlPanel(p, "Resultado");
   const dialog = await paleta(p);
   assert.equal(await foco(p), "export-command-query");
   for (const [id, label, key] of comandos) {
@@ -67,13 +67,13 @@ test("descargar y copiar por teclado o clic producen los mismos bytes sin altera
   const { pagina:p, contexto } = await sesionDePrueba(t);
   await contexto.grantPermissions(["clipboard-read", "clipboard-write"]);
   await nota(p);
-  await irAlPanel(p, "Exportar");
   await paleta(p);
   const clicked = await descarga(p, () => p.click("#download-tex"));
   assert.match(clicked.bytes.toString(), /Párrafo confirmado/);
   assert.doesNotMatch(clicked.bytes.toString(), /Texto todavía/);
   await paleta(p);
   await p.click("#copy-code");
+  assert.equal(await p.locator("#workspace-write").getAttribute("aria-selected"), "true");
   await p.waitForFunction(() => document.querySelector("#app-status").textContent === "Código LaTeX copiado.");
   const readClipboard = () => p.evaluate(() => navigator.clipboard.readText());
   assert.equal(await readClipboard(), clicked.bytes.toString());
@@ -147,7 +147,6 @@ test("los atajos con Opción en Mac reutilizan el envío de Overleaf y la descar
   const p = sesion.pagina;
   p.setDefaultTimeout(6000);
   await nota(p);
-  await irAlPanel(p, "Exportar");
   await paleta(p);
   assert.equal(await p.locator("#open-overleaf kbd").textContent(), "⌥⇧O");
   await p.click("#open-overleaf");
@@ -194,7 +193,7 @@ test("la exportación con el editor activo lleva al título si falta", opts, asy
   assert.equal(await foco(p), "note-title");
   assert.equal(await p.locator("#workspace-document").getAttribute("aria-selected"), "true");
   await p.fill("#note-title", "Nota");
-  await irAlPanel(p, "Exportar");
+  await irAlPanel(p, "Resultado");
   await paleta(p);
   assert.equal(await p.locator("#generate > span").textContent(), "Regenerar");
   await p.click("#generate");
@@ -205,3 +204,30 @@ test("la exportación con el editor activo lleva al título si falta", opts, asy
   assert.equal(await p.locator("#generate > span").textContent(), "Generar documento");
   assert.equal(await p.locator("#generate kbd").textContent(), "Alt+Mayús+R");
 });
+
+for (const device of [undefined, "Pixel 7"]) {
+  test("Exportar se despliega en Escribir sin guardar ni perder el borrador" + (device ? " · teléfono" : " · portátil"), opts, async t => {
+    const { pagina:p } = await sesionDePrueba(t, device);
+    if (device) await p.setViewportSize({width:320,height:568});
+    const writing = p.getByRole("tab", {name:"Escribir", exact:true});
+    const editor = p.locator("#block-content");
+    await editor.fill("Un borrador que todavía no confirmé");
+    await editor.evaluate(el => el.setSelectionRange(3, 10));
+    const trigger = p.getByRole("button", {name:"Exportar", exact:true});
+    const anchor = await trigger.boundingBox();
+    const dialog = await paleta(p);
+    const bounds = await dialog.boundingBox();
+    assert.ok(bounds.y >= anchor.y + anchor.height && bounds.y - anchor.y - anchor.height <= 10);
+    assert.equal(await writing.getAttribute("aria-selected"), "true");
+    assert.ok(await p.locator("#resultado-heading").isHidden());
+    assert.equal(await p.inputValue("#latex-output"), "", "abrir la paleta no genera un documento");
+    assert.equal(await trigger.getAttribute("aria-expanded"), "true");
+    if (device) await dialog.getByRole("button", {name:"Cerrar",exact:true}).tap();
+    else await p.mouse.click(12, 190);
+    await dialog.waitFor({state:"hidden"});
+    await p.waitForFunction(() => document.activeElement.getAttribute("aria-expanded") === "false");
+    assert.equal(await writing.getAttribute("aria-selected"), "true");
+    assert.equal(await editor.inputValue(), "Un borrador que todavía no confirmé");
+    assert.deepEqual(await editor.evaluate(el => [el.selectionStart, el.selectionEnd]), [3, 10]);
+  });
+}

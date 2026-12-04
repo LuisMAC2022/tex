@@ -32,6 +32,7 @@
           <button type="button" role="tab" id="tab-document" data-panel="document" aria-controls="panel-document">Documento</button>
           <button type="button" role="tab" id="tab-more" data-panel="more" aria-controls="panel-more">Más</button>
         </div>
+        <button type="button" id="mobile-export-palette" aria-haspopup="dialog" aria-controls="export-palette" aria-expanded="false">Exportar</button>
         <button type="button" id="panel-menu" data-action-id="radial.global" aria-label="Abrir menú general" aria-haspopup="menu" hidden>✥</button>
       </nav>
       <aside id="error-notice" aria-label="Aviso de error" hidden>
@@ -49,7 +50,8 @@
             <button id="review-writing" class="secondary" type="button" aria-controls="math-preview-panel" aria-expanded="false">Vista previa</button>
             <button id="workspace-write" class="secondary" type="button" hidden>Escribir</button>
             <button id="workspace-document" class="secondary" type="button">Documento</button>
-            <button id="workspace-export" class="secondary" type="button">Exportación</button>
+            <button id="workspace-export" class="secondary" type="button">Resultado</button>
+            <button id="open-export-palette" type="button" aria-haspopup="dialog" aria-controls="export-palette" aria-expanded="false">Exportar</button>
           </div>
           <div class="editor-workspace">
           <fieldset class="block-editor">
@@ -401,8 +403,7 @@
         </section>
 
         <section aria-labelledby="resultado-heading">
-          <h2 id="resultado-heading">Resultado</h2>
-          <button id="open-export-palette" type="button" aria-haspopup="dialog" aria-controls="export-palette">Comandos de exportación</button>
+          <h2 id="resultado-heading" tabindex="-1">Resultado</h2>
           <section id="result-content-check" class="result-content-check" aria-labelledby="content-check-heading" hidden>
             <h3 id="content-check-heading">Comprobación previa a Overleaf</h3>
             <p id="content-check-summary"></p>

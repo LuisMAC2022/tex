@@ -11,7 +11,8 @@
   const noteTitle = $("#note-title");
   const modeButtons = [$("#focus-writing"), $("#toggle-structure"), $("#review-writing")];
   const navigationButtons = [$("#workspace-write"), $("#workspace-document"), $("#workspace-export")];
-  const buttons = [...modeButtons, ...navigationButtons];
+  const exportButton = $("#open-export-palette");
+  const buttons = [...modeButtons, ...navigationButtons, exportButton];
   const toolsPosition = doc.createComment("posición de los controles de escritura");
   const sessionPosition = doc.createComment("posición del estado de la sesión");
   const recoveryPosition = doc.createComment("posición del aviso de recuperación");
@@ -19,6 +20,8 @@
   const title = doc.createElement("strong");
   const modes = doc.createElement("div");
   const navigation = doc.createElement("nav");
+  const actions = doc.createElement("div");
+  actions.className = "workspace-actions";
   identity.className = "workspace-identity";
   identity.append(title);
   modes.className = "workspace-modes";
@@ -55,7 +58,8 @@
       modes.append(...modeButtons);
       navigation.append(...navigationButtons);
       for (const button of navigationButtons) button.classList.add("tertiary");
-      tools.append(identity, modes, navigation);
+      actions.append(navigation, exportButton);
+      tools.append(identity, modes, actions);
       header.append(tools);
       showTitle();
       showStatus();

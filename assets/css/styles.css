@@ -510,12 +510,21 @@ body.writing-focus #workspace-export { display: none; }
   #mobile-navigation [role="tab"] { max-inline-size: 100%; word-break: normal; }
   #mobile-navigation [aria-selected="true"] { font-weight: 650; box-shadow: inset 0 -4px var(--primary); }
   @media (max-width: 23rem) {
-    #mobile-navigation [role="tab"] { min-inline-size: 44px; padding-inline: 0; font-size: .8rem; }
+    #mobile-navigation [role="tab"] { min-inline-size: 44px; padding-inline: 0; font-size: .75rem; }
   }
   @media (max-width: 15rem) {
     #mobile-navigation [role="tab"] { flex-basis: max-content; overflow-wrap: anywhere; }
   }
   #mobile-navigation #panel-menu { flex: 0 0 44px; }
+  #mobile-navigation #mobile-export-palette {
+    flex: 0 0 auto;
+    max-inline-size: 32%;
+    padding-inline: .2em;
+    overflow-wrap: anywhere;
+    font-size: .8rem;
+    color: var(--on-primary);
+    background: var(--primary);
+  }
   [role="tabpanel"] > section { padding: var(--space-2); margin-block: var(--space-2); }
   #toggle-structure { display: none; }
   #contenido-heading { font-size: 1.125rem; margin-block-end: var(--space-2); }
@@ -542,7 +551,7 @@ body.writing-focus #workspace-export { display: none; }
   #thumb-bar { grid-template-columns: minmax(44px, 1fr) 144px minmax(44px, 1fr); }
 }
 @media (width < 48rem) {
-  #workspace-document, #workspace-export { display: none; }
+  #workspace-document, #workspace-export, #open-export-palette { display: none; }
 }
 
 @media (min-width: 64rem) and (pointer: fine) {
@@ -587,7 +596,9 @@ body.writing-focus #workspace-export { display: none; }
   .workspace-modes button:first-child { border-start-start-radius: var(--radius-control); border-end-start-radius: var(--radius-control); }
   .workspace-modes button:last-child { border-start-end-radius: var(--radius-control); border-end-end-radius: var(--radius-control); }
   .workspace-modes button:focus-visible { position: relative; }
-  .workspace-navigation { justify-self: end; gap: var(--space-1); }
+  .workspace-navigation { gap: var(--space-1); }
+  .workspace-actions { justify-self: end; display: flex; align-items: center; gap: var(--space-2); }
+  .workspace-actions > button { padding: var(--space-1) var(--space-2); }
 
   section[aria-labelledby="contenido-heading"] {
     block-size: calc(100dvh - var(--workspace-bar-height));
@@ -854,23 +865,6 @@ body.writing-focus #workspace-export { display: none; }
   #block-list article { content-visibility: auto; contain-intrinsic-size: auto 7rem; }
 }
 
-@media (max-width: 47.99rem) {
-  body:has(#panel-document:not([hidden])) {
-    --export-trigger-inset: calc(var(--keyboard-inset, 0px) + env(safe-area-inset-bottom) + var(--space-2));
-    padding-block-end: calc(var(--export-trigger-inset) + var(--export-trigger-height) + var(--space-2));
-  }
-  #panel-document #open-export-palette {
-    position: fixed;
-    inset-inline: var(--space-2);
-    inset-block-end: var(--export-trigger-inset);
-    inline-size: calc(100% - 2 * var(--space-2));
-    z-index: var(--layer-tools);
-  }
-  body:has(#panel-document:not([hidden])) #app-status {
-    inset-block-end: calc(var(--export-trigger-inset) + var(--export-trigger-height) + var(--space-1));
-  }
-}
-
 #package-dialog {
   box-sizing: border-box;
   width: min(calc(100% - 2rem), 44rem);
@@ -1049,8 +1043,10 @@ body.writing-focus #workspace-export { display: none; }
 #export-palette {
   box-sizing: border-box;
   inline-size: min(calc(100% - 1.5rem), 32rem);
-  max-block-size: calc(var(--sheet-height, 100dvh) - 1.5rem);
-  inset-block-end: var(--keyboard-inset, 0px);
+  position: fixed;
+  inset: var(--export-top, .5rem) auto auto var(--export-left, .5rem);
+  margin: 0;
+  max-block-size: max(5rem, calc(var(--sheet-height, 100dvh) - var(--export-top, .5rem) - .5rem));
   padding: var(--space-3);
   overflow: auto;
   overscroll-behavior: contain;
@@ -1060,7 +1056,7 @@ body.writing-focus #workspace-export { display: none; }
   border-radius: var(--radius-panel);
   box-shadow: var(--shadow);
 }
-#export-palette::backdrop { background: var(--background); opacity: .75; }
+#export-palette::backdrop { background: var(--background); opacity: .34; }
 .export-palette-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .export-palette-header h2 { font-size: 1.125rem; margin: 0; }
 #export-palette label { display: block; margin-block-start: var(--space-2); }

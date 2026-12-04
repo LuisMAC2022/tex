@@ -110,10 +110,10 @@ El bloque aparece en la lista de abajo con sus botones propios. Repite para el r
 
 ### Generar y llevarlo a Overleaf
 
-En el teléfono, toca «Comandos de exportación» en el borde inferior de «Documento».
-En el portátil, entra en «Exportar» y abre «Comandos de exportación». Puedes
-buscar por nombre, recorrer los resultados con ↑ y ↓ y ejecutar con Intro.
-Escape cierra la paleta sin ejecutar un comando.
+Pulsa «Exportar» en la barra superior, también mientras estás en «Escribir».
+La paleta se despliega bajo el botón sin cambiar de vista. Puedes buscar por
+nombre, recorrer los resultados con ↑ y ↓ y ejecutar con Intro. Ciérrala con
+Escape o pulsa fuera de ella para seguir escribiendo.
 
 1. Elige «Generar documento» (o «Regenerar» en el portátil) para actualizar
    «Código LaTeX» y «Comprobación previa a Overleaf» en «Resultado». Para guardar
@@ -698,9 +698,9 @@ El primer error de la sesión muestra **Copiar informe**. También puedes abrir 
 
 Empieza a escribir en «Contenido». En el portátil, **Escribir** reúne el editor y la estructura. **Documento**
 lleva al título de la nota. Bajo **Más** están las preferencias, el informe de
-errores y los atajos. **Exportar** genera el código con los datos y bloques
-guardados. Abre «Comandos de exportación» para descargar, copiar, regenerar o
-gestionar paquetes. Abre «Código LaTeX» para consultar el resultado, y «Versiones y copias del proyecto»
+errores y los atajos. «Exportar» despliega los comandos sin abandonar la nota.
+En «Resultado» puedes abrir «Código LaTeX» para consultar el resultado, y
+«Versiones y copias del proyecto»
 para restaurar versiones o trasladar documentos. Cada vista conserva su desplazamiento y puedes volver a la
 edición en curso. Con el foco en una pestaña, las flechas recorren las pestañas. Pulsa Intro para abrir la vista.
 Abre «Etiqueta del bloque» para editar una etiqueta o proponerla desde el título.
@@ -755,7 +755,7 @@ En el teléfono, ★ muestra la acción o el anillo asignado, inicialmente **Des
 
 ### Gestor de paquetes
 
-En Exportar, abre «Comandos de exportación» y elige «Gestionar paquetes». Busca `cleveref`, activa su interruptor
+Pulsa «Exportar» y elige «Gestionar paquetes». Busca `cleveref`, activa su interruptor
 y marca las opciones que quieras. Puedes escribir `\cref{teo:uno,teo:dos}`
 para agrupar destinos o `\crefrange{teo:uno}{teo:tres}` para indicar un rango.
 La sugerencia indica cuándo activará el paquete al aceptarla. La revisión del

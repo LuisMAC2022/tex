@@ -7,7 +7,7 @@ after(cerrar);
 
 test("al generar el ejemplo con una imagen aparecen las rutas y sus enlaces a la estructura", { skip: omitir }, async t => {
   const { pagina: p } = await sesionDePrueba(t);
-  const tab = () => irAlPanel(p, "Exportar");
+  const tab = () => irAlPanel(p, "Resultado");
   await tab();
   const files = p.getByRole("region", { name: "Archivos que debes subir a Overleaf" });
   assert.ok(await files.isHidden());
