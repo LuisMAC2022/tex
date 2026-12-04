@@ -510,7 +510,7 @@
   const imagePreviews = new Map();
   const imageType = (id) => T.blockType(id)?.kind === "image";
   const previewTitle = $(".math-preview-panel > summary");
-  const previewHelp = $(".math-preview-panel > p");
+  const previewHelp = $("#preview-help");
   const originalPreviewTitle = previewTitle.textContent;
   const originalTitleDescription = $("#block-title").getAttribute("aria-describedby");
 

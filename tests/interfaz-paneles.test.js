@@ -1,19 +1,19 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
-import { paleta, cerrar, foco, omitir, sesionDePrueba } from "./navegador.mjs";
+import { irAlPanel, paleta, cerrar, foco, omitir, sesionDePrueba } from "./navegador.mjs";
 
 after(cerrar);
 const opt = { skip: omitir };
 const tab = (p, name) => p.getByRole("tab", { name: name === "Estructura" ? /^Estructura · \d+$/ : name, exact: true });
-const actual = p => p.getByRole("tab", { selected: true }).innerText();
+const actual = p => p.locator('#mobile-navigation [aria-selected="true"]').textContent();
 
 test("las cuatro pestañas alternan con flechas, Inicio y Fin y recuerdan la vista matemática", opt, async t => {
   const { pagina: p } = await sesionDePrueba(t, "Pixel 7");
-  assert.equal(await p.getByRole("tablist").getByRole("tab").count(), 4);
+  assert.equal(await p.locator("#mobile-navigation [role=tab]:visible").count(), 2);
   assert.equal(await actual(p), "Escribir");
   const preview = p.locator(".math-preview-panel");
   assert.equal(await preview.getAttribute("open"), null);
-  await preview.locator("summary").tap();
+  await p.tap("#mobile-review-writing");
   await p.reload();
   assert.notEqual(await preview.getAttribute("open"), null);
   await tab(p, "Escribir").press("ArrowRight");
@@ -21,15 +21,18 @@ test("las cuatro pestañas alternan con flechas, Inicio y Fin y recuerdan la vis
   assert.equal(await p.getByRole("tabpanel").count(), 1);
   assert.equal(await p.locator("#thumb-bar").isVisible(), false);
   await tab(p, "Estructura").press("End");
+  assert.equal(await foco(p), "tab-more");
+  await tab(p, "Más").press("Enter");
   assert.equal(await actual(p), "Más");
+  await p.locator("#mobile-file-menu summary").press("Enter");
   await tab(p, "Más").press("Home");
   assert.equal(await actual(p), "Escribir");
 });
 
 test("Ir a, el editor de una tarjeta y los avisos revelan y enfocan su destino", opt, async t => {
   const { pagina: p } = await sesionDePrueba(t, "Pixel 7");
-  assert.equal(await p.getByRole("tab").count(), 4);
-  await tab(p, "Documento").tap();
+  assert.equal(await p.locator("#mobile-navigation [role=tab]:visible").count(), 2);
+  await irAlPanel(p, "Documento");
   await p.fill("#note-title", "Navegación");
   await tab(p, "Escribir").tap();
   await p.fill("#block-content", "\\ref{no-existe}");
@@ -43,7 +46,7 @@ test("Ir a, el editor de una tarjeta y los avisos revelan y enfocan su destino",
     assert.equal(await actual(p), panel === "Estructura" ? "Estructura · 1" : panel);
     assert.ok(await p.locator(selector).evaluate(el => el === document.activeElement));
   }
-  await tab(p, "Documento").tap();
+  await irAlPanel(p, "Documento");
   await paleta(p);
   await p.tap("#generate");
   await p.getByRole("link", { name: "Ir al bloque Texto" }).tap();
@@ -55,13 +58,13 @@ test("Ir a, el editor de una tarjeta y los avisos revelan y enfocan su destino",
 
 test("los cuatro paneles caben en dos pantallas con cinco bloques de una línea", opt, async t => {
   const { pagina: p } = await sesionDePrueba(t,"Pixel 7");
-  assert.equal(await p.getByRole("tab").count(), 4);
-  await tab(p, "Documento").tap();
+  assert.equal(await p.locator("#mobile-navigation [role=tab]:visible").count(), 2);
+  await irAlPanel(p, "Documento");
   await p.fill("#note-title","Dimensiones");
   await tab(p, "Escribir").tap();
   for (let i=0; i<5; i++) { await p.fill("#block-content", "Línea " + i); await p.tap("#thumb-add"); }
   for (const name of ["Escribir","Estructura","Documento","Más"]) {
-    await tab(p,name).tap();
+    await irAlPanel(p, name);
     assert.ok(await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight * 2), name);
   }
 });

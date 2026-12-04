@@ -15,7 +15,7 @@
       typeChip.setAttribute("aria-label", "Tipo de bloque: " + label);
       titleChip.textContent = image ? "＋ Pie" : "＋ Título";
       titleChip.setAttribute("aria-label", image ? "Añadir pie" : "Añadir título");
-      nativeTitle.hidden = mobile.matches && !title.value && !titleExpanded;
+      nativeTitle.hidden = !title.value && !titleExpanded;
       titleChip.hidden = !nativeTitle.hidden;
       const clipped = mobile.matches && !nativePicker;
       nativeType.classList.toggle("native-clipped", clipped);

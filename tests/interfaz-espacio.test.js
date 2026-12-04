@@ -12,6 +12,7 @@ test("el esquema localiza y edita un bloque entre cincuenta y recuerda su vista"
     await campo.fill(i === 47 ? "Cálculo de una integral doble" : "Apunte " + i);
     await campo.press("Control+Enter");
   }
+  await irAlPanel(pagina, "Estructura");
   await desplegar(pagina, "#structure-options");
   await pagina.selectOption("#structure-mode", "outline");
   await desplegar(pagina, "#structure-options");
@@ -30,6 +31,7 @@ test("plegar una rama conserva su estado y buscar un hijo muestra su ruta", opci
   await pagina.selectOption("#block-type", "theorem");
   await pagina.fill("#block-content", "Enunciado");
   await pagina.click("#add-block");
+  await irAlPanel(pagina, "Estructura");
   await pagina.getByRole("button", { name: /^Añadir un bloque dentro/ }).click();
   await pagina.selectOption("#block-type", "proof");
   await pagina.fill("#block-content", "Consecuencia");
@@ -58,6 +60,7 @@ test("el modo de concentración y los paneles estrechos conservan borrador y sel
   const campo = pagina.locator("#block-content");
   await campo.fill("Borrador");
   await campo.evaluate(el => el.setSelectionRange(1, 4));
+  await desplegar(pagina, "#mobile-file-menu");
   await pagina.click("#focus-writing");
   assert.equal(await pagina.locator("#focus-writing").getAttribute("aria-pressed"), "true");
   await irAlPanel(pagina, "Estructura");

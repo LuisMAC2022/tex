@@ -15,7 +15,7 @@ test("el chip de tipo conserva el borrador y sincroniza ayudas, título y vista 
   assert.equal(await campo.inputValue(), "Sea $x$.");
   assert.ok(await p.locator("#label-fields").isVisible());
   const vista = p.locator(".math-preview-panel");
-  if (await vista.getAttribute("open") === null) await vista.locator("summary").click();
+  if (await vista.getAttribute("open") === null) await p.tap("#mobile-review-writing");
   await p.locator("#math-preview .katex").first().waitFor();
   assert.equal(await p.locator("#block-title").isVisible(), false);
   await p.getByRole("button", { name: "Añadir título" }).tap();
@@ -43,9 +43,11 @@ test("Más tipos usa activación de teclado y ofrece el selector si no hay showP
   await p.getByRole("button", { name: "Añadir pie" }).waitFor();
 });
 
-test("el escritorio mantiene el selector y el título y el teléfono ahorra al menos 140 píxeles", opts, async t => {
+test("el escritorio mantiene el selector y despliega el título y el teléfono ahorra al menos 140 píxeles", opts, async t => {
   const { pagina: escritorio } = await sesionDePrueba(t);
   assert.ok(await escritorio.getByLabel("Tipo de bloque", { exact: true }).isVisible());
+  assert.ok(await escritorio.locator("#block-title").isHidden());
+  await escritorio.click("#title-chip");
   assert.ok(await escritorio.locator("#block-title").isVisible());
   const { pagina: p } = await sesionDePrueba(t, "Pixel 7");
   await irAlPanel(p, "Documento");

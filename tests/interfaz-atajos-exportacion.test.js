@@ -1,7 +1,7 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { abrir, cerrar, foco, irAlPanel, omitir, paleta, sesionDePrueba } from "./navegador.mjs";
+import { desplegar, abrir, cerrar, foco, irAlPanel, omitir, paleta, sesionDePrueba } from "./navegador.mjs";
 
 after(cerrar);
 const opts = { skip: omitir };
@@ -108,7 +108,8 @@ test("los atajos ceden ante modales, símbolos, anillo, un evento consumido o un
   await p.keyboard.press("Alt+Shift+KeyD");
   await p.click("#package-close");
   await p.selectOption("#block-type", "equation");
-  await p.click("#symbol-details > summary");
+  await desplegar(p, "#writing-tools-menu");
+  await p.click("#quick-symbol-search");
   await p.focus("#symbol-search");
   assert.equal(await foco(p), "symbol-search");
   await p.keyboard.press("Alt+Shift+KeyR");

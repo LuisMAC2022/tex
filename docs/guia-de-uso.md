@@ -696,33 +696,33 @@ El primer error de la sesión muestra **Copiar informe**. También puedes abrir 
 
 ## Espacio de trabajo
 
-Empieza a escribir en «Contenido». En el portátil, **Escribir** reúne el editor y la estructura. **Documento**
-lleva al título de la nota. Bajo **Más** están las preferencias, el informe de
-errores y los atajos. «Exportar» despliega los comandos sin abandonar la nota.
-En «Resultado» puedes abrir «Código LaTeX» para consultar el resultado, y
-«Versiones y copias del proyecto»
-para restaurar versiones o trasladar documentos. Cada vista conserva su desplazamiento y puedes volver a la
-edición en curso. Con el foco en una pestaña, las flechas recorren las pestañas. Pulsa Intro para abrir la vista.
-Abre «Etiqueta del bloque» para editar una etiqueta o proponerla desde el título.
-En pantallas amplias, «Concentración», «Estructura» y «Vista previa» están
-directamente en la barra de escritura. El fondo de color indica qué modos
-están activos. Puedes abrir Estructura o Vista previa sin salir antes de Concentración.
-Abre «Vista previa» en el portátil, o «Vista previa de las matemáticas» debajo de
-«Contenido» en el teléfono, para ver las fórmulas del bloque con KaTeX. En ventanas estrechas, las pestañas se adaptan al ancho
-aunque se use un ratón.
+La aplicación abre en «Escribir»: el cuadro «Contenido» ocupa el centro. Desde
+la barra superior, «Estructura» abre el esquema o las tarjetas, y «Vista previa»
+muestra las fórmulas (o la imagen del bloque) sin salir de la nota. En el teléfono
+el botón se llama «Fórmulas» o «Imagen», según el bloque, y abre la vista
+debajo del cuadro. La estructura ocupa un panel aparte en pantallas estrechas.
+El fondo de color distingue los controles activos. En el portátil,
+«Concentración» pliega ambos paneles; en el teléfono está dentro de «Archivo».
 
-Desde 64 rem con puntero fino, la barra superior fija reúne el título, el
-estado de la sesión y los controles del espacio de trabajo. El editor y la
-estructura se desplazan por separado. Los avisos de las acciones aparecen abajo
-a la derecha durante unos cuatro segundos.
+«Archivo» agrupa «Documento» y «Resultado» en el portátil. En el teléfono,
+«Documento» contiene también el resultado y «Más» lleva a las versiones, las
+preferencias y el informe de errores. Abre «Código LaTeX» para consultar el
+resultado, o «Versiones y copias del proyecto» para restaurar una versión o
+trasladar un documento. Vuelve con «Escribir» sin perder el borrador. Los
+menús se abren con clic, toque o Intro; Escape los cierra y devuelve el foco
+al botón del menú. Con el foco en una pestaña, las flechas permiten recorrer
+los destinos. «Exportar» abre su paleta sin abandonar la nota.
 
-En ese espacio de trabajo, el destino aparece junto a «Nuevo bloque». «Tipo de
-bloque» y «Título del bloque (opcional)» comparten una fila. Al elegir una lista,
-abre «Ayuda de la lista» junto a «Contenido» para consultar la sangría y el
-ejemplo. La fila de acciones se queda visible al desplazarte por el editor y
-muestra el atajo junto a «Añadir bloque» o «Guardar cambios». Debajo está
-«Símbolos matemáticos». En «Concentración», «Contenido» ocupa al menos el 60 %
-de la altura de la ventana.
+En el portátil, la barra permanece arriba, mientras el editor y la estructura
+se desplazan por separado. Los avisos aparecen abajo a la derecha durante unos
+cuatro segundos. Junto a «Tipo de bloque», abre «＋ Título» para agregar un
+título (o **Añadir pie** para una imagen). «Etiqueta del bloque» permite editar o
+proponer una etiqueta cuando el tipo la admite. La ayuda se abre solo cuando
+la pides: «Ayuda del contenido», «Ayuda de la lista» y «Sobre la vista previa».
+En el portátil, «Herramientas» agrupa «Buscar símbolos» y «Tabla de verdad».
+En el teléfono, ambas acciones siguen disponibles desde la barra del pulgar
+o su menú contextual. «Añadir bloque» o «Guardar cambios» siguen siendo las
+acciones principales.
 
 En «Estructura actual», abre «Buscar y organizar» para cambiar «Vista» entre «Esquema» y «Tarjetas», o deshacer y rehacer cambios de estructura.
 «Buscar bloques» filtra por tipo, título y contenido. Cada resultado conserva

@@ -13,7 +13,10 @@ for (const device of [undefined, "Pixel 7"]) {
       await field.focus();
       await p.keyboard.type("/verdad");
       await p.locator("#assist-list").getByText("Tabla de verdad", { exact: true }).click();
-    } else await p.click("#open-truth-table");
+    } else {
+      await p.click("#writing-tools-menu > summary");
+      await p.click("#open-truth-table");
+    }
     const dialog = p.locator("#truth-dialog");
     await dialog.locator("#truth-formulas").fill("p → (q ∧ p)");
     await dialog.getByRole("button", { name: "Bajar p", exact: true }).click();

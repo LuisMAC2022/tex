@@ -221,7 +221,7 @@
       $("#empty-blocks").hidden = blocks.length > 0;
       blocks.forEach((block, index) => blockList.append(blockItem(block, [index], null, [])));
       if (!rows.has(returnCard.dataset.blockId)) returnCard.hidden = true;
-      $("#tab-tree").textContent = "Estructura · " + rows.size;
+      $("#tab-tree .structure-count").textContent = " · " + rows.size;
       filter(); syncSelection();
       const current = rows.get(id)?.article;
       if (current && action) [...current.querySelectorAll("button[data-action]")].find(button => button.dataset.action === action)?.focus({ preventScroll: true });

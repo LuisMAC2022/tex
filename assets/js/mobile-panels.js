@@ -13,7 +13,7 @@
   ];
   T.createPanels = function (doc, deps) {
     const $ = selector => doc.querySelector(selector), win = doc.defaultView;
-    const media = win.matchMedia("(max-width: 47.99rem)");
+    const media = win.matchMedia("(width < 64rem), (not (pointer: fine))");
     const events = new AbortController(), options = { signal: events.signal };
     const navigation = $("#mobile-navigation"), mobileTabs = Array.from(navigation.querySelectorAll('[role="tab"]'));
     const desktopTabs = ["write", "document", "export"].map(key => $("#workspace-" + key));
@@ -24,6 +24,7 @@
 
     const concentration = $("#focus-writing"), structure = $(".structure-panel");
     const structureToggle = $("#toggle-structure"), review = $("#review-writing");
+    const mobileReview = $("#mobile-review-writing"), compactMenu = $("#mobile-file-menu");
     const workspace = $(".editor-workspace");
     const desktop = win.matchMedia("(min-width: 64rem) and (pointer: fine)");
     const inlinePreview = win.matchMedia("(min-width: 64rem) and (width < 80rem) and (pointer: fine)");
@@ -41,10 +42,11 @@
       const focused = Boolean(layout.focus);
       doc.body.classList.toggle("writing-focus", focused);
       concentration.setAttribute("aria-pressed", String(focused));
-      structure.hidden = !media.matches && (focused || Boolean(layout.hideStructure));
+      structure.hidden = !media.matches && (focused || layout.hideStructure !== false);
       structureToggle.setAttribute("aria-expanded", String(!structure.hidden));
       workspace.classList.toggle("structure-folded", structure.hidden);
-      review.setAttribute("aria-expanded", String(preview.open && !focused));
+      for (const trigger of [review, mobileReview]) trigger.setAttribute("aria-expanded", String(preview.open && !focused));
+      mobileReview.textContent = deps.imageType($("#block-type").value) ? "Imagen" : "Fórmulas";
     }
     function placeInlinePreview() {
       const anchor = contentField.hidden ? imageFields : contentError;
@@ -61,8 +63,8 @@
       if (preview.contains(focused)) focused.focus({ preventScroll: true });
     }
     function syncPreviewPlacement() {
-      if (!inlinePreview.matches) { restorePreview(); return; }
-      preview.before(previewPosition);
+      if (!inlinePreview.matches && !media.matches) { restorePreview(); return; }
+      if (!previewPosition.isConnected) preview.before(previewPosition);
       placeInlinePreview();
       contentObserver.observe(contentField, { attributes: true, attributeFilter: ["hidden"] });
     }
@@ -71,16 +73,19 @@
       paintLayout(); saveLayout();
     }, options);
     structureToggle.addEventListener("click", () => {
-      layout.hideStructure = layout.focus ? false : !layout.hideStructure;
+      layout.hideStructure = layout.focus ? false : !structure.hidden;
       layout.focus = false;
       paintLayout(); saveLayout();
     }, options);
-    review.addEventListener("click", () => {
+    function toggleReview() {
       preview.open = layout.focus || !preview.open;
       if (layout.focus) { layout.focus = false; saveLayout(); }
+      if (mode === "mobile" && active !== "write") select("write", { speak: false });
       paintLayout();
-      if (preview.open) preview.querySelector("summary").focus();
-    }, options);
+      if (preview.open) preview.querySelector("summary").focus({ preventScroll: mode === "desktop" && !inlinePreview.matches });
+    }
+    for (const trigger of [review, mobileReview]) trigger.addEventListener("click", toggleReview, options);
+    $("#block-type").addEventListener("change", paintLayout, options);
     preview.addEventListener("toggle", paintLayout, options);
     $("#workspace-document").addEventListener("click", () => {
       if (desktop.matches) return;
@@ -107,11 +112,18 @@
         for (const [id, panel] of panels) panel.hidden = id !== key;
         for (const tab of tabs) {
           const selected = tab.dataset.panel === key;
-          tab.setAttribute("aria-selected", String(selected)); tab.tabIndex = selected ? 0 : -1;
+          tab.setAttribute("aria-selected", String(selected)); tab.tabIndex = selected || tab.closest(".command-menu") || tab.id === "tab-write" ? 0 : -1;
         }
         if (mode === "mobile") {
           $("#panel-menu").hidden = key === "write" || key === "tree";
-          mobileTabs.find(t => t.dataset.panel === key).scrollIntoView({ inline: "center", block: "nearest" });
+          const compactTab = mobileTabs.find(t => t.dataset.panel === key);
+          const externalTab = compactTab.closest("details") ? compactMenu.querySelector("summary") : compactTab;
+          externalTab.scrollIntoView({ inline: "nearest", block: "nearest" });
+          const fileTitle = compactMenu.querySelector("summary");
+          const inFile = compactTab !== externalTab;
+          compactMenu.dataset.active = String(inFile);
+          if (inFile) fileTitle.setAttribute("aria-label", "Archivo: " + compactTab.textContent);
+          else fileTitle.removeAttribute("aria-label");
           win.scrollTo({ top: positions.get(key) || 0, behavior: "instant" });
         } else {
           doc.body.dataset.workspaceView = key;
@@ -131,8 +143,10 @@
             target = $("#note-title");
           }
         }
+        if (mode === "mobile" && target.closest("details")) target = compactMenu.querySelector("summary");
         target.focus({ preventScroll: true });
       }
+      if (mode === "mobile" && compactMenu.open && tab.closest("details")) compactMenu.open = false;
       if (speak) {
         const count = $("#block-list").querySelectorAll("article").length;
         deps.announce(key === "tree" ? "Panel Estructura, " + count + (count === 1 ? " bloque." : " bloques.") : "Panel " + tab.textContent + ".");
@@ -188,6 +202,7 @@
       const focused = doc.activeElement;
       unmount();
       mode = next;
+      doc.body.toggleAttribute("data-compact-workspace", mode === "mobile");
       if (!mode) { paintLayout(); return; }
       tabs = mode === "mobile" ? mobileTabs : desktopTabs;
       if (mode === "desktop") {
@@ -213,9 +228,6 @@
         }
       }
       if (mode === "desktop") {
-        const more = doc.createElement("h2");
-        more.textContent = "Más";
-        $("#writing-heading").closest("section").before(more);
         const footer = $("footer"), marker = doc.createComment("posición del pie");
         footer.before(marker); original.push({ node: footer, marker }); panels.get("export").append(footer);
       } else {
@@ -233,8 +245,11 @@
         const next = { Home: 0, End: tabs.length - 1, ArrowLeft: (i + tabs.length - 1) % tabs.length, ArrowRight: (i + 1) % tabs.length }[event.key];
         if (next === undefined) return;
         event.preventDefault();
-        if (mode === "desktop") tabs[next].focus();
-        else select(tabs[next].dataset.panel, { focus: true });
+        const target = tabs[next];
+        const menu = target.closest(".command-menu");
+        if (menu) menu.open = true;
+        if (mode === "desktop" || menu) target.focus();
+        else select(target.dataset.panel, { focus: true });
       }, options);
     }
     $(".skip-link").addEventListener("click", event => {
@@ -245,17 +260,13 @@
     function savePreview() {
       if (media.matches) try { win.localStorage.setItem(previewKey, preview.open ? "open" : "closed"); } catch { /* Solo para esta sesión. */ }
     }
-    preview.querySelector("summary").addEventListener("click", event => {
-      if (desktop.matches && preview.open) review.focus({ preventScroll: true });
-      if (!media.matches) return;
-      event.preventDefault();
-      preview.open = !preview.open;
-      savePreview();
+    preview.querySelector("summary").addEventListener("click", () => {
+      if (preview.open) (media.matches ? mobileReview : review).focus({ preventScroll: true });
     }, options);
     preview.addEventListener("toggle", savePreview, options);
     win.addEventListener("pagehide", savePreview, options);
     desktop.addEventListener("change", syncLayout, options);
-    media.addEventListener("change", syncLayout, options);
+    media.addEventListener("change", syncPreviewPlacement, options);
     inlinePreview.addEventListener("change", syncPreviewPlacement, options);
     syncLayout();
     syncPreviewPlacement();

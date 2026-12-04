@@ -28,12 +28,18 @@
       <nav id="mobile-navigation" aria-label="Navegación de la aplicación" hidden>
         <div role="tablist" aria-label="Paneles del editor">
           <button type="button" role="tab" id="tab-write" data-panel="write" aria-controls="panel-write">Escribir</button>
-          <button type="button" role="tab" id="tab-tree" data-panel="tree" aria-controls="panel-tree">Estructura</button>
-          <button type="button" role="tab" id="tab-document" data-panel="document" aria-controls="panel-document">Documento</button>
-          <button type="button" role="tab" id="tab-more" data-panel="more" aria-controls="panel-more">Más</button>
+          <button type="button" role="tab" id="tab-tree" data-panel="tree" aria-controls="panel-tree">Estructura<span class="structure-count"> · 0</span></button>
+          <button type="button" id="mobile-review-writing" aria-controls="math-preview-panel" aria-expanded="false">Fórmulas</button>
+          <button type="button" id="mobile-export-palette" aria-haspopup="dialog" aria-controls="export-palette" aria-expanded="false">Exportar</button>
+          <details id="mobile-file-menu" class="command-menu">
+            <summary>Archivo</summary>
+            <div class="command-items">
+              <button type="button" role="tab" id="tab-document" data-panel="document" aria-controls="panel-document">Documento</button>
+              <button type="button" role="tab" id="tab-more" data-panel="more" aria-controls="panel-more">Más</button>
+              <button type="button" id="panel-menu" data-action-id="radial.global" aria-haspopup="menu" hidden>Menú general</button>
+            </div>
+          </details>
         </div>
-        <button type="button" id="mobile-export-palette" aria-haspopup="dialog" aria-controls="export-palette" aria-expanded="false">Exportar</button>
-        <button type="button" id="panel-menu" data-action-id="radial.global" aria-label="Abrir menú general" aria-haspopup="menu" hidden>✥</button>
       </nav>
       <aside id="error-notice" aria-label="Aviso de error" hidden>
         <span id="error-notice-status" role="status">Se registró un error en este navegador.</span>
@@ -64,7 +70,7 @@
             <p class="block-target"><span id="block-target">El bloque se añadirá al final de la raíz del documento.</span></p>
             <p id="template-progress" hidden><span id="template-progress-text"></span> <button id="skip-template-step" type="button" class="secondary">Omitir paso</button> <button id="cancel-template" type="button" class="secondary">Cancelar plantilla</button></p>
             <p id="tray-summary" class="block-target" hidden></p>
-            <p class="field" id="native-type-field">
+            <div class="field" id="native-type-field">
               <label for="block-type">Tipo de bloque</label>
               <select id="block-type" name="blockType">
                 <option value="text">Texto</option>
@@ -83,7 +89,7 @@
                 <option value="table">Tabla</option>
                 <option value="graphic">Gráfico TikZ</option>
               </select>
-            </p>
+            </div>
             <p class="field" id="native-title-field"><label for="block-title">Título del bloque (opcional)</label><input id="block-title" name="blockTitle" type="text"></p>
             <details id="label-fields" hidden>
               <summary>Etiqueta del bloque</summary>
@@ -183,7 +189,7 @@
               <small id="block-help">El contenido se copia al documento <strong>tal cual</strong>: comandos como <code>\textbf{...}</code> o <code>\mathbb{R}</code>, llaves y matemáticas entre <code>$…$</code> o <code>$$…$$</code> llegan exactamente como los escribes, y la aplicación no inserta ningún carácter de escape. Por eso puedes pegar aquí LaTeX de otro documento sin revisarlo. A cambio, los caracteres reservados de LaTeX son cosa tuya: para que aparezcan impresos escribe <code>\%</code>, <code>\&amp;</code>, <code>\#</code>, <code>\_</code> o <code>\$</code> —un <code>%</code> suelto comenta el resto de su línea—. Se permiten párrafos separados por una línea vacía y una lista toma un elemento por línea. Solo el título del bloque y los metadatos se escapan por completo, porque la aplicación los coloca dentro de un argumento.</small>
               </details>
               </div>
-              <textarea id="block-content" name="blockContent" rows="6" aria-describedby="block-help block-error"></textarea>
+              <textarea id="block-content" name="blockContent" rows="6" placeholder="Escribe aquí…" aria-describedby="block-help block-error"></textarea>
               <span id="block-error" class="error" aria-live="polite"></span>
               <span id="list-tools" role="toolbar" aria-label="Sangría de lista" hidden>
                 <button id="list-indent" class="secondary" type="button">Sangrar</button>
@@ -260,7 +266,15 @@
               <li><button id="add-block" disabled type="button"><span id="add-block-label">Añadir bloque</span><kbd id="add-block-key" aria-hidden="true" hidden></kbd></button></li>
               <li><button id="paste-block" class="secondary" type="button" hidden>Pegar bloque</button></li>
               <li><button id="cancel-edit" class="secondary" type="button" hidden>Cancelar edición</button></li>
-              <li class="truth-desktop-entry"><button id="open-truth-table" class="secondary" type="button" data-action-id="truth.open" aria-haspopup="dialog">Tabla de verdad</button></li>
+              <li class="truth-desktop-entry">
+                <details id="writing-tools-menu" class="command-menu command-menu-up">
+                  <summary>Herramientas</summary>
+                  <div class="command-items">
+                    <button id="open-truth-table" type="button" data-action-id="truth.open" aria-haspopup="dialog">Tabla de verdad</button>
+                    <button id="quick-symbol-search" type="button">Buscar símbolos</button>
+                  </div>
+                </details>
+              </li>
             </menu>
             <button type="button" class="secondary" id="return-card" hidden>Volver a la estructura</button>
             <p id="session-status" role="status"></p>
@@ -325,8 +339,8 @@
           </div>
             <details class="math-preview-panel" id="math-preview-panel">
               <summary>Vista previa de las matemáticas</summary>
-              <p>KaTeX orienta sobre los tramos matemáticos, pero no es LaTeX completo ni reproduce la tipografía del PDF final. No revisa la prosa: un <code>%</code> suelto, un <code>_</code> o <code>&amp;</code> fuera de matemáticas, o un <code>\textbf{</code> sin cerrar pueden fallar en Overleaf aunque esta vista no avise.</p>
               <div id="math-preview"></div>
+              <details id="preview-help"><summary>Sobre la vista previa</summary><p>KaTeX orienta sobre los tramos matemáticos, pero no es LaTeX completo ni reproduce la tipografía del PDF final. No revisa la prosa: un <code>%</code> suelto, un <code>_</code> o <code>&amp;</code> fuera de matemáticas, o un <code>\textbf{</code> sin cerrar pueden fallar en Overleaf aunque esta vista no avise.</p></details>
               <p id="math-preview-status" class="preview-status" aria-live="polite" aria-atomic="true"></p>
             </details>
 

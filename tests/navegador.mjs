@@ -88,7 +88,7 @@ export async function paleta(pagina) {
 }
 
 export async function codigo(pagina) {
-  await pagina.getByRole("tab", { name: "Resultado", exact: true }).click();
+  await irAlPanel(pagina, "Resultado");
   await desplegar(pagina, "#export-options");
   await (await paleta(pagina)).getByRole("button", { name: "Regenerar", exact: true }).click();
   return pagina.locator("#latex-output").inputValue();
@@ -113,6 +113,18 @@ export async function sesionDePrueba(t, dispositivo) {
 }
 
 export async function irAlPanel(pagina, nombre) {
-  const tab = pagina.getByRole("tab", { name: nombre === "Estructura" ? /^Estructura · \d+$/ : nombre, exact: true });
-  if (await tab.isVisible()) await tab.click();
+  const movil = await pagina.evaluate(() => !matchMedia("(min-width: 64rem) and (pointer: fine)").matches);
+  await pagina.waitForFunction(compacto => document.body.hasAttribute("data-compact-workspace") === compacto, movil);
+  if (nombre === "Estructura" && !movil) {
+    if (await pagina.locator("#structure-panel").isHidden()) await pagina.click("#toggle-structure");
+    return;
+  }
+  const menu = movil ? "#mobile-file-menu" : "#desktop-file-menu";
+  const id = (movil
+    ? { Escribir: "#tab-write", Estructura: "#tab-tree", Documento: "#tab-document", Más: "#tab-more", Resultado: "#tab-document" }
+    : { Escribir: "#workspace-write", Documento: "#workspace-document", Resultado: "#workspace-export" })[nombre];
+  if (!id) throw new Error("Panel desconocido: " + nombre);
+  const tab = pagina.locator(id);
+  if (!(await tab.isVisible()) && await pagina.locator(menu).isVisible()) await desplegar(pagina, menu);
+  await tab.click();
 }

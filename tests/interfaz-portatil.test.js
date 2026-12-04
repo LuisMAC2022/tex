@@ -1,6 +1,6 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
-import { desplegar, abrir, cerrar, omitir } from "./navegador.mjs";
+import { irAlPanel, desplegar, abrir, cerrar, omitir } from "./navegador.mjs";
 
 after(cerrar);
 
@@ -10,7 +10,7 @@ test("medidas de referencia del portátil con veinticinco párrafos", { skip: om
     await pagina.evaluate(() => document.fonts.ready);
     const campoInicial = await pagina.locator("#block-content").evaluate(campo => campo.getBoundingClientRect().top);
     assert.ok(campoInicial <= 160, `Contenido empieza en ${campoInicial} px al cargar`);
-    await pagina.getByRole("tab", { name: "Documento", exact: true }).click();
+    await irAlPanel(pagina, "Documento");
     await pagina.fill("#note-title", "Derivadas parciales");
     await pagina.getByRole("tab", { name: "Escribir", exact: true }).click();
     await pagina.selectOption("#block-type", "text");
@@ -19,6 +19,7 @@ test("medidas de referencia del portátil con veinticinco párrafos", { skip: om
       await pagina.click("#add-block");
     }
     await pagina.evaluate(() => document.fonts.ready);
+    await irAlPanel(pagina, "Estructura");
     const medidas = await pagina.evaluate(() => {
       const caja = selector => document.querySelector(selector).getBoundingClientRect();
       const estado = caja("#app-status");
@@ -89,6 +90,7 @@ test("medidas de referencia del portátil con veinticinco párrafos", { skip: om
 test("la estructura queda a la izquierda y el editor conserva su ancho máximo", { skip: omitir }, async () => {
   const { pagina, contexto } = await abrir();
   try {
+    await irAlPanel(pagina, "Estructura");
     for (const width of [1280, 1366, 1440, 1536, 1920]) {
       await pagina.setViewportSize({ width, height: 768 });
       for (const abierta of [false, true]) {
@@ -116,7 +118,7 @@ test("la estructura queda a la izquierda y el editor conserva su ancho máximo",
 test("Revisión y Contenido se ven juntos con veinticinco bloques", { skip: omitir }, async () => {
   const { pagina, contexto } = await abrir();
   try {
-    await pagina.getByRole("tab", { name: "Documento", exact: true }).click();
+    await irAlPanel(pagina, "Documento");
     await pagina.fill("#note-title", "Derivadas parciales");
     await pagina.getByRole("tab", { name: "Escribir", exact: true }).click();
     await pagina.selectOption("#block-type", "text");
@@ -160,6 +162,7 @@ test("Revisión pasa al editor por debajo de 80 rem y conserva su estado al redi
     const revision = await integrada.boundingBox();
     assert.ok(revision.y >= contenido.y + contenido.height);
     assert.equal(revision.x, contenido.x);
+    await irAlPanel(pagina, "Estructura");
     await pagina.click("#toggle-structure");
     assert.equal(await pagina.locator("#structure-panel").isVisible(), false);
 
@@ -168,7 +171,7 @@ test("Revisión pasa al editor por debajo de 80 rem y conserva su estado al redi
     await lateral.waitFor();
     const editor = await pagina.locator(".block-editor").boundingBox();
     assert.ok((await lateral.boundingBox()).x > editor.x + editor.width);
-    await lateral.locator("summary").click();
+    await lateral.locator(":scope > summary").click();
     assert.equal(await pagina.evaluate(() => document.activeElement.id), "review-writing");
     assert.equal(await pagina.locator("#math-preview-panel").isVisible(), false);
   } finally {
@@ -239,6 +242,7 @@ test("las tarjetas compactas permiten editar con ratón y teclado sin desplazar 
       await pagina.fill("#block-content", `Párrafo ${n}.`);
       await pagina.click("#add-block");
     }
+    await irAlPanel(pagina, "Estructura");
     const tarjetas = pagina.locator("#block-list article");
     assert.equal(await tarjetas.count(), 25);
     const primera = tarjetas.first(), vigesima = tarjetas.nth(19);
@@ -304,6 +308,7 @@ test("Ver todo aparece con el recorte de dos líneas y Esquema conserva la edici
       await pagina.fill("#block-content", contenido);
       await pagina.click("#add-block");
     }
+    await irAlPanel(pagina, "Estructura");
     const tarjetas = pagina.locator("#block-list article");
     assert.equal(await tarjetas.first().locator(".preview-toggle").isVisible(), false);
     const segunda = tarjetas.nth(1);
@@ -338,7 +343,7 @@ test("las vistas generan el documento y conservan la edición, Deshacer y el des
     await tab("Escribir").focus();
     await pagina.keyboard.press("ArrowRight");
     await pagina.keyboard.press("Enter");
-    assert.equal(await tab("Documento").getAttribute("aria-selected"), "true");
+    assert.equal(await pagina.locator("#workspace-document").getAttribute("aria-selected"), "true");
     assert.equal(await pagina.evaluate(() => document.activeElement.id), "note-title");
     await pagina.fill("#note-title", "Prueba de vistas");
     await pagina.locator("#workspace-panel-document").evaluate(panel => { panel.scrollTop = 200; });
@@ -350,11 +355,12 @@ test("las vistas generan el documento y conservan la edición, Deshacer y el des
     const campo = pagina.locator("#block-content");
     await campo.fill("Párrafo guardado");
     await pagina.click("#add-block");
+    await irAlPanel(pagina, "Estructura");
     await pagina.locator("#block-list article h4").click();
     await campo.press("End");
     await pagina.keyboard.type("!");
 
-    await tab("Resultado").click();
+    await irAlPanel(pagina, "Resultado");
     await desplegar(pagina, "#export-options");
     const salida = pagina.locator("#latex-output");
     assert.match(await salida.inputValue(), /Párrafo guardado/);
@@ -368,9 +374,9 @@ test("las vistas generan el documento y conservan la edición, Deshacer y el des
     await pagina.setViewportSize({ width: 1366, height: 768 });
     const exportacion = pagina.locator("#workspace-panel-export");
     await exportacion.evaluate(panel => { panel.scrollTop = 120; });
-    await tab("Documento").click();
+    await irAlPanel(pagina, "Documento");
     assert.equal(await desplazamiento(), posicion);
-    await tab("Resultado").click();
+    await irAlPanel(pagina, "Resultado");
     assert.equal(await exportacion.evaluate(panel => panel.scrollTop), 120);
     await tab("Escribir").click();
     assert.ok(await pagina.locator("#cancel-edit").isVisible());

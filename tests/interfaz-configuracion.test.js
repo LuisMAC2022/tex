@@ -1,11 +1,11 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { cerrar, omitir, sesionDePrueba } from "./navegador.mjs";
+import { irAlPanel, cerrar, omitir, sesionDePrueba } from "./navegador.mjs";
 after(cerrar);
 test("importar una parte conserva los alias y avisa de una parte desconocida", { skip: omitir }, async t => {
   const { pagina: p } = await sesionDePrueba(t);
-  await p.getByRole("tab", { name: "Documento", exact: true }).click();
+  await irAlPanel(p, "Documento");
   await p.click("#writing-preferences > summary");
   const total = await p.locator("#alias-list tr").count();
   p.once("dialog", dlg => dlg.accept());

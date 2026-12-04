@@ -11,6 +11,7 @@ for (const device of [undefined, "Pixel 7"]) {
     const field = p.locator("#block-content");
     await p.selectOption("#block-type", "definition");
     if (device) await p.tap("#title-chip");
+    if (await p.locator("#block-title").isHidden()) await p.click("#title-chip");
     await p.fill("#block-title", "Límite uniforme");
     await field.fill("Sea $x$ un valor.");
     if (device) await p.tap("#thumb-add");
@@ -42,6 +43,7 @@ for (const device of [undefined, "Pixel 7"]) {
       await p.getByRole("menuitem", { name: "Deshacer cambio de estructura", exact: true }).tap();
       await irAlPanel(p, "Escribir");
     } else {
+      await irAlPanel(p, "Estructura");
       await desplegar(p, "#structure-options");
       await p.locator("#undo-structure").press("Enter");
     }

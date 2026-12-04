@@ -1,13 +1,13 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
-import { cerrar, omitir, sesionDePrueba, codigo, foco } from "./navegador.mjs";
+import { irAlPanel, cerrar, omitir, sesionDePrueba, codigo, foco } from "./navegador.mjs";
 
 after(cerrar);
 const opciones = { skip: omitir };
 
 test("Añadir bloque y Ctrl+Intro conservan el orden, el LaTeX y el foco de captura", opciones, async t => {
   const { pagina } = await sesionDePrueba(t);
-  await pagina.getByRole("tab", { name: "Documento", exact: true }).click();
+  await irAlPanel(pagina, "Documento");
   await pagina.fill("#note-title", "Notas");
   await pagina.getByRole("tab", { name: "Escribir", exact: true }).click();
   await pagina.fill("#block-content", "Primer párrafo.");
@@ -21,11 +21,12 @@ test("Añadir bloque y Ctrl+Intro conservan el orden, el LaTeX y el foco de capt
 
 test("editar, cancelar y guardar respetan el texto del bloque original", opciones, async t => {
   const { pagina } = await sesionDePrueba(t);
-  await pagina.getByRole("tab", { name: "Documento", exact: true }).click();
+  await irAlPanel(pagina, "Documento");
   await pagina.fill("#note-title", "Ediciones");
   await pagina.getByRole("tab", { name: "Escribir", exact: true }).click();
   await pagina.fill("#block-content", "Original");
   await pagina.click("#add-block");
+  await irAlPanel(pagina, "Estructura");
   const editar = pagina.getByRole("button", { name: /^Editar Texto,/ });
   await editar.click();
   assert.equal(await pagina.inputValue("#block-content"), "Original");
@@ -42,7 +43,7 @@ test("editar, cancelar y guardar respetan el texto del bloque original", opcione
 
 test("los cambios de tipo muestran las ayudas y los campos de figura llegan al documento", opciones, async t => {
   const { pagina } = await sesionDePrueba(t);
-  await pagina.getByRole("tab", { name: "Documento", exact: true }).click();
+  await irAlPanel(pagina, "Documento");
   await pagina.fill("#note-title", "Figuras");
   await pagina.getByRole("tab", { name: "Escribir", exact: true }).click();
   await pagina.selectOption("#block-type", "proof");
@@ -51,6 +52,7 @@ test("los cambios de tipo muestran las ayudas y los campos de figura llegan al d
   assert.ok(await pagina.locator("#image-fields").isVisible());
   assert.equal(await pagina.locator("#proof-help").isVisible(), false);
   await pagina.fill("#image-path", "grafica.pdf");
+  if (await pagina.locator("#block-title").isHidden()) await pagina.click("#title-chip");
   await pagina.fill("#block-title", "Curva");
   await pagina.click("#image-turn");
   await pagina.click("#add-block");

@@ -48,12 +48,12 @@ test("la página abre sin errores aunque el navegador bloquee el almacenamiento 
 
 test("añadir un bloque y generar deja su contenido literal en el código LaTeX", opciones, async () => {
   const { pagina, contexto, errores } = await abrir();
-  await pagina.getByRole("tab", { name: "Documento", exact: true }).click();
+  await irAlPanel(pagina, "Documento");
   await pagina.fill("#note-title", "Nota de prueba");
   await pagina.getByRole("tab", { name: "Escribir", exact: true }).click();
   await pagina.fill("#block-content", String.raw`Sea $f\colon \mathbb{R}\to\mathbb{R}$ continua.`);
   await pagina.getByRole("button", { name: "Añadir bloque" }).click();
-  await pagina.getByRole("tab", { name: "Resultado", exact: true }).click();
+  await irAlPanel(pagina, "Resultado");
   await desplegar(pagina, "#export-options");
   await (await paleta(pagina)).getByRole("button", { name: "Regenerar", exact: true }).click();
   const codigo = await pagina.inputValue("#latex-output");

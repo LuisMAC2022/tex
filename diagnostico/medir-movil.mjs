@@ -9,13 +9,13 @@ const tarjetas = "#block-list article";
 const tamanos = [[320, 568], [390, 844], [430, 932]];
 
 export async function medirNavegacion(pagina, desplazar = false) {
-  return pagina.locator("#mobile-navigation button:visible").evaluateAll((botones, desplazar) =>
+  return pagina.locator("#mobile-navigation [role=tablist] > button:visible, #mobile-file-menu > summary:visible").evaluateAll((botones, desplazar) =>
     botones.map(b => {
       if (desplazar) b.scrollIntoView({ block: "nearest", inline: "center" });
       const r = b.getBoundingClientRect();
       const objetivo = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
       // scrollLeft puede redondearse al píxel CSS entero.
-      return { id: b.id, right: Math.round(r.right), dentro: r.left >= -.5 && r.right <= innerWidth + .5 &&
+      return { id: b.id || b.parentElement.id, right: Math.round(r.right), dentro: r.left >= -.5 && r.right <= innerWidth + .5 &&
         b.scrollWidth <= b.clientWidth && b.contains(objetivo) };
     }), desplazar);
 }

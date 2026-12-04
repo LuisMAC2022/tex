@@ -1,6 +1,6 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
-import { cerrar, desplegar, omitir, sesionDePrueba } from "./navegador.mjs";
+import { irAlPanel, cerrar, desplegar, omitir, sesionDePrueba } from "./navegador.mjs";
 
 after(cerrar);
 
@@ -12,7 +12,9 @@ test("la barra de escritura mantiene visibles los tres modos y colorea solo los 
   const previa = p.getByRole("button", {name:"Vista previa", exact:true});
   const fondo = boton => boton.evaluate(el => getComputedStyle(el).backgroundColor);
   for (const boton of [concentracion, estructura, previa]) assert.ok(await boton.isVisible());
-  const apagado = await fondo(concentracion), encendido = await fondo(estructura);
+  const apagado = await fondo(concentracion);
+  await estructura.press("Enter");
+  const encendido = await fondo(estructura);
   assert.notEqual(apagado, encendido);
   await concentracion.press("Enter");
   await p.mouse.move(1, 1);
@@ -24,15 +26,16 @@ test("la barra de escritura mantiene visibles los tres modos y colorea solo los 
   assert.equal(await previa.getAttribute("aria-expanded"), "true");
   assert.equal(await fondo(previa), encendido);
   assert.equal(await p.locator("#structure-search").isVisible(), false);
+  await irAlPanel(p, "Estructura");
   await desplegar(p, "#structure-options");
   await p.fill("#structure-search", "integral");
 });
 
 test("Resultado conserva código y copias sin mostrar los comandos hasta abrir la paleta", {skip: omitir}, async t => {
   const {pagina:p} = await sesionDePrueba(t);
-  await p.getByRole("tab", {name:"Documento", exact:true}).click();
+  await irAlPanel(p, "Documento");
   await p.fill("#note-title", "Apuntes");
-  await p.getByRole("tab", {name:"Resultado", exact:true}).click();
+  await irAlPanel(p, "Resultado");
   assert.ok(await p.locator("#open-export-palette").isVisible());
   assert.ok(await p.locator("#download-tex").isHidden());
   assert.ok(await p.locator("#open-overleaf").isHidden());

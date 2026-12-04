@@ -336,7 +336,7 @@
 
 ## `tests/interfaz-medicion-movil.test.js` — 3 pruebas
 
-- el diagnóstico mide cuatro pestañas y Exportar sin duplicar el menú de Estructura
+- el diagnóstico mide cuatro accesos directos y el menú Archivo
 - la navegación cabe a tamaño normal y permite alcanzar cada destino con texto grande
 - la hoja táctil presenta dos filas completas y conserva la selección al insertar
 
@@ -354,6 +354,11 @@
 - clic derecho y Mayús+F10 abren el anillo y Griegas inserta el símbolo elegido
 - el arrastre desde Menú envuelve la selección en el primer argumento
 - un segundo dedo cancela el anillo antes de aplicar una acción
+
+## `tests/interfaz-minimal.test.js` — 2 pruebas
+
+- el editor empieza sin paneles y abre las opciones de Archivo solo cuando se piden
+- a 320 px los controles principales siguen arriba y Fórmulas no reemplaza Escribir
 
 ## `tests/interfaz-overleaf.test.js` — 4 pruebas
 
@@ -414,7 +419,7 @@
 
 - el chip de tipo conserva el borrador y sincroniza ayudas, título y vista previa
 - Más tipos usa activación de teclado y ofrece el selector si no hay showPicker
-- el escritorio mantiene el selector y el título y el teléfono ahorra al menos 140 píxeles
+- el escritorio mantiene el selector y despliega el título y el teléfono ahorra al menos 140 píxeles
 
 ## `tests/interfaz-toque-movil.test.js` — 1 pruebas
 
@@ -705,4 +710,4 @@ No usa `node:test`: es un script con 54 aserciones sobre `index.html` (doctype, 
 
 ---
 
-470 pruebas con `node:test` más la comprobación estructural.
+472 pruebas con `node:test` más la comprobación estructural.

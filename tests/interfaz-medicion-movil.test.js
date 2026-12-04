@@ -4,11 +4,11 @@ import { cerrar, omitir, sesionDePrueba } from "./navegador.mjs";
 import { medirNavegacion, simbolos } from "../diagnostico/medir-movil.mjs";
 
 after(cerrar);
-test("el diagnóstico mide cuatro pestañas y Exportar sin duplicar el menú de Estructura", { skip: omitir }, async t => {
+test("el diagnóstico mide cuatro accesos directos y el menú Archivo", { skip: omitir }, async t => {
   const { pagina } = await sesionDePrueba(t, "Pixel 7");
   await pagina.tap("#tab-tree");
   const botones = await medirNavegacion(pagina);
-  assert.deepEqual(botones.map(b => b.id), ["tab-write", "tab-tree", "tab-document", "tab-more", "mobile-export-palette"]);
+  assert.deepEqual(botones.map(b => b.id), ["tab-write", "tab-tree", "mobile-review-writing", "mobile-export-palette", "mobile-file-menu"]);
   assert.ok(botones.every(b => typeof b.dentro === "boolean"));
 });
 
@@ -25,8 +25,10 @@ test("la navegación cabe a tamaño normal y permite alcanzar cada destino con t
     if (width !== 195) assert.ok((await medirNavegacion(p)).every(b => b.dentro), width + " px");
     const estilo = await p.addStyleTag({content:"html { font-size: 200% }"});
     assert.ok((await medirNavegacion(p,true)).every(b => b.dentro), width + " px al 200%");
+    const archivo = p.locator("#mobile-file-menu > summary");
     for (const id of ["tab-document","tab-more"]) {
-      await p.locator("#" + id).evaluate(b => b.scrollIntoView({inline:"nearest", block:"nearest"}));
+      await archivo.evaluate(el => el.scrollIntoView({block:"nearest", inline:"end", behavior:"instant"}));
+      await archivo.tap();
       await p.tap("#" + id);
       assert.equal(await p.locator("#" + id).getAttribute("aria-selected"), "true");
     }

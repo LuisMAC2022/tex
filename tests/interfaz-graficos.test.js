@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import test, { after } from "node:test";
-import { cerrar, omitir, paleta, desplegar, sesionDePrueba } from "./navegador.mjs";
+import { irAlPanel, cerrar, omitir, paleta, desplegar, sesionDePrueba } from "./navegador.mjs";
 
 after(cerrar);
 for (const device of [undefined, "Pixel 7"]) test("TikZ libre: alta, advertencia y descarga con autorización" + " · " + (device || "portátil"), {skip: omitir}, async t => {
   const {pagina:p} = await sesionDePrueba(t, device);
-  await p.click(device ? "#tab-document" : "#workspace-document");
+  await irAlPanel(p, "Documento");
   await p.fill("#note-title", "Una figura");
   await p.click(device ? "#tab-write" : "#workspace-write");
   await p.selectOption("#block-type", "graphic");
@@ -13,7 +13,7 @@ for (const device of [undefined, "Pixel 7"]) test("TikZ libre: alta, advertencia
   await p.fill("#block-content", raw);
   await p.click(device ? "#thumb-add" : "#add-block");
   assert.equal(await p.locator("#block-list article").count(), 1);
-  await p.click(device ? "#tab-document" : "#workspace-export");
+  await irAlPanel(p, "Resultado");
   await paleta(p);
   await p.click("#download-tex");
   assert.match(await p.locator("#app-status").textContent(), /autorizar.*tikz/i);
@@ -47,6 +47,7 @@ test("plantillas: SVG local, conversión confirmada y deshacer recuperan paráme
   await p.click("#graphic-convert");
   assert.equal(await p.inputValue("#graphic-mode"),"raw");
   assert.match(await p.inputValue("#block-content"),/\\begin\{tikzpicture\}/);
+  await irAlPanel(p, "Estructura");
   await desplegar(p,"#structure-options");
   await p.click("#undo-structure");
   assert.equal(await p.inputValue("#graphic-mode"),"structured");

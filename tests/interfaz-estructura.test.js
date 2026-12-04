@@ -20,6 +20,7 @@ async function accion(p, i, nombre, submenu) {
 
 test("editar y añadir dentro sitúan el foco en el tipo y conservan el nivel de los hijos", opciones, async t => {
   const { pagina: p } = await sesionDePrueba(t);
+  await irAlPanel(p, "Estructura");
   await añadir(p, "Padre");
   await tarjeta(p, 0).getByRole("button", { name: /^Editar/ }).click();
   assert.equal(await foco(p), "block-type");
@@ -33,6 +34,7 @@ test("editar y añadir dentro sitúan el foco en el tipo y conservan el nivel de
 
 test("duplicar, subir y bajar conservan la identidad visible y el foco de la acción", opciones, async t => {
   const { pagina: p } = await sesionDePrueba(t);
+  await irAlPanel(p, "Estructura");
   await añadir(p, "Uno");
   await añadir(p, "Dos");
   await accion(p, 0, /^Duplicar/);
@@ -52,6 +54,7 @@ test("duplicar, subir y bajar conservan la identidad visible y el foco de la acc
 
 test("anidar y sacar anuncian la numeración y mantienen el foco en el botón de la nueva ruta", opciones, async t => {
   const { pagina: p } = await sesionDePrueba(t);
+  await irAlPanel(p, "Estructura");
   for (const title of ["Clase", "Pre-Clase", "Repaso"]) {
     if (!(await p.locator("#block-title").isVisible())) await p.click("#title-chip");
     await p.fill("#block-title", title);
@@ -90,6 +93,7 @@ test("anidar y sacar anuncian la numeración y mantienen el foco en el botón de
 
 test("copiar y pegar usan la bandeja y el foco pasa a la copia", opciones, async t => {
   const { pagina: p } = await sesionDePrueba(t);
+  await irAlPanel(p, "Estructura");
   await añadir(p, "Copiable");
   await accion(p, 0, /^Copiar bloque$/);
   assert.match(await activo(p), /^Acciones para Texto,/);
@@ -102,6 +106,7 @@ test("copiar y pegar usan la bandeja y el foco pasa a la copia", opciones, async
 
 test("eliminar un padre pide confirmación, mueve el foco y permite deshacer y rehacer", opciones, async t => {
   const { pagina: p } = await sesionDePrueba(t);
+  await irAlPanel(p, "Estructura");
   await añadir(p, "Padre");
   await tarjeta(p, 0).getByRole("button", { name: /^Añadir un bloque dentro/ }).click();
   await añadir(p, "Hijo");
@@ -123,6 +128,7 @@ test("eliminar un padre pide confirmación, mueve el foco y permite deshacer y r
 
 test("Datos renumera tarjetas y Esquema y recupera los ajustes del documento", opciones, async t => {
   const { pagina: p } = await sesionDePrueba(t);
+  await irAlPanel(p, "Estructura");
   await irAlPanel(p, "Documento");
   await p.fill("#topic", "Unidad");
   await irAlPanel(p, "Escribir");

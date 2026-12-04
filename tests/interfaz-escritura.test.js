@@ -1,6 +1,6 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
-import { cerrar, omitir, sesionDePrueba, foco } from "./navegador.mjs";
+import { irAlPanel, cerrar, omitir, sesionDePrueba, foco } from "./navegador.mjs";
 
 after(cerrar);
 const opciones = { skip: omitir };
@@ -40,7 +40,7 @@ test("las sugerencias de referencias y citas insertan los destinos del documento
   await p.fill("#block-label", "ec:uno");
   await p.fill("#block-content", "1");
   await p.click("#add-block");
-  await p.getByRole("tab", { name: "Documento", exact: true }).click();
+  await irAlPanel(p, "Documento");
   await p.click("#document-references > summary");
   await p.click("#add-course-references");
   await p.getByRole("tab", { name: "Escribir", exact: true }).click();
