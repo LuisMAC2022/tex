@@ -1,32 +1,41 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
-import { cerrar, desplegar, foco, omitir, sesionDePrueba } from "./navegador.mjs";
+import { cerrar, desplegar, omitir, sesionDePrueba } from "./navegador.mjs";
 
 after(cerrar);
 
-test("escribir deja las opciones de vista y de estructura cerradas pero alcanzables con el teclado", {skip: omitir}, async t => {
+test("la barra de escritura mantiene visibles los tres modos y colorea solo los activos", {skip: omitir}, async t => {
   const {pagina:p} = await sesionDePrueba(t);
   assert.ok(await p.locator("#block-content").isVisible());
-  assert.equal(await p.locator("#focus-writing").isVisible(), false);
+  const concentracion = p.getByRole("button", {name:"Concentración", exact:true});
+  const estructura = p.getByRole("button", {name:"Estructura", exact:true});
+  const previa = p.getByRole("button", {name:"Vista previa", exact:true});
+  const fondo = boton => boton.evaluate(el => getComputedStyle(el).backgroundColor);
+  for (const boton of [concentracion, estructura, previa]) assert.ok(await boton.isVisible());
+  const apagado = await fondo(concentracion), encendido = await fondo(estructura);
+  assert.notEqual(apagado, encendido);
+  await concentracion.press("Enter");
+  await p.mouse.move(1, 1);
+  for (const boton of [concentracion, estructura, previa]) assert.ok(await boton.isVisible());
+  assert.equal(await fondo(concentracion), encendido);
+  assert.equal(await fondo(estructura), apagado);
+  await previa.press("Enter");
+  assert.equal(await concentracion.getAttribute("aria-pressed"), "false");
+  assert.equal(await previa.getAttribute("aria-expanded"), "true");
+  assert.equal(await fondo(previa), encendido);
   assert.equal(await p.locator("#structure-search").isVisible(), false);
-  const vista = p.locator("#workspace-view-options > summary");
-  await vista.press("Enter");
-  await p.keyboard.press("Tab");
-  assert.equal(await foco(p), "focus-writing");
-  await p.keyboard.press("Escape");
-  assert.equal(await p.locator("#workspace-view-options").getAttribute("open"), null);
-  assert.ok(await vista.evaluate(el => document.activeElement === el));
   await desplegar(p, "#structure-options");
   await p.fill("#structure-search", "integral");
 });
 
-test("Exportar muestra la descarga antes que el código y las copias de proyecto", {skip: omitir}, async t => {
+test("Resultado conserva código y copias sin mostrar los comandos hasta abrir la paleta", {skip: omitir}, async t => {
   const {pagina:p} = await sesionDePrueba(t);
   await p.getByRole("tab", {name:"Documento", exact:true}).click();
   await p.fill("#note-title", "Apuntes");
-  await p.getByRole("tab", {name:"Exportar", exact:true}).click();
-  assert.ok(await p.locator("#download-tex").isVisible());
-  assert.ok(await p.locator("#open-overleaf").isVisible());
+  await p.getByRole("tab", {name:"Resultado", exact:true}).click();
+  assert.ok(await p.locator("#open-export-palette").isVisible());
+  assert.ok(await p.locator("#download-tex").isHidden());
+  assert.ok(await p.locator("#open-overleaf").isHidden());
   assert.equal(await p.locator("#latex-output").isVisible(), false);
   assert.equal(await p.locator("#save-version").isVisible(), false);
   await desplegar(p, "#export-options");

@@ -265,7 +265,7 @@
       dialog.showModal();
       query.focus();
     }
-    $("#open-packages").addEventListener("click", event => open("", event.currentTarget));
+    $("#open-packages").addEventListener("click", () => T.runAction("packages.open", { button: doc.activeElement }));
     $("#package-close").addEventListener("click", () => dialog.close());
     dialog.addEventListener("close", () => {
       $("#package-log").value = "";

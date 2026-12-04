@@ -9,10 +9,10 @@
   const contentField = $("#block-content").closest(".field");
   const status = $("#app-status");
   const noteTitle = $("#note-title");
-  const viewOptions = $("#workspace-view-options"), preview = $("#review-writing");
-  const modeButtons = [viewOptions, preview];
+  const modeButtons = [$("#focus-writing"), $("#toggle-structure"), $("#review-writing")];
   const navigationButtons = [$("#workspace-write"), $("#workspace-document"), $("#workspace-export")];
-  const buttons = [...modeButtons, ...navigationButtons];
+  const exportButton = $("#open-export-palette");
+  const buttons = [...modeButtons, ...navigationButtons, exportButton];
   const toolsPosition = doc.createComment("posición de los controles de escritura");
   const sessionPosition = doc.createComment("posición del estado de la sesión");
   const recoveryPosition = doc.createComment("posición del aviso de recuperación");
@@ -20,6 +20,8 @@
   const title = doc.createElement("strong");
   const modes = doc.createElement("div");
   const navigation = doc.createElement("nav");
+  const actions = doc.createElement("div");
+  actions.className = "workspace-actions";
   identity.className = "workspace-identity";
   identity.append(title);
   modes.className = "workspace-modes";
@@ -29,23 +31,6 @@
   navigation.className = "workspace-navigation";
   navigation.setAttribute("aria-label", "Navegación del documento");
   let timer;
-
-  // La vista es una divulgación, no un segundo grupo de navegación.
-  doc.addEventListener("pointerdown", event => {
-    if (viewOptions.open && !viewOptions.contains(event.target)) viewOptions.open = false;
-  });
-  viewOptions.addEventListener("keydown", event => {
-    if (event.key !== "Escape" || !viewOptions.open) return;
-    event.preventDefault();
-    event.stopPropagation();
-    viewOptions.open = false;
-    viewOptions.querySelector("summary").focus();
-  });
-  for (const button of viewOptions.querySelectorAll("button")) button.addEventListener("click", () => {
-    viewOptions.open = false;
-    viewOptions.querySelector("summary").focus({ preventScroll: true });
-  });
-  for (const tab of navigationButtons) tab.addEventListener("click", () => { viewOptions.open = false; });
 
   function showTitle() {
     title.textContent = noteTitle.value.trim() || "Sin título";
@@ -63,7 +48,7 @@
   const statusObserver = new MutationObserver(showStatus);
 
   function syncFrame() {
-    const focused = doc.activeElement, withinOptions = viewOptions.contains(focused);
+    const focused = doc.activeElement;
     if (desktop.matches) {
       tools.before(toolsPosition);
       sessionStatus.before(sessionPosition);
@@ -73,7 +58,8 @@
       modes.append(...modeButtons);
       navigation.append(...navigationButtons);
       for (const button of navigationButtons) button.classList.add("tertiary");
-      tools.append(identity, modes, navigation);
+      actions.append(navigation, exportButton);
+      tools.append(identity, modes, actions);
       header.append(tools);
       showTitle();
       showStatus();
@@ -89,7 +75,7 @@
       sessionPosition.replaceWith(sessionStatus);
       recoveryPosition.replaceWith(recovery);
     }
-    if (buttons.includes(focused) || withinOptions || recovery.contains(focused)) focused.focus({ preventScroll: true });
+    if (buttons.includes(focused) || recovery.contains(focused)) focused.focus({ preventScroll: true });
   }
 
   statusObserver.observe(status, { childList: true, characterData: true, subtree: true });

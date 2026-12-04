@@ -58,7 +58,6 @@ test("el modo de concentración y los paneles estrechos conservan borrador y sel
   const campo = pagina.locator("#block-content");
   await campo.fill("Borrador");
   await campo.evaluate(el => el.setSelectionRange(1, 4));
-  await desplegar(pagina, "#workspace-view-options");
   await pagina.click("#focus-writing");
   assert.equal(await pagina.locator("#focus-writing").getAttribute("aria-pressed"), "true");
   await irAlPanel(pagina, "Estructura");

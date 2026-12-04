@@ -17,9 +17,10 @@
         source.style.cssText = "position:fixed;top:-1000px;left:-1000px";
         (document.activeElement?.closest("dialog[open]") || document.body).append(source);
       }
+      const origin = document.activeElement;
       source.focus(); source.select();
       const copied = document.execCommand("copy");
-      if (!field) source.remove();
+      if (!field) { source.remove(); origin?.focus({ preventScroll: true }); }
       if (!copied) throw new Error("No se pudo copiar");
     }
   };

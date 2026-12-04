@@ -1,7 +1,7 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { desplegar, cerrar, irAlPanel, omitir, sesionDePrueba } from "./navegador.mjs";
+import { desplegar, cerrar, irAlPanel, omitir, paleta, sesionDePrueba } from "./navegador.mjs";
 
 after(cerrar);
 const urlA = "https://www.overleaf.com/project/0123456789abcdef01234567";
@@ -11,10 +11,10 @@ test("el vínculo válido se desactiva sin conexión y la descarga utiliza el no
   const { pagina: p } = await sesionDePrueba(t);
   await irAlPanel(p, "Documento");
   await p.fill("#note-title", "Mi documento");
-  await irAlPanel(p, "Exportar");
+  await irAlPanel(p, "Resultado");
   await p.click("#overleaf-project > summary");
   const linked = p.getByRole("link", { name: "Abrir proyecto vinculado" });
-  const create = p.getByRole("button", { name: "Crear proyecto en Overleaf" });
+  const create = p.locator("#open-overleaf");
   await p.fill("#overleaf-url", urlA + "?editor=1");
   await p.locator("#overleaf-url-error").waitFor();
   assert.equal(await linked.getAttribute("href"), null);
@@ -33,7 +33,7 @@ test("el vínculo válido se desactiva sin conexión y la descarga utiliza el no
   assert.equal(await linked.getAttribute("href"), null);
   await p.fill("#overleaf-file", "Tema Álgebra.TEX");
   const download = p.waitForEvent("download");
-  await p.getByRole("button", { name: "Descargar .tex actualizado", exact: true }).click();
+  await (await paleta(p)).getByRole("button", { name: "Descargar .tex actualizado", exact: true }).click();
   assert.equal((await download).suggestedFilename(), "tema-algebra.tex");
   await setOnline(true);
   assert.ok(await create.isEnabled());
@@ -44,7 +44,7 @@ test("el proyecto JSON y la recuperación conservan el vínculo propio de cada d
   const { pagina: p } = await sesionDePrueba(t);
   await irAlPanel(p, "Documento");
   await p.fill("#note-title", "Documento A");
-  await irAlPanel(p, "Exportar");
+  await irAlPanel(p, "Resultado");
   await p.click("#overleaf-project > summary");
   await p.fill("#overleaf-url", urlA);
   await p.fill("#overleaf-file", "apuntes-a.tex");
@@ -63,21 +63,21 @@ test("el proyecto JSON y la recuperación conservan el vínculo propio de cada d
   await p.setInputFiles("#import-project", {
     name: "documento-b.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(other)),
   });
-  await irAlPanel(p, "Exportar");
+  await irAlPanel(p, "Resultado");
   await p.getByText(/Proyecto importado con respaldo/).waitFor();
   assert.equal(await p.inputValue("#overleaf-url"), urlB);
   assert.equal(await p.inputValue("#overleaf-file"), "apuntes-b.tex");
 
   p.once("dialog", dialog => dialog.accept());
   await p.getByRole("button", { name: /^Restaurar .*Antes de importar.*Documento A/ }).click();
-  await irAlPanel(p, "Exportar");
+  await irAlPanel(p, "Resultado");
   await p.getByText(/Versión restaurada\. Se guardó un respaldo/).waitFor();
   assert.equal(await p.inputValue("#overleaf-url"), urlA);
   assert.equal(await p.inputValue("#overleaf-file"), "apuntes-a.tex");
 
   await p.reload();
   await p.click("#recover-session");
-  await irAlPanel(p, "Exportar");
+  await irAlPanel(p, "Resultado");
   assert.equal(await p.inputValue("#overleaf-url"), urlA);
   assert.equal(await p.inputValue("#overleaf-file"), "apuntes-a.tex");
 });
@@ -87,7 +87,7 @@ for (const [device, keepLocal] of [[undefined, false], ["Pixel 7", true]]) {
     const { pagina: p } = await sesionDePrueba(t, device);
     await irAlPanel(p, "Documento");
     await p.fill("#note-title", "Copia local");
-    await irAlPanel(p, "Exportar");
+    await irAlPanel(p, "Resultado");
     const latex = "\\documentclass{article}\n";
     const project = await p.evaluate(tex => {
       const documentId = localStorage.getItem("tex-notes:active-document");
@@ -104,7 +104,7 @@ for (const [device, keepLocal] of [[undefined, false], ["Pixel 7", true]]) {
     await p.getByRole("button", { name: chosen }).click();
     await p.locator("#overleaf-intake").waitFor({ state: "hidden" });
     assert.equal(await p.inputValue("#note-title"), keepLocal ? "Copia local" : "Copia de Overleaf");
-    await irAlPanel(p, "Exportar");
+    await irAlPanel(p, "Resultado");
     const backup = keepLocal ? /Copia de Overleaf.*respaldo/ : /Antes de importar.*Copia local/;
     await p.locator("#version-list li").filter({ hasText: backup }).waitFor({ state: "attached" });
   });
@@ -112,7 +112,7 @@ for (const [device, keepLocal] of [[undefined, false], ["Pixel 7", true]]) {
 
 test("revisar un cambio de Overleaf indica el bloque y permite volver a su tarjeta", { skip: omitir }, async t => {
   const { pagina: p } = await sesionDePrueba(t);
-  await irAlPanel(p, "Exportar");
+  await irAlPanel(p, "Resultado");
   const bundle = await p.evaluate(url => {
     const documentId = localStorage.getItem("tex-notes:active-document");
     const snapshot = { documentId, metadata: { title: "Envío" }, overleaf: { url, file: "main.tex" },
@@ -123,7 +123,7 @@ test("revisar un cambio de Overleaf indica el bloque y permite volver a su tarje
   await p.setInputFiles("#import-project", {
     name: "notas.json", mimeType: "application/json", buffer: Buffer.from(bundle.files[1].text),
   });
-  await irAlPanel(p, "Exportar");
+  await irAlPanel(p, "Resultado");
   await p.getByText(/Proyecto importado con respaldo/).waitFor();
   await p.click("#overleaf-project > summary");
   await p.click("#update-overleaf");

@@ -1,7 +1,7 @@
 /** Avisos del editor, las tarjetas y la comprobación previa de exportación. */
 (function (T) {
   "use strict";
-  T.bindDocumentOutput = function (doc, { state, beforeGenerateHooks, copy, saveVersion, announce }) {
+  T.bindDocumentOutput = function (doc, { state, beforeGenerateHooks, copy, saveVersion, announce, revealTitle }) {
     const title = doc.querySelector("#note-title"), output = doc.querySelector("#latex-output");
     const error = doc.querySelector("#title-error");
     function prepare() {
@@ -9,7 +9,7 @@
         doc.querySelector("#metadata-details").open = true;
         error.textContent = "Escribe un título para generar el documento.";
         title.setAttribute("aria-invalid", "true");
-        title.focus();
+        revealTitle();
         announce("No se generó el documento: falta el título.");
         return null;
       }
@@ -34,7 +34,7 @@
     doc.querySelector("#copy-code").addEventListener("click", async () => {
       const snapshot = prepare();
       if (!snapshot) return;
-      try { await copy(output.value, output); saveVersion(snapshot); announce("Código LaTeX copiado."); }
+      try { await copy(output.value); saveVersion(snapshot); announce("Código LaTeX copiado."); }
       catch { announce("No se pudo copiar el código; permanece disponible para seleccionarlo manualmente."); }
     });
     return prepare;

@@ -227,11 +227,11 @@
   T.bindBlockControls(blockList);
 
 
-  const exportSnapshot = T.bindDocumentOutput(document, { state, beforeGenerateHooks, copy: copyToClipboard, saveVersion: saveExportVersion, announce });
+  const exportBindings = { state, announce, copy: copyToClipboard, saveVersion: saveExportVersion, revealTitle: () => focusMetadata() };
+  const exportSnapshot = T.bindDocumentOutput(document, { ...exportBindings, beforeGenerateHooks });
   const overleaf = T.bindOverleafExports(document, {
-    prepare: exportSnapshot, source: () => output.value, revealTitle: () => panels.focusTarget($("#note-title")),
-    saveVersion: saveExportVersion, announce, state, versions: () => versionQueue.then(() => knownVersions), importProject,
-    goToBlock: id => focusById("edit", id), panels: () => panels, copy: copyToClipboard,
+    ...exportBindings, prepare: exportSnapshot, source: () => output.value, versions: () => versionQueue.then(() => knownVersions),
+    importProject, goToBlock: id => focusById("edit", id), panels: () => panels,
   });
   function focusBlockContent() { panels.focusTarget($(T.blockType($("#block-type").value)?.kind === "image" ? "#image-path" : "#block-content")); }
 

@@ -102,6 +102,7 @@ test("cada rótulo que citan las guías sigue existiendo en la interfaz", () => 
   // Solo texto que el navegador PINTA como rótulo: nunca la prosa de una ayuda.
   const etiquetas = [
     ...html.matchAll(/>([^<>{}]{2,80})<\/(?:a|button|label|legend|option|summary|h1|h2|h3)>/g),
+    ...html.matchAll(/<button\b[^>]*>\s*<span>([^<>{}]{2,80})<\/span>\s*<\/button>/g),
     ...app.matchAll(/textContent\s*=\s*"([^"]{2,80})"/g),
     ...app.matchAll(/(?:actionButton|movementButton)\("([^"]+)"/g),
   ].map(([, texto]) => texto.trim());

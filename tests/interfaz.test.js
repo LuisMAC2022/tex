@@ -7,7 +7,7 @@
  */
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
-import { desplegar, abrir, cerrar, deslizar, irAlPanel, omitir } from "./navegador.mjs";
+import { desplegar, abrir, cerrar, deslizar, irAlPanel, omitir, paleta } from "./navegador.mjs";
 
 after(cerrar);
 const opciones = { skip: omitir };
@@ -53,9 +53,9 @@ test("añadir un bloque y generar deja su contenido literal en el código LaTeX"
   await pagina.getByRole("tab", { name: "Escribir", exact: true }).click();
   await pagina.fill("#block-content", String.raw`Sea $f\colon \mathbb{R}\to\mathbb{R}$ continua.`);
   await pagina.getByRole("button", { name: "Añadir bloque" }).click();
-  await pagina.getByRole("tab", { name: "Exportar", exact: true }).click();
+  await pagina.getByRole("tab", { name: "Resultado", exact: true }).click();
   await desplegar(pagina, "#export-options");
-  await pagina.getByRole("button", { name: "Regenerar" }).click();
+  await (await paleta(pagina)).getByRole("button", { name: "Regenerar", exact: true }).click();
   const codigo = await pagina.inputValue("#latex-output");
   assert.match(codigo, /\\begin\{document\}/);
   assert.ok(codigo.includes(String.raw`Sea $f\colon \mathbb{R}\to\mathbb{R}$ continua.`));

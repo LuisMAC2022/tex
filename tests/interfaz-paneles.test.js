@@ -1,6 +1,6 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
-import { desplegar, cerrar, foco, omitir, sesionDePrueba } from "./navegador.mjs";
+import { paleta, cerrar, foco, omitir, sesionDePrueba } from "./navegador.mjs";
 
 after(cerrar);
 const opt = { skip: omitir };
@@ -35,7 +35,7 @@ test("Ir a, el editor de una tarjeta y los avisos revelan y enfocan su destino",
   await p.fill("#block-content", "\\ref{no-existe}");
   await p.tap("#thumb-add");
   for (const [name, panel, selector] of [["Contenido","Escribir","#block-content"],["Estructura","Estructura","#global-menu"],
-    ["Resultado","Documento","#generate"],["Versiones","Más","#project-versions > summary"],["Preferencias","Más","#writing-preferences > summary"]]) {
+    ["Resultado","Documento","#resultado-heading"],["Versiones","Más","#project-versions > summary"],["Preferencias","Más","#writing-preferences > summary"]]) {
     await tab(p, "Estructura").tap();
     await p.tap("#global-menu");
     await p.getByRole("menuitem", { name: "Ir a…" }).tap();
@@ -44,7 +44,7 @@ test("Ir a, el editor de una tarjeta y los avisos revelan y enfocan su destino",
     assert.ok(await p.locator(selector).evaluate(el => el === document.activeElement));
   }
   await tab(p, "Documento").tap();
-  await desplegar(p, "#export-options");
+  await paleta(p);
   await p.tap("#generate");
   await p.getByRole("link", { name: "Ir al bloque Texto" }).tap();
   assert.equal(await actual(p), "Estructura · 1");

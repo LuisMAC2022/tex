@@ -445,7 +445,10 @@ button.secondary:hover { background: var(--accent-soft); }
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2);
 }
 .workspace-tools { margin-block-end: var(--space-3); }
-.workspace-tools button[aria-pressed="true"] { background: var(--accent-soft); }
+.workspace-tools button:is([aria-pressed="true"], [aria-expanded="true"]) {
+  background: var(--accent-soft);
+  color: var(--primary);
+}
 .content-heading { justify-content: space-between; }
 .content-heading .field-help[open] { flex: 1 0 100%; }
 .field-help summary { color: var(--muted); font-size: var(--text-context); cursor: pointer; }
@@ -486,8 +489,6 @@ button.secondary:hover { background: var(--accent-soft); }
 .radial-layer [aria-disabled="true"] { color: var(--muted); }
 body.writing-focus #block-content { min-block-size: clamp(10rem, 52dvh, 38rem); }
 body.writing-focus #math-preview-panel,
-body.writing-focus #review-writing,
-body.writing-focus #toggle-structure,
 body.writing-focus #workspace-document,
 body.writing-focus #workspace-export { display: none; }
 @media (min-width: 48rem) {
@@ -509,12 +510,21 @@ body.writing-focus #workspace-export { display: none; }
   #mobile-navigation [role="tab"] { max-inline-size: 100%; word-break: normal; }
   #mobile-navigation [aria-selected="true"] { font-weight: 650; box-shadow: inset 0 -4px var(--primary); }
   @media (max-width: 23rem) {
-    #mobile-navigation [role="tab"] { min-inline-size: 44px; padding-inline: 0; font-size: .8rem; }
+    #mobile-navigation [role="tab"] { min-inline-size: 44px; padding-inline: 0; font-size: .75rem; }
   }
   @media (max-width: 15rem) {
     #mobile-navigation [role="tab"] { flex-basis: max-content; overflow-wrap: anywhere; }
   }
   #mobile-navigation #panel-menu { flex: 0 0 44px; }
+  #mobile-navigation #mobile-export-palette {
+    flex: 0 0 auto;
+    max-inline-size: 32%;
+    padding-inline: .2em;
+    overflow-wrap: anywhere;
+    font-size: .8rem;
+    color: var(--on-primary);
+    background: var(--primary);
+  }
   [role="tabpanel"] > section { padding: var(--space-2); margin-block: var(--space-2); }
   #toggle-structure { display: none; }
   #contenido-heading { font-size: 1.125rem; margin-block-end: var(--space-2); }
@@ -541,7 +551,7 @@ body.writing-focus #workspace-export { display: none; }
   #thumb-bar { grid-template-columns: minmax(44px, 1fr) 144px minmax(44px, 1fr); }
 }
 @media (width < 48rem) {
-  #workspace-document, #workspace-export { display: none; }
+  #workspace-document, #workspace-export, #open-export-palette { display: none; }
 }
 
 @media (min-width: 64rem) and (pointer: fine) {
@@ -584,10 +594,11 @@ body.writing-focus #workspace-export { display: none; }
   .workspace-modes button { border-radius: 0; }
   .workspace-modes button + button { margin-inline-start: -1px; }
   .workspace-modes button:first-child { border-start-start-radius: var(--radius-control); border-end-start-radius: var(--radius-control); }
-  .workspace-modes button:last-child,
-  body.writing-focus .workspace-modes button:first-child { border-start-end-radius: var(--radius-control); border-end-end-radius: var(--radius-control); }
+  .workspace-modes button:last-child { border-start-end-radius: var(--radius-control); border-end-end-radius: var(--radius-control); }
   .workspace-modes button:focus-visible { position: relative; }
-  .workspace-navigation { justify-self: end; gap: var(--space-1); }
+  .workspace-navigation { gap: var(--space-1); }
+  .workspace-actions { justify-self: end; display: flex; align-items: center; gap: var(--space-2); }
+  .workspace-actions > button { padding: var(--space-1) var(--space-2); }
 
   section[aria-labelledby="contenido-heading"] {
     block-size: calc(100dvh - var(--workspace-bar-height));
@@ -854,23 +865,6 @@ body.writing-focus #workspace-export { display: none; }
   #block-list article { content-visibility: auto; contain-intrinsic-size: auto 7rem; }
 }
 
-@media (max-width: 47.99rem) {
-  body:has(#panel-document:not([hidden])) {
-    --download-inset: calc(var(--keyboard-inset, 0px) + env(safe-area-inset-bottom) + var(--space-2));
-    padding-block-end: calc(var(--download-inset) + var(--download-height) + var(--space-2));
-  }
-  #panel-document #download-tex {
-    position: fixed;
-    inset-inline: var(--space-2);
-    inset-block-end: var(--download-inset);
-    inline-size: calc(100% - 2 * var(--space-2));
-    z-index: var(--layer-tools);
-  }
-  body:has(#panel-document:not([hidden])) #app-status {
-    inset-block-end: calc(var(--download-inset) + var(--download-height) + var(--space-1));
-  }
-}
-
 #package-dialog {
   box-sizing: border-box;
   width: min(calc(100% - 2rem), 44rem);
@@ -1023,8 +1017,6 @@ body.writing-focus #workspace-export { display: none; }
 #truth-variable-order button { margin-inline-start: var(--space-2); min-width: 44px; }
 
 /* Espacio de trabajo: escritura primero; opciones secundarias a demanda. */
-.workspace-view-options { position: relative; }
-.workspace-view-options > summary,
 .context-disclosure > summary,
 #overleaf-project > summary {
   min-block-size: var(--control-size);
@@ -1034,28 +1026,10 @@ body.writing-focus #workspace-export { display: none; }
   font-weight: 650;
   border-radius: var(--radius-control);
 }
-.workspace-view-options > summary:hover,
-.workspace-view-options[open] > summary,
 .context-disclosure > summary:hover,
 #overleaf-project > summary:hover { background: var(--accent-soft); }
-.workspace-view-options > summary:focus-visible,
 .context-disclosure > summary:focus-visible,
 #overleaf-project > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.workspace-view-actions {
-  position: absolute;
-  z-index: 2;
-  inset-block-start: calc(100% + .25rem);
-  inset-inline-start: 0;
-  min-inline-size: 11rem;
-  display: grid;
-  gap: .25rem;
-  padding: .4rem;
-  border: 1px solid var(--border-soft);
-  border-radius: var(--radius-panel);
-  background: var(--surface);
-  box-shadow: var(--shadow);
-}
-.workspace-view-actions button { text-align: start; }
 .structure-primary { display: flex; gap: .4rem; justify-content: space-between; align-items: center; flex-wrap: wrap; }
 .structure-panel .structure-primary button { margin: 0; }
 .context-disclosure { margin-block: .5rem; border-block-start: 1px solid var(--border-soft); }
@@ -1064,10 +1038,45 @@ body.writing-focus #workspace-export { display: none; }
 #structure-options > .structure-help { margin-block-start: .35rem; }
 #structure-options > .structure-tools { display: flex; flex-wrap: wrap; gap: .35rem; }
 #structure-options .structure-tools button { flex: 1 1 10rem; padding: .35rem .55rem; font-size: var(--text-context); }
-.export-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
-.export-actions button { max-inline-size: 100%; }
 #export-options, #overleaf-project { inline-size: 100%; }
 #export-options .output-field { inline-size: auto; }
+#export-palette {
+  box-sizing: border-box;
+  inline-size: min(calc(100% - 1.5rem), 32rem);
+  position: fixed;
+  inset: var(--export-top, .5rem) auto auto var(--export-left, .5rem);
+  margin: 0;
+  max-block-size: max(5rem, calc(var(--sheet-height, 100dvh) - var(--export-top, .5rem) - .5rem));
+  padding: var(--space-3);
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow);
+}
+#export-palette::backdrop { background: var(--background); opacity: .34; }
+.export-palette-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.export-palette-header h2 { font-size: 1.125rem; margin: 0; }
+#export-palette label { display: block; margin-block-start: var(--space-2); }
+#export-command-query { inline-size: 100%; margin-block-end: var(--space-2); }
+.export-commands { display: grid; gap: .25rem; }
+.export-commands button.secondary {
+  display: flex;
+  border-color: var(--border-soft);
+  color: var(--text);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: .45rem .65rem;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.export-commands .shortcut-hint { display: none; color: var(--muted); white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) {
+  .export-commands .shortcut-hint { display: inline-block; }
+}
 #writing-heading { margin-block-end: .4rem; }
 #block-content { background: var(--board); border-color: var(--border-soft); }
 #block-content:focus { border-color: var(--primary); }
@@ -1080,9 +1089,6 @@ body.writing-focus #workspace-export { display: none; }
 @media (min-width: 64rem) and (pointer: fine) {
   .site-header { width: 100%; padding-inline: max(var(--card-padding), calc((100% - var(--page-width)) / 2)); }
   .site-header .workspace-tools { grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--space-4); }
-  .workspace-modes { gap: .2rem; }
-  .workspace-modes #review-writing { border: 0; border-radius: var(--radius-control); }
-  .workspace-modes #review-writing[aria-expanded="true"] { background: var(--accent-soft); }
   .workspace-navigation button:not([aria-selected="true"]):hover { background: var(--accent-soft); }
   body[data-workspace-view] .workspace-navigation button[aria-selected="true"] {
     background: var(--accent-soft);
@@ -1114,7 +1120,6 @@ body.writing-focus #workspace-export { display: none; }
   .site-header h1 { font-size: 1rem; color: var(--muted); }
   .site-header { padding-block: .55rem .15rem; }
   #mobile-navigation [aria-selected="true"] { background: var(--accent-soft); box-shadow: inset 0 -3px var(--primary); color: var(--primary); }
-  #panel-document .export-actions > #download-tex { color: var(--on-primary); }
   #panel-write > section { margin-block-start: .25rem; }
 }
 @media (min-width: 64rem) and (pointer: fine) {
@@ -1132,8 +1137,7 @@ body.writing-focus #workspace-export { display: none; }
   #panel-write #review-writing { display: none; }
   #panel-write [aria-labelledby="contenido-heading"] { position: relative; }
   #panel-write .workspace-tools { position: absolute; inset: .3rem .5rem auto auto; margin: 0; }
-  #panel-write .workspace-view-actions { inset-inline: auto 0; }
-  #contenido-heading { min-block-size: var(--control-size); align-content: center; padding-inline-end: 5rem; }
+  #contenido-heading { min-block-size: var(--control-size); align-content: center; padding-inline-end: 8rem; }
 }
 
 @media (pointer: coarse) and (max-width: 47.99rem) {

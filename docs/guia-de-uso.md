@@ -110,12 +110,17 @@ El bloque aparece en la lista de abajo con sus botones propios. Repite para el r
 
 ### Generar y llevarlo a Overleaf
 
-En el teléfono, abre «Documento» y toca «Descargar .tex actualizado» en el borde inferior. El editor genera el archivo con los bloques confirmados. Si falta el título, el foco va al campo para que lo completes.
+Pulsa «Exportar» en la barra superior, también mientras estás en «Escribir».
+La paleta se despliega bajo el botón sin cambiar de vista. Puedes buscar por
+nombre, recorrer los resultados con ↑ y ↓ y ejecutar con Intro. Ciérrala con
+Escape o pulsa fuera de ella para seguir escribiendo.
 
-1. Abre «Código y opciones de exportación» y pulsa **Generar documento** (o **Regenerar** en el portátil) para actualizar «Código LaTeX» y el resumen de
-   «Comprobación previa a Overleaf» en «Resultado».
-2. Pulsa «Crear proyecto en Overleaf» para enviar el código generado junto a
-   la copia editable a un proyecto nuevo.
+1. Elige «Generar documento» (o «Regenerar» en el portátil) para actualizar
+   «Código LaTeX» y «Comprobación previa a Overleaf» en «Resultado». Para guardar
+   solo el archivo elige «Descargar .tex actualizado». Si falta el título,
+   el foco va al campo para que lo completes.
+2. Elige «Crear proyecto en Overleaf» en la paleta para enviar el código
+   generado junto a la copia editable a un proyecto nuevo.
 3. Abre «Proyecto vinculado de Overleaf» y pega la dirección en
    «URL del proyecto de Overleaf» para conservar el vínculo con el documento.
 4. Para publicar cambios en ese proyecto, pulsa «Actualizar en Overleaf».
@@ -142,9 +147,26 @@ Al generar aparece «Archivos que debes subir a Overleaf» si el documento hace
 referencia a archivos externos. Cada ruta enlaza al bloque que la usa. Sube
 esos archivos al proyecto de Overleaf conservando las rutas de la lista.
 
-> Si el botón de copiar no funciona —pasa en algunos navegadores al abrir la página
-> con doble clic—, la aplicación selecciona el texto por ti y te avisa. Copia con
-> `Ctrl+C` y sigue igual.
+> Si el navegador no permite copiar, abre «Código LaTeX», selecciona el
+> texto y cópialo con Ctrl+C (⌘C en Mac).
+
+### Atajos de exportación
+
+La paleta muestra los atajos junto a cada comando en equipos con ratón.
+Funcionan también con la paleta cerrada, incluso mientras escribes. Un
+diálogo abierto o el foco en los símbolos o en el anillo tienen prioridad.
+
+| Comando | Windows y Linux | macOS |
+| --- | --- | --- |
+| «Descargar .tex actualizado» | Alt+Mayús+D | ⌥⇧D |
+| «Crear proyecto en Overleaf» | Alt+Mayús+O | ⌥⇧O |
+| «Copiar código» | Alt+Mayús+C | ⌥⇧C |
+| «Generar documento» / «Regenerar» | Alt+Mayús+R | ⌥⇧R |
+| «Descargar .tex en modo seguro» | Alt+Mayús+M | ⌥⇧M |
+| «Gestionar paquetes» | Alt+Mayús+P | ⌥⇧P |
+
+Si el sistema usa Alt+Mayús para cambiar la distribución del teclado, abre
+la paleta para ejecutar el comando sin esa combinación.
 
 ---
 
@@ -676,13 +698,15 @@ El primer error de la sesión muestra **Copiar informe**. También puedes abrir 
 
 Empieza a escribir en «Contenido». En el portátil, **Escribir** reúne el editor y la estructura. **Documento**
 lleva al título de la nota. Bajo **Más** están las preferencias, el informe de
-errores y los atajos. **Exportar** genera el código con los datos y bloques
-guardados. La descarga y Overleaf están a la vista. Abre «Código y opciones de exportación»
-para copiar, regenerar o gestionar paquetes, y «Versiones y copias del proyecto»
+errores y los atajos. «Exportar» despliega los comandos sin abandonar la nota.
+En «Resultado» puedes abrir «Código LaTeX» para consultar el resultado, y
+«Versiones y copias del proyecto»
 para restaurar versiones o trasladar documentos. Cada vista conserva su desplazamiento y puedes volver a la
 edición en curso. Con el foco en una pestaña, las flechas recorren las pestañas. Pulsa Intro para abrir la vista.
 Abre «Etiqueta del bloque» para editar una etiqueta o proponerla desde el título.
-Abre **Vista** para activar «Concentración» o alternar «Estructura» en pantallas amplias.
+En pantallas amplias, «Concentración», «Estructura» y «Vista previa» están
+directamente en la barra de escritura. El fondo de color indica qué modos
+están activos. Puedes abrir Estructura o Vista previa sin salir antes de Concentración.
 Abre «Vista previa» en el portátil, o «Vista previa de las matemáticas» debajo de
 «Contenido» en el teléfono, para ver las fórmulas del bloque con KaTeX. En ventanas estrechas, las pestañas se adaptan al ancho
 aunque se use un ratón.
@@ -731,7 +755,7 @@ En el teléfono, ★ muestra la acción o el anillo asignado, inicialmente **Des
 
 ### Gestor de paquetes
 
-En Exportar, abre «Código y opciones de exportación» y luego **Gestionar paquetes**. Busca `cleveref`, activa su interruptor
+Pulsa «Exportar» y elige «Gestionar paquetes». Busca `cleveref`, activa su interruptor
 y marca las opciones que quieras. Puedes escribir `\cref{teo:uno,teo:dos}`
 para agrupar destinos o `\crefrange{teo:uno}{teo:tres}` para indicar un rango.
 La sugerencia indica cuándo activará el paquete al aceptarla. La revisión del

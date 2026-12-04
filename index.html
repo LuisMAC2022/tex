@@ -32,6 +32,7 @@
           <button type="button" role="tab" id="tab-document" data-panel="document" aria-controls="panel-document">Documento</button>
           <button type="button" role="tab" id="tab-more" data-panel="more" aria-controls="panel-more">Más</button>
         </div>
+        <button type="button" id="mobile-export-palette" aria-haspopup="dialog" aria-controls="export-palette" aria-expanded="false">Exportar</button>
         <button type="button" id="panel-menu" data-action-id="radial.global" aria-label="Abrir menú general" aria-haspopup="menu" hidden>✥</button>
       </nav>
       <aside id="error-notice" aria-label="Aviso de error" hidden>
@@ -44,17 +45,13 @@
         <section aria-labelledby="contenido-heading">
           <h2 id="contenido-heading">Contenido</h2>
           <div class="workspace-tools">
-            <details id="workspace-view-options" class="workspace-view-options">
-              <summary>Vista</summary>
-              <div class="workspace-view-actions">
-                <button id="focus-writing" class="secondary" type="button" aria-pressed="false">Concentración</button>
-                <button id="toggle-structure" class="secondary" type="button" aria-controls="structure-panel" aria-expanded="true">Estructura</button>
-              </div>
-            </details>
+            <button id="focus-writing" class="secondary" type="button" aria-pressed="false">Concentración</button>
+            <button id="toggle-structure" class="secondary" type="button" aria-controls="structure-panel" aria-expanded="true">Estructura</button>
             <button id="review-writing" class="secondary" type="button" aria-controls="math-preview-panel" aria-expanded="false">Vista previa</button>
             <button id="workspace-write" class="secondary" type="button" hidden>Escribir</button>
             <button id="workspace-document" class="secondary" type="button">Documento</button>
-            <button id="workspace-export" class="secondary" type="button">Exportación</button>
+            <button id="workspace-export" class="secondary" type="button">Resultado</button>
+            <button id="open-export-palette" type="button" aria-haspopup="dialog" aria-controls="export-palette" aria-expanded="false">Exportar</button>
           </div>
           <div class="editor-workspace">
           <fieldset class="block-editor">
@@ -406,12 +403,7 @@
         </section>
 
         <section aria-labelledby="resultado-heading">
-          <h2 id="resultado-heading">Resultado</h2>
-          <p>Descarga los bloques guardados o llévalos a Overleaf.</p>
-          <div class="export-actions">
-            <button id="download-tex" type="button">Descargar .tex actualizado</button>
-            <button id="open-overleaf" class="secondary" type="button">Crear proyecto en Overleaf</button>
-          </div>
+          <h2 id="resultado-heading" tabindex="-1">Resultado</h2>
           <section id="result-content-check" class="result-content-check" aria-labelledby="content-check-heading" hidden>
             <h3 id="content-check-heading">Comprobación previa a Overleaf</h3>
             <p id="content-check-summary"></p>
@@ -422,13 +414,7 @@
             <ul id="referenced-files-list"></ul>
           </section>
           <details id="export-options" class="context-disclosure">
-            <summary>Código y opciones de exportación</summary>
-            <div class="export-actions">
-              <button id="generate" class="secondary" type="submit">Generar documento</button>
-              <button id="copy-code" class="secondary" type="button">Copiar código</button>
-              <button id="download-safe" class="secondary" type="button">Descargar .tex en modo seguro</button>
-              <button id="open-packages" class="secondary" type="button" aria-haspopup="dialog">Gestionar paquetes</button>
-            </div>
+            <summary>Código LaTeX</summary>
             <p class="field output-field"><label for="latex-output">Código LaTeX</label><textarea id="latex-output" rows="22" readonly spellcheck="false"></textarea></p>
           </details>
           <details id="overleaf-project">
@@ -552,6 +538,23 @@
           </details>
         </section>
       </form>
+      <dialog id="export-palette" aria-labelledby="export-palette-heading">
+        <header class="export-palette-header">
+          <h2 id="export-palette-heading" tabindex="-1" autofocus>Comandos de exportación</h2>
+          <button id="close-export-palette" class="secondary" type="button">Cerrar</button>
+        </header>
+        <label for="export-command-query">Buscar un comando</label>
+        <input id="export-command-query" type="search" autocomplete="off" spellcheck="false">
+        <div class="export-commands">
+          <button id="download-tex" class="secondary" type="button" data-export-action="export.download"><span>Descargar .tex actualizado</span></button>
+          <button id="open-overleaf" class="secondary" type="button" data-export-action="export.overleaf"><span>Crear proyecto en Overleaf</span></button>
+          <button id="copy-code" class="secondary" type="button" data-export-action="export.copy"><span>Copiar código</span></button>
+          <button id="generate" class="secondary" type="submit" form="document-form" data-export-action="export.generate"><span>Generar documento</span></button>
+          <button id="download-safe" class="secondary" type="button" data-export-action="export.safe"><span>Descargar .tex en modo seguro</span></button>
+          <button id="open-packages" class="secondary" type="button" aria-haspopup="dialog" data-export-action="packages.open"><span>Gestionar paquetes</span></button>
+        </div>
+        <p id="export-command-empty" role="status" hidden>No se encontraron comandos.</p>
+      </dialog>
       <dialog id="package-dialog" aria-labelledby="package-heading">
         <header class="package-toolbar">
           <h2 id="package-heading">Paquetes</h2>
@@ -777,6 +780,8 @@
   <script src="assets/js/table-editor.js"></script>
   <script src="assets/js/truth-table.js"></script>
   <script src="assets/js/app.js"></script>
+  <script src="assets/js/export-palette.js"></script>
+  <script>TexNotes.bindExportPalette(document);</script>
   <script src="assets/js/desktop-frame.js"></script>
     <script src="assets/js/desktop-editor.js"></script>
   </body>
