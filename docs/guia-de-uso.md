@@ -117,8 +117,8 @@ Escape o pulsa fuera de ella para seguir escribiendo.
 
 1. Elige «Generar documento» (o «Regenerar» en el portátil) para actualizar
    «Código LaTeX» y «Comprobación previa a Overleaf» en «Resultado». Para guardar
-   solo el archivo elige «Descargar .tex actualizado». Si falta el título,
-   el foco va al campo para que lo completes.
+   solo el archivo elige «Descargar .tex actualizado». Una nota sin título se
+   exporta sin portada.
 2. Elige «Crear proyecto en Overleaf» en la paleta para enviar el código
    generado junto a la copia editable a un proyecto nuevo.
 3. Abre «Proyecto vinculado de Overleaf» y pega la dirección en
@@ -149,6 +149,21 @@ esos archivos al proyecto de Overleaf conservando las rutas de la lista.
 
 > Si el navegador no permite copiar, abre «Código LaTeX», selecciona el
 > texto y cópialo con Ctrl+C (⌘C en Mac).
+
+### Cambiar de nota en la biblioteca local
+
+Pulsa «Mis documentos» para activar la biblioteca de esta rama. Si había un
+borrador recuperable y no hay otra edición en pantalla, aparece al abrirla.
+Si hay dos ediciones, resuelve primero el aviso de recuperación. En la
+biblioteca, «Nuevo documento» abre una nota vacía y tocar otro nombre guarda
+la nota actual y abre la elegida. Al recargar se abre la última nota, incluso
+si quedó un bloque sin confirmar. Si otra pestaña modificó la biblioteca o
+se agotó el espacio, no se cambia de nota hasta que se pueda guardar.
+
+No tienes que poner un título para guardar ni exportar. En la lista se usa el
+primer bloque, o la fecha cuando la nota está vacía. «Guardar versión» conserva
+un punto de restauración de la nota abierta. La biblioteca vive en este
+navegador; usa «Exportar proyecto» para llevar una nota a otro equipo.
 
 ### Atajos de exportación
 

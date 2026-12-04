@@ -16,9 +16,7 @@ test("Exportar queda en la barra móvil y descarga sin abandonar Escribir", {ski
     return r.top >= 0 && r.bottom <= innerHeight && b.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2));
   });
   assert.ok(await visible());
-  await paleta(p);
-  await descargar();
-  assert.equal(await p.locator("#note-title").getAttribute("aria-invalid"),"true");
+  await p.tap("#tab-document");
   await p.fill("#note-title","Mi nota");
   await p.tap("#tab-write");
   await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));

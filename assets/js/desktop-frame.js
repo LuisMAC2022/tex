@@ -16,6 +16,7 @@
   const toolsPosition = doc.createComment("posición de los controles de escritura");
   const sessionPosition = doc.createComment("posición del estado de la sesión");
   const recoveryPosition = doc.createComment("posición del aviso de recuperación");
+  const library = $("#open-document-library"), libraryPosition = doc.createComment("posición de Mis documentos");
   const identity = doc.createElement("div");
   const title = doc.createElement("strong");
   const modes = doc.createElement("div");
@@ -54,6 +55,8 @@
       sessionStatus.before(sessionPosition);
       recovery.before(recoveryPosition);
       contentField.after(recovery);
+      library.before(libraryPosition);
+      identity.prepend(library);
       identity.append(sessionStatus);
       modes.append(...modeButtons);
       navigation.append(...navigationButtons);
@@ -73,9 +76,10 @@
       tools.replaceChildren(...buttons);
       toolsPosition.replaceWith(tools);
       sessionPosition.replaceWith(sessionStatus);
+      libraryPosition.replaceWith(library);
       recoveryPosition.replaceWith(recovery);
     }
-    if (buttons.includes(focused) || recovery.contains(focused)) focused.focus({ preventScroll: true });
+    if (focused === library || buttons.includes(focused) || recovery.contains(focused)) focused.focus({ preventScroll: true });
   }
 
   statusObserver.observe(status, { childList: true, characterData: true, subtree: true });

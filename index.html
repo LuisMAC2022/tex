@@ -22,6 +22,7 @@
     <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
     <header class="site-header">
       <h1>Notas LaTeX</h1>
+      <button id="open-document-library" class="secondary" type="button" aria-haspopup="dialog">Mis documentos</button>
     </header>
 
     <main id="contenido-principal" tabindex="-1">
@@ -336,13 +337,12 @@
         <section aria-labelledby="datos-heading">
           <details id="metadata-details" open>
           <summary><h2 id="datos-heading">Datos del documento</h2></summary>
-          <p>El título es el único dato obligatorio. Las versiones se guardan en este navegador. Puedes trasladar el documento con su archivo de proyecto.</p>
+          <p>El título es opcional. Puedes guardar versiones en este navegador o trasladar el documento con su archivo de proyecto.</p>
           <fieldset class="form-grid">
             <legend>Metadatos</legend>
             <p class="field field-wide">
-              <label for="note-title">Título de la nota <span aria-hidden="true">*</span></label>
-              <input id="note-title" name="title" type="text" required aria-describedby="title-error" autocomplete="off">
-              <span id="title-error" class="error" aria-live="polite"></span>
+              <label for="note-title">Título de la nota</label>
+              <input id="note-title" name="title" type="text" autocomplete="off">
             </p>
             <p class="field"><label for="author">Autor</label><input id="author" name="author" type="text" autocomplete="name"></p>
             <p class="field"><label for="course">Curso</label><input id="course" name="course" type="text" value="Cálculo III (1352)"></p>
@@ -538,6 +538,16 @@
           </details>
         </section>
       </form>
+      <dialog id="document-library-dialog" aria-labelledby="document-library-heading">
+        <header class="document-library-header">
+          <h2 id="document-library-heading">Mis documentos</h2>
+          <button id="close-document-library" class="secondary" type="button">Cerrar</button>
+        </header>
+        <p>Guardados en este navegador.</p>
+        <button id="new-library-document" type="button">Nuevo documento</button>
+        <p id="document-library-status" role="status"></p>
+        <ul id="document-library-list"></ul>
+      </dialog>
       <dialog id="export-palette" aria-labelledby="export-palette-heading">
         <header class="export-palette-header">
           <h2 id="export-palette-heading" tabindex="-1" autofocus>Comandos de exportación</h2>
@@ -754,6 +764,8 @@
   <script src="assets/js/menus.js"></script>
     <script src="assets/js/radial.js"></script>
     <script src="assets/js/versions.js"></script>
+    <script src="assets/js/document-library.js"></script>
+    <script src="assets/js/document-library-ui.js"></script>
     <script src="assets/js/zip-reader.js"></script>
     <script src="assets/js/text-diff.js"></script>
     <script src="assets/js/overleaf-sync.js"></script>

@@ -1161,3 +1161,21 @@ body.writing-focus #workspace-export { display: none; }
 .graphic-svg { display: block; inline-size: 100%; max-inline-size: 38rem; }
 .block-list .graphic-svg { max-block-size: 9rem; }
 #graphic-plane-fields { grid-column: 1 / -1; min-inline-size: 0; margin: 0; }
+
+#document-library-dialog {
+  box-sizing: border-box; inline-size: min(30rem, calc(100% - 1rem)); max-block-size: calc(100dvh - 1rem);
+  overflow: auto; color: var(--text); background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+}
+#document-library-dialog::backdrop { background: var(--background); opacity: .65; }
+.document-library-header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.document-library-header h2 { margin: 0; font-size: 1.2rem; }
+#document-library-list { display: grid; gap: .35rem; padding: 0; list-style: none; }
+#document-library-list > li { display: flex; align-items: center; gap: .35rem; }
+#document-library-list button { flex: 1; text-align: start; min-inline-size: 0; overflow-wrap: anywhere; }
+#document-library-list button[aria-current="true"] { background: var(--accent-soft); }
+#open-document-library { flex: 0 0 auto; padding: .25rem .4rem; }
+@media (max-width: 47.99rem) {
+  .site-header { display: flex; align-items: center; justify-content: space-between; gap: .35rem; }
+  .site-header h1 { margin: 0; }
+}

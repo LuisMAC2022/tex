@@ -131,6 +131,16 @@
 - las sugerencias de referencia respetan el contexto, la palabra previa y los cierres
 - la comprobación de etiquetas localiza referencias rotas, duplicadas y de tipo incorrecto
 
+## `tests/document-library.test.js` — 7 pruebas
+
+- la biblioteca guarda el documento que se deja y la selección con una sola escritura
+- la cuota y las pestañas desactualizadas no descartan ni pisan un documento
+- la adopción conserva el autosave antiguo y no elige entre borradores incompatibles
+- una nota de formato futuro no se reescribe al abrir otra y conserva sus campos
+- importar en otra nota no duplica identificadores de bloques de la biblioteca
+- el editor todavía vacío no sobrescribe la nota mientras se está abriendo
+- un bloque con datos desconocidos se conserva sin normalizarlo a escondidas
+
 ## `tests/documentacion.test.js` — 4 pruebas
 
 - docs/pruebas.md está al día respecto de la suite
@@ -165,7 +175,7 @@
 - los metadatos y los títulos escapan todos los caracteres reservados
 - el contenido de un bloque no recibe ningún escape
 - normaliza CRLF y CR
-- omite bloques vacíos y tolera título vacío
+- omite los bloques vacíos y no genera portada sin título
 - preserva ecuaciones multilínea sin escapar
 - conserva párrafos y no toca el texto
 - el ejemplo genera exactamente el archivo de referencia
@@ -247,7 +257,7 @@
 - los atajos ceden ante modales, símbolos, anillo, un evento consumido o un botón desactivado
 - los atajos con Opción en Mac reutilizan el envío de Overleaf y la descarga segura
 - en 320 px las pistas no ocupan espacio y Generar documento conserva su pista
-- la exportación con el editor activo lleva al título si falta
+- la exportación sin título conserva el editor y omite la portada
 - Exportar se despliega en Escribir sin guardar ni perder el borrador
 
 ## `tests/interfaz-avisos-moviles.test.js` — 1 pruebas
@@ -261,6 +271,12 @@
 - arrastrar navega por unidades y mantener Siguiente amplía una vez
 - arrastrar desde Símbolos elige la categoría que abre la hoja
 - el teléfono reserva la fila del menú solo cuando la barra está inactiva
+
+## `tests/interfaz-biblioteca.test.js` — 3 pruebas
+
+- cambiar de documento y recargar conservan los bloques y el borrador
+- la biblioteca conserva la sesión heredada y muestra solo las versiones de la nota abierta
+- la exportación sin título funciona desde la biblioteca sin crear una versión automática
 
 ## `tests/interfaz-carga-movil.test.js` — 1 pruebas
 
@@ -705,4 +721,4 @@ No usa `node:test`: es un script con 54 aserciones sobre `index.html` (doctype, 
 
 ---
 
-470 pruebas con `node:test` más la comprobación estructural.
+480 pruebas con `node:test` más la comprobación estructural.

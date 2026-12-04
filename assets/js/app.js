@@ -15,12 +15,8 @@
   const blockFieldHooks = [];
   const beforeGenerateHooks = [];
   const editorPreviewHooks = [];
-  const ACTIVE_DOCUMENT_KEY = "tex-notes:active-document";
-  let documentId = T.newId("d");
-  try {
-    const saved = localStorage.getItem(ACTIVE_DOCUMENT_KEY) || JSON.parse(localStorage.getItem("tex-notes:autosave:v1"))?.documentId;
-    if (T.validDocumentId(saved)) documentId = saved;
-  } catch { /* Es posible editar sin almacenamiento. */ }
+  const library = T.createDocumentLibrary(global);
+  let documentId = library.initialId();
   let history = { past: [], future: [] }, committedMetadata, lastChangedId = null;
   let blocks = [];
   let blockTargets = new Map();
@@ -1440,35 +1436,19 @@
   $("#block-type").addEventListener("change", renderEditorPreview);
 
   /* --- Autoguardado separado del borrador explícito --- */
-  let pendingSession = T.session.read(global);
-  const { save: saveSession, schedule: scheduleSessionSave } = T.session.bind(document, form, () => pendingSession, () => ({
-    version: T.DRAFT_VERSION, ...state(), editor: blockForm.sessionDraft(),
-  }), announce);
-  if (T.sessionHasContent(pendingSession) && T.normalizeDraft(pendingSession)) {
-    $("#autosave-banner").hidden = false;
-    $("#autosave-message").textContent = T.session.recoveryNotice(pendingSession);
-  }
-  $("#recover-session").addEventListener("click", () => {
-    const draft = T.normalizeDraft(pendingSession);
-    if (!draft) { announce("No hay una sesión válida para recuperar."); return; }
-    cancelTemplateForStructuralChange();
-    rememberChange();
-    setDocumentMacros(draft.macros, false); loadReferences(draft); numberingControls.load(draft.numbering);
-    selectDocument(draft.documentId); overleaf.load(draft.overleaf); setMetadata(draft.metadata); blocks = draft.blocks;
-    const editor = pendingSession.editor || {};
-    const paths = blockForm.restoreFields(editor);
-    renderBlocks(); setEditorTarget(paths); saveSession(); renderEditorPreview(); focusBlockContent();
-    $("#autosave-banner").hidden = true;
-    paintVersions(knownVersions); $("#session-status").textContent = "Sesión recuperada"; announce(T.session.recovered(editor));
-  });
-  $("#discard-session").addEventListener("click", () => {
-    try { T.session.discard(localStorage); } catch { /* la aplicación sigue disponible */ }
-    pendingSession = null; $("#autosave-banner").hidden = true; focusBlockContent(); announce("Sesión anterior descartada.");
-  });
+  let pendingSession = !library.active() && T.session.read(global);
+  const snapshotSession = () => ({ version: T.DRAFT_VERSION, ...state(), editor: blockForm.sessionDraft() });
+  const { save: saveSession, schedule: scheduleSessionSave } = T.session.bind(document, form,
+    () => pendingSession, snapshotSession, announce, library);
+  T.bindLegacyRecovery(document, () => pendingSession, draft => {
+    if (draft) { rememberChange(); loadVersionState(draft, draft.documentId, null, null, draft.editor || {}); }
+    pendingSession = null;
+    paintVersions(knownVersions);
+  }, announce, focusBlockContent);
 
   function selectDocument(id) {
     documentId = id;
-    try { localStorage.setItem(ACTIVE_DOCUMENT_KEY,id); } catch { /* sesión en memoria */ }
+    if (!library.active()) try { localStorage.setItem("tex-notes:active-document", id); } catch {}
   }
   function focusId() {
     return document.activeElement.closest?.("article[data-block-id]")?.dataset.blockId ||
@@ -1482,18 +1462,19 @@
     syncHistoryButtons();
   }
   function changeTree(next, id) { rememberChange(id); lastChangedId=id; blocks = next; }
-  function loadVersionState(data, id, targetId, follow) {
+  function loadVersionState(data, id, targetId, follow, editor) {
     data = T.normalizeDraft({ ...data, documentId: id });
     if (!data) { announce("La versión guardada es incompatible."); return; }
     form.inert=false;
     cancelTemplateForStructuralChange(); clearMacroForm();
     selectDocument(id); overleaf.load(data.overleaf); setDocumentMacros(data.macros,false); loadReferences(data); numberingControls.load(data.numbering); setMetadata(data.metadata); blocks=data.blocks;
     if (!follow) resetBlockEditor();
-    renderBlocks(); renderEditorPreview(); output.value="";
+    const paths = editor && blockForm.restoreFields(editor);
+    renderBlocks(); if (paths) setEditorTarget(paths); renderEditorPreview(); output.value="";
     $("#version-diff").hidden=true;
     const message = follow ? follow(blocks) : "";
-    if (!follow && !focusById("edit",targetId)) focusBlockContent();
-    saveSession({ discardEmpty: true });
+    if (!follow && editor === undefined && !focusById("edit",targetId)) focusBlockContent();
+    if (!editor || !library.active()) saveSession({ discardEmpty: true });
     return message;
   }
   function referenceHistory(direction) {
@@ -1541,7 +1522,7 @@
   const optionsFor = T.versionOptions;
   function paintVersions(rows) {
     knownVersions=rows;
-    T.renderVersionList($("#version-list"), rows, documentId);
+    T.renderVersionList($("#version-list"), rows, documentId, library.active());
   }
   let versionQueue=Promise.resolve();
   function withVersions(operation, exclusive=false) {
@@ -1556,6 +1537,7 @@
     return versionQueue;
   }
   function saveExportVersion(snapshot, envio) {
+    if (library.active() && !envio) return;
     const options = optionsFor("exportación", envio ? "Enviado a Overleaf" : "");
     if (envio) options.deduplicate = false;
     withVersions(async store=>{
@@ -1567,43 +1549,8 @@
       }
     });
   }
-  $("#save-version").addEventListener("click",()=>{
-    const snapshot=state(), label=$("#version-label").value.trim(), options=optionsFor("manual",label);
-    withVersions(async store=>{
-      paintVersions(await store.update(all=>T.addVersion(all,snapshot,options,store.limit)));
-      if ($("#version-label").value.trim()===label) $("#version-label").value="";
-      versionStatus("Versión guardada."); void reportStorage(store,true);
-    });
-  });
-  $("#version-list").addEventListener("click",event=>{
-    const button=event.target.closest("button[data-version-id]"); if (!button) return;
-    const id=button.dataset.versionId, op=button.dataset.operation;
-    if (op==="delete" && !confirm("¿Eliminar esta versión guardada?")) return;
-    const current=knownVersions.find(v=>v.id===id);
-    const label=op==="rename" ? global.prompt("Nombre de la versión",current?.label || "") : null;
-    if (op==="rename" && label===null) return;
-    withVersions(async store=>{
-      const get=all=>{const row=all.find(v=>v.id===id); if(!row) throw Error("La versión ya no existe."); return row;};
-      if (op==="diff") {
-        const row=get(await store.read()), panel=$("#version-diff");
-        panel.textContent=T.describeDiff(T.diffDocuments(row.state,state())); panel.hidden=false; panel.focus(); return;
-      }
-      const snapshot=state(), currentFocus=focusId();
-      let restored;
-      const rows=await store.update(all=>{
-        const row=get(all);
-        if (op==="delete") return all.filter(v=>v.id!==id);
-        if (op==="rename") return all.map(v=>v.id===id?{...v,label:label.trim()}:v);
-        restored=row;
-        return T.addVersion(all,snapshot,optionsFor("respaldo","Antes de restaurar"),store.limit);
-      });
-      if (restored) {
-        rememberChange(currentFocus,snapshot); loadVersionState(restored.state,restored.documentId,currentFocus);
-      }
-      paintVersions(rows); versionStatus(restored?"Versión restaurada. Se guardó un respaldo.":op==="rename"?"Versión renombrada.":"Versión eliminada.");
-      if (!restored) $("#save-version").focus();
-    },op==="restore");
-  });
+  T.bindVersionButtons(document, { state, optionsFor, withVersions, paintVersions, reportStorage,
+    getKnown: () => knownVersions, focusId, rememberChange, loadVersionState, versionStatus });
   T.bindProjectExport(document, { state, portableConfig, withVersions, versionStatus, reportStorage });
   T.bindProjectImport($("#import-project"), importProject, versionStatus);
   async function importProject(project, skipped, { expected, keepLocal = false } = {}) {
@@ -1614,13 +1561,23 @@
       if (expected && (expected.documentId !== snapshot.documentId || !T.sameDocument(expected, snapshot))) return;
       const current = { ...project.current, documentId: project.documentId };
       if (expected && snapshot.documentId === project.documentId && snapshot.overleaf) current.overleaf = snapshot.overleaf;
+      if (library.active() && !keepLocal) {
+        if (snapshot.documentId !== project.documentId && library.list().some(row => row.documentId === project.documentId)) {
+          throw Error("El documento ya está en la biblioteca. Ábrelo antes de importar sobre él.");
+        }
+        library.checkImport(current);
+      }
       const backup = optionsFor("respaldo", keepLocal ? "Copia de Overleaf" : "Antes de importar");
       const received = project.envio && optionsFor("exportación", "Recibido de Overleaf");
       const rows = await store.update(all => T.projectImportRows(all, { project, current, snapshot, backup,
         received, keepLocal, limit: store.limit }));
       let warnings = [];
       if (!keepLocal) {
-        rememberChange(currentFocus,snapshot); loadVersionState(current,project.documentId,null);
+        if (library.active() && documentId !== project.documentId) {
+          library.switchTo(snapshotSession(), { ...current, editor: {} }, true);
+          history = { past: [], future: [] }; syncHistoryButtons();
+        } else rememberChange(currentFocus,snapshot);
+        loadVersionState(current,project.documentId,null);
         if (project.config) warnings = applyPortableConfig(project.config,false);
         if (received) {
           const version = T.newestFirst(rows.filter(row=>row.documentId===project.documentId))[0];
@@ -1644,7 +1601,6 @@
         return migrated?.rows || all;
       });
       if (migrated) {
-        try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(LEGACY_STORAGE_KEY); } catch { /* la migración es idempotente */ }
         versionStatus("Borrador guardado (migrado) disponible en Versiones.");
       } else versionStatus("El borrador anterior es ilegible. Se conserva su copia original.");
     } else rows=await store.read();
@@ -1659,4 +1615,16 @@
   setEditorTarget({});
   renderEditorPreview();
   thumb.ready();
+  T.bindDocumentLibrary(document, { library, snapshot: snapshotSession, pending: () => pendingSession, announce,
+    blank: () => ({ ...T.documentSnapshot({ metadata: { date: T.localDateValue() }, blocks: [], packages: packageManager.defaults() }),
+      documentId: T.newId("d"), editor: {} }),
+    open(row, focus = true) {
+      history = { past: [], future: [] }; syncHistoryButtons(); tray = null;
+      pendingSession = null; $("#autosave-banner").hidden = true;
+      $("#version-label").value = "";
+      library.hydrate(() => loadVersionState(row, row.documentId, null, null, row.editor || {}));
+      paintVersions(knownVersions);
+      if (focus) { panels.goTo("content"); focusBlockContent(); }
+    },
+  });
 })(typeof globalThis !== "undefined" ? globalThis : this);

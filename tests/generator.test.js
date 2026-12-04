@@ -18,9 +18,9 @@ test("el contenido de un bloque no recibe ningún escape", () => {
   assert.equal(contentToLatex("\\textbf{A}\r\n50%"), "\\textbf{A}\n50%");
 });
 test("normaliza CRLF y CR", () => assert.equal(normalizeLineBreaks("a\r\nb\rc"), "a\nb\nc"));
-test("omite bloques vacíos y tolera título vacío", () => {
+test("omite los bloques vacíos y no genera portada sin título", () => {
   const tex = generateLatex({ metadata: { title: "" }, blocks: [{ type: "text", content: "" }] });
-  assert.match(tex, /\\title\{\}/); assert.doesNotMatch(tex, /\\subsection/); assert.match(tex, /\\end\{document\}\n$/);
+  assert.doesNotMatch(tex, /\\(?:title\{|maketitle)/); assert.doesNotMatch(tex, /\\subsection/); assert.match(tex, /\\end\{document\}\n$/);
 });
 test("preserva ecuaciones multilínea sin escapar", () => assert.equal(blockToLatex({ type: "equation", content: "x_1 &= 2 \\\\\r\ny &= 3" }), "\\[\nx_1 &= 2 \\\\\ny &= 3\n\\]"));
 test("conserva párrafos y no toca el texto", () => assert.equal(blockToLatex({ type: "text", content: "Uno & dos\r\n\r\n100%" }), "Uno & dos\n\n100%"));

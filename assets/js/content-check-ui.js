@@ -1,20 +1,9 @@
 /** Avisos del editor, las tarjetas y la comprobación previa de exportación. */
 (function (T) {
   "use strict";
-  T.bindDocumentOutput = function (doc, { state, beforeGenerateHooks, copy, saveVersion, announce, revealTitle }) {
-    const title = doc.querySelector("#note-title"), output = doc.querySelector("#latex-output");
-    const error = doc.querySelector("#title-error");
+  T.bindDocumentOutput = function (doc, { state, beforeGenerateHooks, copy, saveVersion, announce }) {
+    const output = doc.querySelector("#latex-output");
     function prepare() {
-      if (!title.value.trim()) {
-        doc.querySelector("#metadata-details").open = true;
-        error.textContent = "Escribe un título para generar el documento.";
-        title.setAttribute("aria-invalid", "true");
-        revealTitle();
-        announce("No se generó el documento: falta el título.");
-        return null;
-      }
-      error.textContent = "";
-      title.removeAttribute("aria-invalid");
       const snapshot = state();
       for (const hook of beforeGenerateHooks) hook(snapshot);
       const graphicProblem = T.graphicExportProblem(snapshot);

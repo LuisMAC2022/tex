@@ -116,8 +116,7 @@
         } else {
           doc.body.dataset.workspaceView = key;
           if (key === "export") {
-            if ($("#note-title").value.trim()) $("#generate").click();
-            else $("#latex-output").value = "";
+            $("#generate").click();
           }
         }
       }

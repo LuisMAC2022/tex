@@ -196,6 +196,7 @@
 
   function buildMetadata(metadata = {}) {
     const title = escapeMetadata(metadata.title).trim();
+    if (!title) return "";
     const authorParts = [metadata.author, metadata.course, metadata.teacher && `Profesor: ${metadata.teacher}`]
       .filter(Boolean).map((value) => escapeMetadata(value).trim());
     const date = metadata.date ? escapeMetadata(metadata.date) : "";
@@ -207,7 +208,7 @@
     const topic = entries.get(null);
     const blocks = (Array.isArray(state.blocks) ? state.blocks : [])
       .map((block, index) => blockToLatex(block, { entries, annotate }, [index])).filter(Boolean);
-    return ["\\maketitle", topic ? `\\${topic.command}{${escapeMetadata(topic.title)}}` : "", ...blocks,
+    return [state.metadata?.title?.trim() ? "\\maketitle" : "", topic ? `\\${topic.command}{${escapeMetadata(topic.title)}}` : "", ...blocks,
       TexNotes.bibliographyLatex(state, info)].filter(Boolean).join("\n\n");
   }
 

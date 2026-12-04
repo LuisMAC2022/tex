@@ -202,9 +202,9 @@
         ...(envio ? { envio: { enviadoEn: envio.enviadoEn, archivo: envio.archivo, tex: envio.tex } } : {})}};
     } catch { return fail("No se pudo leer el proyecto JSON."); }
   }
-  function renderVersionList(list, rows, documentId) {
+  function renderVersionList(list, rows, documentId, scoped = false) {
     const document = list.ownerDocument;
-    const visible=T.newestFirst(rows.filter(v=>v.documentId===documentId || v.origin==="respaldo" || v.id==="borrador-guardado-migrado"));
+    const visible=T.newestFirst(rows.filter(v=>v.documentId===documentId || !scoped && (v.origin==="respaldo" || v.id==="borrador-guardado-migrado")));
     list.replaceChildren(...visible.map(v=>{
       const li=document.createElement("li"), title=document.createElement("p");
       title.textContent=[new Date(v.createdAt).toLocaleString("es-MX"), v.label || "Sin nombre", v.origin,
@@ -286,6 +286,66 @@
     return message + (skipped.length ? " Versiones omitidas: " + skipped.join(", ") + "." : "") +
       (warnings.length ? " " + warnings.join(" ") : "");
   }
+  T.bindVersionButtons = function (doc, { state, optionsFor, withVersions, paintVersions, reportStorage, getKnown,
+    focusId, rememberChange, loadVersionState, versionStatus }) {
+    const $ = selector => doc.querySelector(selector), win = doc.defaultView;
+    $("#save-version").addEventListener("click",()=>{
+      const snapshot=state(), label=$("#version-label").value.trim(), options=optionsFor("manual",label);
+      withVersions(async store=>{
+        paintVersions(await store.update(all=>T.addVersion(all,snapshot,options,store.limit)));
+        if ($("#version-label").value.trim()===label) $("#version-label").value="";
+        versionStatus("Versión guardada."); void reportStorage(store,true);
+      });
+    });
+    $("#version-list").addEventListener("click",event=>{
+      const button=event.target.closest("button[data-version-id]"); if (!button) return;
+      const id=button.dataset.versionId, op=button.dataset.operation;
+      if (op==="delete" && !win.confirm("¿Eliminar esta versión guardada?")) return;
+      const current=getKnown().find(v=>v.id===id);
+      const label=op==="rename" ? win.prompt("Nombre de la versión",current?.label || "") : null;
+      if (op==="rename" && label===null) return;
+      withVersions(async store=>{
+        const get=all=>{const row=all.find(v=>v.id===id); if(!row) throw Error("La versión ya no existe."); return row;};
+        if (op==="diff") {
+          const row=get(await store.read()), panel=$("#version-diff");
+          panel.textContent=T.describeDiff(T.diffDocuments(row.state,state())); panel.hidden=false; panel.focus(); return;
+        }
+        const snapshot=state(), currentFocus=focusId();
+        let restored;
+        const rows=await store.update(all=>{
+          const row=get(all);
+          if (op==="delete") return all.filter(v=>v.id!==id);
+          if (op==="rename") return all.map(v=>v.id===id?{...v,label:label.trim()}:v);
+          restored=row;
+          return T.addVersion(all,snapshot,optionsFor("respaldo","Antes de restaurar"),store.limit);
+        });
+        if (restored) {
+          rememberChange(currentFocus,snapshot); loadVersionState(restored.state,restored.documentId,currentFocus);
+        }
+        paintVersions(rows); versionStatus(restored?"Versión restaurada. Se guardó un respaldo.":op==="rename"?"Versión renombrada.":"Versión eliminada.");
+        if (!restored) $("#save-version").focus();
+      },op==="restore");
+    });
+  };
+  T.bindLegacyRecovery = function (doc, previous, apply, announce, focus) {
+    const $ = selector => doc.querySelector(selector), banner = $("#autosave-banner"), win = doc.defaultView;
+    if (T.sessionHasContent(previous())) {
+      banner.hidden = false;
+      $("#autosave-message").textContent = T.session.recoveryNotice(previous());
+    }
+    $("#recover-session").addEventListener("click", () => {
+      const raw = previous(), draft = T.normalizeDraft(raw);
+      if (!draft) { announce("No hay una sesión válida para recuperar."); return; }
+      apply({ ...draft, editor: raw.editor });
+      banner.hidden = true; focus();
+      $("#session-status").textContent = "Sesión recuperada";
+      announce(T.session.recovered(raw.editor || {}));
+    });
+    $("#discard-session").addEventListener("click", () => {
+      try { T.session.discard(win.localStorage); } catch { /* almacenamiento no disponible */ }
+      apply(null); banner.hidden = true; focus(); announce("Sesión anterior descartada.");
+    });
+  };
   Object.assign(T,{validDocumentId,documentSnapshot,sameDocument,historyEntry,rememberHistory,travelHistory,diffLines,diffDocuments,describeDiff,
     newestFirst,pruneVersions,mergeVersions,addVersion,versionOptions,migrateSingleDraft,upgradeStoredVersions,validateProject,renderVersionList,versionStorageStatus,bindProjectExport,bindProjectImport,confirmProjectStyles,projectImportRows,projectImportMessage});
   const autosaveKey = "tex-notes:autosave:v1";
@@ -308,27 +368,38 @@
     recovered(editor) {
       return T.sessionHasContent({ editor }) ? "Sesión recuperada, incluido el bloque a medio escribir." : "Sesión recuperada.";
     },
-    bind(document, form, previous, snapshot, announce) {
+    bind(document, form, previous, snapshot, announce, library) {
       const win = document.defaultView;
       const status = document.querySelector("#session-status");
       let timer, backedUp = false, linkedDocumentId = null;
+      function readableLegacy(storage) {
+        const raw = storage.getItem(autosaveKey);
+        if (raw == null) return true;
+        try { return Boolean(T.normalizeDraft(JSON.parse(raw))); } catch { return false; }
+      }
       function clearEmptySession(session, discardEmpty) {
         if (!discardEmpty && session.documentId !== linkedDocumentId) return;
         try {
           const storage = win.localStorage;
+          if (!readableLegacy(storage)) return;
           if (discardEmpty || JSON.parse(storage.getItem(autosaveKey))?.documentId === linkedDocumentId) {
             T.session.discard(storage);
           }
           linkedDocumentId = null;
         } catch { /* almacenamiento no disponible */ }
       }
-      /* @decision DEC-019 ancla:32443c5c tramo:19
+      /* @decision DEC-019 ancla:fab6535f tramo:19
        * El autoguardado omite sesiones vacías y conserva una copia de la
        * sesión anterior antes de escribir la primera vez.
        */
       function save({ discardEmpty = false } = {}) {
         win.clearTimeout(timer);
         const session = { ...snapshot(), savedAt: new Date().toISOString() };
+        if (library?.active()) {
+          try { library.save(session); status.textContent = "Documento guardado en este navegador"; }
+          catch (error) { status.textContent = error.message || "No se pudo guardar el documento."; }
+          return;
+        }
         if (!T.sessionHasContent(session)) {
           clearEmptySession(session, discardEmpty);
           status.textContent = "";
@@ -336,6 +407,10 @@
         }
         try {
           const storage = win.localStorage;
+          if (!readableLegacy(storage)) {
+            status.textContent = "Se conservó un autoguardado incompatible. Usa Mis documentos o exporta el proyecto.";
+            return;
+          }
           if (!backedUp && T.sessionHasContent(previous())) {
             storage.setItem("tex-notes:autosave:previous", JSON.stringify(previous()));
           }

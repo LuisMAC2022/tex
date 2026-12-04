@@ -185,14 +185,14 @@ test("en 320 px las pistas no ocupan espacio y Generar documento conserva su pis
   assert.ok(await generar.locator("kbd").isHidden());
 });
 
-test("la exportación con el editor activo lleva al título si falta", opts, async t => {
+test("la exportación sin título conserva el editor y omite la portada", opts, async t => {
   const { pagina:p } = await sesionDePrueba(t);
   await p.fill("#block-content", "Borrador no confirmado");
-  await p.keyboard.press("Alt+Shift+KeyD");
-  assert.equal(await p.locator("#note-title").getAttribute("aria-invalid"), "true");
-  assert.equal(await foco(p), "note-title");
-  assert.equal(await p.locator("#workspace-document").getAttribute("aria-selected"), "true");
-  await p.fill("#note-title", "Nota");
+  const result = await descarga(p, () => p.keyboard.press("Alt+Shift+KeyD"));
+  assert.doesNotMatch(result.bytes.toString(), /\\(?:maketitle|title\{)/);
+  assert.doesNotMatch(result.bytes.toString(), /Borrador no confirmado/);
+  assert.equal(await foco(p), "block-content");
+  assert.equal(await p.locator("#workspace-write").getAttribute("aria-selected"), "true");
   await irAlPanel(p, "Resultado");
   await paleta(p);
   assert.equal(await p.locator("#generate > span").textContent(), "Regenerar");
