@@ -376,6 +376,21 @@ La sesión guarda el bloque en curso para recuperarlo al abrir. En «Versiones y
 
 ---
 
+### Probar una fusión de versiones (rama de concepto)
+
+Abre «Versiones y copias del proyecto», elige «Probar fusión de versiones» y
+pulsa «Cargar ejemplo». Una copia mueve un teorema y la otra amplía su texto:
+ambos cambios quedan juntos. Las dos cambiaron la misma ecuación; elige
+qué contenido conservar o escribe una combinación. La vista previa aparece
+cuando se resuelven todos los conflictos.
+
+Con archivos propios, abre «Elegir mis archivos JSON», carga la base común y
+las dos exportaciones del mismo documento, y pulsa «Comparar archivos». El
+prototipo no busca una base automáticamente. «Descargar copia fusionada» crea
+`notas-fusionadas.json` e incluye los tres estados de entrada como versiones;
+no cambia tu nota ni modifica los archivos que cargaste. Para abrir el resultado,
+usa «Importar proyecto» cuando hayas revisado la copia.
+
 ## 8. Lo que tienes que escribir tú
 
 **La aplicación copia tu contenido tal cual, sin tocar ni un carácter.** Eso es lo que

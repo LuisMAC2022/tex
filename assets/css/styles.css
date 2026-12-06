@@ -1179,3 +1179,35 @@ body.writing-focus #workspace-export { display: none; }
   .site-header { display: flex; align-items: center; justify-content: space-between; gap: .35rem; }
   .site-header h1 { margin: 0; }
 }
+
+#project-merge-dialog {
+  box-sizing: border-box;
+  inline-size: min(58rem, calc(100% - 1rem));
+  max-block-size: calc(100dvh - 1rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+}
+#project-merge-dialog::backdrop { background: var(--background); opacity: .68; }
+.merge-header, .merge-options { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+.merge-header h2, .merge-columns h4 { margin: 0; }
+#project-merge-dialog details, #merge-conflicts fieldset { margin-block: .65rem; }
+.merge-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .55rem; }
+.merge-columns > * { min-inline-size: 0; }
+#merge-files input, #merge-conflicts textarea { display: block; inline-size: 100%; }
+#merge-conflicts fieldset { min-inline-size: 0; }
+#project-merge-dialog pre { max-block-size: 12rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--board); padding: .55rem; }
+.merge-options { justify-content: flex-start; }
+.merge-options label { display: inline-flex; align-items: center; gap: .35rem; }
+.merge-header > div { flex: 1; min-inline-size: 0; }
+.merge-header button { padding: .45rem .7rem; }
+#merge-review { padding: .65rem; margin-block: .65rem 0; }
+#merge-review-heading { margin: 0; }
+#merge-conflicts .merge-columns > section { margin: 0; padding: .55rem; }
+#merge-conflicts .merge-columns pre { margin-block: .35rem 0; }
+@media (max-width: 35rem) {
+  .merge-header h2 { font-size: 1.15rem; }
+}

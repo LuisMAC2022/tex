@@ -476,6 +476,7 @@
             <summary><h2 id="versions-heading">Versiones y copias del proyecto</h2></summary>
             <p class="field"><label for="version-label">Nombre de la versión (opcional)</label><input id="version-label" type="text"></p>
             <button id="save-version" type="button">Guardar versión</button>
+            <button id="open-project-merge" class="secondary" type="button" aria-haspopup="dialog">Probar fusión de versiones</button>
             <ul id="version-list"></ul>
             <pre id="version-diff" hidden tabindex="-1" aria-label="Cambios con el documento actual"></pre>
             <p id="storage-status"></p>
@@ -547,6 +548,35 @@
         <button id="new-library-document" type="button">Nuevo documento</button>
         <p id="document-library-status" role="status"></p>
         <ul id="document-library-list"></ul>
+      </dialog>
+      <dialog id="project-merge-dialog" aria-labelledby="project-merge-heading">
+        <header class="merge-header">
+          <div><small>Prototipo · sin modificar tu nota</small><h2 id="project-merge-heading">Fusionar versiones</h2></div>
+          <button id="close-project-merge" class="secondary" type="button">Cerrar</button>
+        </header>
+        <p>Combina cambios de dos copias comparándolas con la versión de la que partieron.</p>
+        <button id="merge-example" type="button">Cargar ejemplo</button>
+        <details id="merge-files">
+          <summary>Elegir mis archivos JSON</summary>
+          <p>Usa tres exportaciones del mismo documento, de hasta 5 MB cada una. La base debe ser la copia anterior a las dos ediciones.</p>
+          <div class="merge-columns">
+            <label>Base común<input id="merge-base" type="file" accept=".json,application/json"></label>
+            <label>Mi copia<input id="merge-local" type="file" accept=".json,application/json"></label>
+            <label>Otra copia<input id="merge-incoming" type="file" accept=".json,application/json"></label>
+          </div>
+          <button id="merge-read" class="secondary" type="button">Comparar archivos</button>
+        </details>
+        <p id="merge-status" role="status"></p>
+        <section id="merge-review" aria-labelledby="merge-review-heading" hidden>
+          <h3 id="merge-review-heading">Revisar la fusión</h3>
+          <details open id="merge-auto"><summary>Cambios compatibles</summary><ul id="merge-changes"></ul></details>
+          <div id="merge-conflicts"></div>
+          <details id="merge-preview" hidden open>
+            <summary>Vista previa del proyecto fusionado</summary>
+            <pre id="merge-outline" tabindex="0"></pre>
+          </details>
+          <button id="merge-download" type="button" disabled>Descargar copia fusionada</button>
+        </section>
       </dialog>
       <dialog id="export-palette" aria-labelledby="export-palette-heading">
         <header class="export-palette-header">
@@ -766,6 +796,8 @@
     <script src="assets/js/versions.js"></script>
     <script src="assets/js/document-library.js"></script>
     <script src="assets/js/document-library-ui.js"></script>
+    <script src="assets/js/project-merge.js"></script>
+    <script src="assets/js/project-merge-ui.js"></script>
     <script src="assets/js/zip-reader.js"></script>
     <script src="assets/js/text-diff.js"></script>
     <script src="assets/js/overleaf-sync.js"></script>
