@@ -26,6 +26,22 @@
       try { await copy(output.value); saveVersion(snapshot); announce("Código LaTeX copiado."); }
       catch { announce("No se pudo copiar el código; permanece disponible para seleccionarlo manualmente."); }
     });
+    doc.querySelector("#download-safe").addEventListener("click", () => {
+      const problem = T.graphicExportProblem(state(), true);
+      if (problem) { announce(problem); return; }
+      const snapshot = prepare();
+      if (!snapshot) return;
+      T.downloadTex(T.generateLatex(snapshot, { safe: true }), snapshot.metadata.title + " - modo seguro");
+      announce("Descarga del archivo .tex en modo seguro iniciada.");
+    });
+    doc.querySelector("#download-tex").addEventListener("click", () => {
+      const snapshot = prepare();
+      if (!snapshot) return;
+      const title = snapshot.overleaf?.file ? snapshot.overleaf.file.slice(0, -4) : snapshot.metadata.title;
+      T.downloadTex(output.value, title);
+      saveVersion(snapshot);
+      announce("Descarga del archivo .tex iniciada.");
+    });
     return prepare;
   };
 

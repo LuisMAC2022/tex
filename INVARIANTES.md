@@ -115,12 +115,12 @@ Guardián: `tests/interfaz-tarjetas.test.js` → "mover y deshacer conserva la e
 
 La prueba comprueba la ruta después de ambas operaciones. [DEC-037](decisiones/DEC-037-acciones-y-edicion-de-bloques.md)
 
-### INV-016 — La exportación incluye el botón para crear un proyecto en Overleaf y su script
-Guardián: `tests/check-site.mjs` → "Falta el botón Crear proyecto en Overleaf"
-Guardián: `tests/check-site.mjs` → "Falta el script overleaf.js"
+### INV-016 — El sitio ofrece la descarga local del documento LaTeX
+Guardián: `tests/check-site.mjs` → "Falta el botón de descarga local .tex"
+Guardián: `tests/check-site.mjs` → "Falta el script de descarga local"
 
-### INV-017 — El paquete de Overleaf lleva el LaTeX generado byte a byte
-Guardián: `tests/overleaf.test.js` → "el archivo LaTeX del paquete es byte a byte igual al documento generado"
+### INV-017 — La descarga normal conserva los bytes UTF-8 del documento recién generado
+Guardián: `tests/descarga-local.test.js` → "la descarga local regenera el documento y conserva sus bytes UTF-8 sin transporte externo"
 
-El recibo de `notas.json` conserva esa salida para comparar las ediciones.
-[DEC-038](decisiones/DEC-038-overleaf-como-transporte.md)
+La copia editable sigue en la aplicación. La descarga segura puede excluir
+contenido según sus propias reglas.

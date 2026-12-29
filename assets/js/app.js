@@ -87,7 +87,7 @@
     return Object.fromEntries(T.METADATA_KEYS.map((name) => [name, form.elements[name].value]));
   }
   function state() {
-    return { documentId, packages, overleaf: overleaf.get(), metadata: metadata(), blocks: T.cloneBlocks(blocks), macros: macros.map(m => ({ ...m })),
+    return { documentId, packages, overleaf: overleaf?.get(), metadata: metadata(), blocks: T.cloneBlocks(blocks), macros: macros.map(m => ({ ...m })),
       references: T.normalizeReferences(references), bibliography: { ...bibliography }, numbering: numberingControls.get() };
   }
   function announce(message) { status.textContent = message; }
@@ -223,10 +223,10 @@
   T.bindBlockControls(blockList);
 
 
-  const exportBindings = { state, announce, copy: copyToClipboard, saveVersion: saveExportVersion, revealTitle: () => focusMetadata() };
-  const exportSnapshot = T.bindDocumentOutput(document, { ...exportBindings, beforeGenerateHooks });
-  const overleaf = T.bindOverleafExports(document, {
-    ...exportBindings, prepare: exportSnapshot, source: () => output.value, versions: () => versionQueue.then(() => knownVersions),
+  const exportsUI = { state, announce, copy: copyToClipboard, saveVersion: saveExportVersion, revealTitle: () => focusMetadata() };
+  const prepareOutput = T.bindDocumentOutput(document, { ...exportsUI, beforeGenerateHooks });
+  const overleaf = T.bindOverleafExports?.(document, {
+    ...exportsUI, prepare: prepareOutput, source: () => output.value, versions: () => versionQueue.then(() => knownVersions),
     importProject, goToBlock: id => focusById("edit", id), panels: () => panels,
   });
   function focusBlockContent() { panels.focusTarget($(T.blockType($("#block-type").value)?.kind === "image" ? "#image-path" : "#block-content")); }
@@ -1467,7 +1467,7 @@
     if (!data) { announce("La versión guardada es incompatible."); return; }
     form.inert=false;
     cancelTemplateForStructuralChange(); clearMacroForm();
-    selectDocument(id); overleaf.load(data.overleaf); setDocumentMacros(data.macros,false); loadReferences(data); numberingControls.load(data.numbering); setMetadata(data.metadata); blocks=data.blocks;
+    selectDocument(id); overleaf?.load(data.overleaf); setDocumentMacros(data.macros,false); loadReferences(data); numberingControls.load(data.numbering); setMetadata(data.metadata); blocks=data.blocks;
     if (!follow) resetBlockEditor();
     const paths = editor && blockForm.restoreFields(editor);
     renderBlocks(); if (paths) setEditorTarget(paths); renderEditorPreview(); output.value="";

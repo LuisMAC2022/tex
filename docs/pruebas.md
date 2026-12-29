@@ -131,6 +131,10 @@
 - las sugerencias de referencia respetan el contexto, la palabra previa y los cierres
 - la comprobación de etiquetas localiza referencias rotas, duplicadas y de tipo incorrecto
 
+## `tests/descarga-local.test.js` — 1 pruebas
+
+- la descarga local regenera el documento y conserva sus bytes UTF-8 sin transporte externo
+
 ## `tests/document-library.test.js` — 7 pruebas
 
 - la biblioteca guarda el documento que se deja y la selección con una sola escritura
@@ -733,4 +737,4 @@ No usa `node:test`: es un script con 54 aserciones sobre `index.html` (doctype, 
 
 ---
 
-486 pruebas con `node:test` más la comprobación estructural.
+487 pruebas con `node:test` más la comprobación estructural.
